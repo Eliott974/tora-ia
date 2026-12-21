@@ -65,6 +65,6 @@ export function applyLevelResult(save: Save, r: LevelResult): Save {
 /** « Rejouer mes erreurs » : met à jour les révisions et les XP, sans toucher à l'état du niveau. */
 export function applyPracticeResult(save: Save, answers: { exerciseId: string; correct: boolean }[], xp: number, day: string): Save {
   const next: Save = { ...save, answers: { ...save.answers }, player: { ...save.player, xp: save.player.xp + xp } };
-  for (const a of answers) next.answers[a.exerciseId] = updateStat(next.answers[a.exerciseId], a.correct, day);
+  for (const a of answers) next.answers[a.exerciseId] = updateStat(next.answers[a.exerciseId], a.correct, day, false);
   return next;
 }

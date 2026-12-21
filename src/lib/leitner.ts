@@ -18,16 +18,17 @@ export function isDue(s: AnswerStat, today: string): boolean {
  * - Réussi pendant une révision (ou si la question était à revoir) : boîte suivante.
  * - Réussi hors révision alors qu'elle n'est pas due : pas de changement de boîte.
  */
-export function updateStat(prev: AnswerStat | undefined, correct: boolean, today: string): AnswerStat {
+export function updateStat(prev: AnswerStat | undefined, correct: boolean, today: string, count = true): AnswerStat {
   const s = { ...(prev ?? emptyStat()) };
-  s.seen++;
+  // count = false : « rejouer mes erreurs » fait avancer la révision sans fausser la précision affichée.
+  if (count) s.seen++;
   if (!correct) {
-    s.wrong++;
+    if (count) s.wrong++;
     s.box = 1;
     s.dueDay = addDays(today, INTERVALS[1]);
     return s;
   }
-  s.correct++;
+  if (count) s.correct++;
   if (isDue(s, today)) {
     s.box++;
     s.dueDay = s.box >= MASTERED ? null : addDays(today, INTERVALS[s.box]);

@@ -4,6 +4,7 @@ import { emptyAnswer, grade, isComplete, type Answer } from '../lib/grade';
 import { shuffle } from '../lib/random';
 import { RichText } from '../components/RichText';
 import { Icon } from '../components/Icon';
+import { prefersReducedMotion } from '../lib/platform';
 
 export const TYPE_LABEL: Record<Exercise['type'], string> = {
   qcm: 'QCM', 'vrai-faux': 'Vrai ou faux', ordre: "Remets dans l'ordre", relier: 'Relie les paires', trous: 'Texte à trous',
@@ -24,17 +25,29 @@ export function ExerciseView({ exercise: ex, onAnswered, onNext, isLast }: Props
   const [checked, setChecked] = useState(false);
   const [correct, setCorrect] = useState(false);
   const feedbackRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const checkedAt = useRef(0);
 
   const check = () => {
     if (!isComplete(ex, answer) || checked) return;
     const ok = grade(ex, answer);
+    checkedAt.current = Date.now();
     setCorrect(ok);
     setChecked(true);
     onAnswered(ex, ok);
   };
 
+  // « Continuer » apparaît au même endroit que « Vérifier » : une double tape trop rapide
+  // ne doit pas faire sauter l'explication.
+  const next = () => {
+    if (Date.now() - checkedAt.current < 450) return;
+    onNext();
+  };
+
   useEffect(() => {
-    if (checked) feedbackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!checked) return;
+    feedbackRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    titleRef.current?.focus({ preventScroll: true });
   }, [checked]);
 
   const multiple = ex.type === 'qcm' && ex.multiple;
@@ -46,10 +59,10 @@ export function ExerciseView({ exercise: ex, onAnswered, onNext, isLast }: Props
       <Body ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} />
 
       {checked && (
-        <div ref={feedbackRef} class={`feedback ${correct ? 'feedback--ok' : 'feedback--ko'}`} role="status" aria-live="polite">
+        <div ref={feedbackRef} class={`feedback ${correct ? 'feedback--ok' : 'feedback--ko'}`}>
           <div class="feedback__head">
             <Icon name={correct ? 'check' : 'close'} size={28} />
-            <h2>{correct ? 'Bonne réponse !' : multiple ? 'Pas tout à fait : il fallait toutes les bonnes réponses' : 'Pas tout à fait'}</h2>
+            <h2 ref={titleRef} tabIndex={-1}>{correct ? 'Bonne réponse !' : multiple ? 'Pas tout à fait : il fallait toutes les bonnes réponses' : 'Pas tout à fait'}</h2>
           </div>
           <Details ex={ex} answer={answer} />
           <div class="feedback__block">
@@ -72,7 +85,7 @@ export function ExerciseView({ exercise: ex, onAnswered, onNext, isLast }: Props
             Vérifier
           </button>
         ) : (
-          <button class={`btn btn--block ${correct ? 'btn--success' : 'btn--primary'}`} onClick={onNext} autoFocus>
+          <button class={`btn btn--block ${correct ? 'btn--success' : 'btn--primary'}`} onClick={next}>
             {isLast ? 'Voir mon résultat' : 'Continuer'} <Icon name="arrow" />
           </button>
         )}
@@ -190,7 +203,11 @@ function VraiFaux({ ex, answer, setAnswer, checked }: { ex: VraiFauxEx; answer: 
           const state = !checked ? (sel ? 'is-selected' : '') : v === ex.answer ? 'is-correct' : sel ? 'is-wrong' : 'is-dim';
           return (
             <button key={String(v)} class={`choice vf__btn ${state}`} role="radio" aria-checked={sel} aria-disabled={checked} onClick={() => set({ value: v })}>
+              {checked && v === ex.answer && <Icon name="check" size={20} />}
+              {checked && sel && v !== ex.answer && <Icon name="close" size={20} />}
               {v ? 'Vrai' : 'Faux'}
+              {checked && v === ex.answer && <span class="sr-only"> (bonne réponse)</span>}
+              {checked && sel && v !== ex.answer && <span class="sr-only"> (ta réponse, incorrecte)</span>}
             </button>
           );
         })}
@@ -204,8 +221,12 @@ function VraiFaux({ ex, answer, setAnswer, checked }: { ex: VraiFauxEx; answer: 
               const state = !checked ? (sel ? 'is-selected' : '') : j.correct ? 'is-correct' : sel ? 'is-wrong' : 'is-dim';
               return (
                 <button key={j.id} class={`choice ${state}`} role="radio" aria-checked={sel} aria-disabled={checked} onClick={() => set({ justification: j.id })}>
-                  <span class="choice__key" aria-hidden="true">{LETTERS[i]}</span>
+                  <span class="choice__key" aria-hidden="true">
+                    {checked && j.correct ? <Icon name="check" size={18} /> : checked && sel ? <Icon name="close" size={18} /> : LETTERS[i]}
+                  </span>
                   <RichText text={j.text} as="span" class="choice__text" />
+                  {checked && j.correct && <span class="sr-only"> (bonne justification)</span>}
+                  {checked && sel && !j.correct && <span class="sr-only"> (ta justification, incorrecte)</span>}
                 </button>
               );
             })}

@@ -1,0 +1,16 @@
+// Navigation par « hash » (#/niveau/m01-n01) : fonctionne sans serveur, y compris sous un sous-dossier.
+export type Route = { name: 'map' } | { name: 'level'; id: string } | { name: 'profile' } | { name: 'settings' };
+
+export function parseHash(hash: string): Route {
+  const h = hash.replace(/^#\/?/, '');
+  const m = /^niveau\/(m\d{2}-n\d{2})$/.exec(h);
+  if (m) return { name: 'level', id: m[1] };
+  if (h === 'profil') return { name: 'profile' };
+  if (h === 'reglages') return { name: 'settings' };
+  return { name: 'map' };
+}
+
+export function go(path: string): void {
+  window.location.hash = path;
+}
+

@@ -1,25 +1,14 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useSave, getStorageError, isLoaded } from './lib/store';
+import { isIos, isStandalone } from './lib/platform';
 import { MapScreen } from './screens/MapScreen';
 import { LevelScreen } from './screens/LevelScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { Icon } from './components/Icon';
 
-export type Route = { name: 'map' } | { name: 'level'; id: string } | { name: 'profile' } | { name: 'settings' };
-
-export function parseHash(hash: string): Route {
-  const h = hash.replace(/^#\/?/, '');
-  const m = /^niveau\/(m\d{2}-n\d{2})$/.exec(h);
-  if (m) return { name: 'level', id: m[1] };
-  if (h === 'profil') return { name: 'profile' };
-  if (h === 'reglages') return { name: 'settings' };
-  return { name: 'map' };
-}
-
-export function go(path: string): void {
-  window.location.hash = path;
-}
+import { parseHash, type Route } from './lib/route';
+export { go } from './lib/route';
 
 function useRoute(): Route {
   const [route, setRoute] = useState(() => parseHash(window.location.hash));
@@ -34,7 +23,7 @@ function useRoute(): Route {
   return route;
 }
 
-export function App({ updateReady }: { updateReady: (() => void) | null }) {
+export function App({ updateReady }: { updateReady: (() => Promise<void>) | null }) {
   const save = useSave();
   const route = useRoute();
   const { theme, textScale, reducedMotion } = save.settings;
@@ -44,8 +33,14 @@ export function App({ updateReady }: { updateReady: (() => void) | null }) {
     root.dataset.theme = theme;
     root.dataset.text = String(textScale);
     root.dataset.motion = reducedMotion ? 'reduced' : 'auto';
-    const dark = theme === 'sombre' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#121212' : '#FFFFFF');
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const sync = () => {
+      const dark = theme === 'sombre' || (theme === 'auto' && mq.matches);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#121212' : '#FFFFFF');
+    };
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
   }, [theme, textScale, reducedMotion]);
 
   if (!isLoaded()) return <div class="loading" aria-busy="true">Chargement…</div>;
@@ -54,15 +49,24 @@ export function App({ updateReady }: { updateReady: (() => void) | null }) {
 
   return (
     <div class={`app ${inLevel ? 'app--level' : ''}`}>
-      {updateReady && (
+      {updateReady && !inLevel && (
         <div class="banner banner--info" role="status">
           <span>Une nouvelle version de Tora est prête.</span>
-          <button class="btn btn--small" onClick={updateReady}>Mettre à jour</button>
+          <button class="btn btn--small" onClick={() => void updateReady()}>Mettre à jour</button>
         </div>
       )}
       {storageError && (
         <div class="banner banner--error" role="alert">
-          Ta progression ne peut pas être enregistrée sur cet appareil ({storageError}). Exporte une sauvegarde depuis les Réglages.
+          <span>{storageError}</span>
+          <button class="btn btn--small" onClick={() => window.location.reload()}>Relancer</button>
+        </div>
+      )}
+      {!inLevel && isIos() && !isStandalone() && (
+        <div class="banner banner--warn">
+          <span>
+            Installe Tora sur ton écran d'accueil (Partager → « Sur l'écran d'accueil »). Attention : la progression faite dans Safari
+            n'est pas reprise par l'appli installée.
+          </span>
         </div>
       )}
       <main class="screen">

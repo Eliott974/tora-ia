@@ -3,17 +3,24 @@
    Aucune requête vers un autre site n'est jamais faite. */
 const VERSION = '__VERSION__';
 const ASSETS = __ASSETS__;
-const CACHE = 'tora-ia-' + VERSION;
+// Le nom du cache inclut le dossier de publication : deux copies de l'appli sur un même domaine
+// (ex. utilisateur.github.io/a/ et /b/) ne se marchent pas dessus.
+const PREFIX = 'tora-ia:' + new URL(self.registration.scope).pathname + ':';
+const CACHE = PREFIX + VERSION;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)));
+  // cache: 'reload' : on contourne le cache HTTP du navigateur (GitHub Pages garde les fichiers
+  // 10 minutes) pour ne jamais mélanger un ancien index.html avec les nouveaux fichiers.
+  event.waitUntil(
+    caches.open(CACHE).then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: 'reload' })))),
+  );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('tora-ia-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });

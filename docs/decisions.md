@@ -29,3 +29,8 @@ Format : date — décision — pourquoi — alternatives écartées.
 20. **Format d'exercice figé dès la phase 2** pour les 10 types (schéma + contrôle qualité). Les types « à choix » (QCM, vrai-faux, cas, diagnostic, comparaison, estimation) sont jouables ; ordre, relier, trous et repère l'erreur arrivent en phase 3.
 21. **Estimation** : les tranches restent affichées dans l'ordre croissant (exception assumée à la règle du mélange, sinon l'exercice perd son sens).
 22. **Test sur iPhone en phase 2 via le réseau local** (`npm run iphone`) : l'interface est testable, mais pas l'installation hors ligne, qui exige HTTPS. Le test complet de l'installation se fera sur GitHub Pages en phase 7, avec ton accord.
+23. **Pas d'anti-« farm » supplémentaire** : un boss raté rapporte les XP de ses bonnes réponses à chaque essai, et « Rejouer mes erreurs » donne 5 XP par bonne réponse. Se tromper exprès rapporte moins que bien répondre ; l'appli est mono-joueur, l'effort reste récompensé.
+24. **Version minimale visée : iOS 16.4** (installation, couleurs `color-mix`, unités `dvh`). Les iPhone plus anciens ne sont pas pris en charge.
+25. **Plusieurs onglets ouverts sur ordinateur** : le dernier qui enregistre l'emporte. Risque accepté (usage principal : l'appli installée sur iPhone, une seule fenêtre).
+26. **Jamais d'écriture avant une lecture réussie du stockage** ; les données illisibles sont copiées sous `save-backup-<date>` avant tout remplacement.
+27. **Contrôle anti-biais dans le contenu** : la bonne réponse ne doit pas être la plus longue dans plus de 50 % des questions à choix unique d'un niveau (bloquant).

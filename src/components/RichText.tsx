@@ -1,6 +1,6 @@
 // Affiche du texte du contenu en toute sécurité : jamais d'HTML interprété.
 // Mise en forme minimale reconnue : **gras**, `code`, et paragraphes séparés par une ligne vide.
-import type { JSX } from 'preact';
+import { Fragment, type JSX } from 'preact';
 
 function inline(text: string): (string | JSX.Element)[] {
   const out: (string | JSX.Element)[] = [];
@@ -26,10 +26,10 @@ export function RichText({ text, as = 'div', class: cls = '' }: { text: string; 
       {paras.map((p, i) => (
         <p key={i}>
           {p.split('\n').map((line, j) => (
-            <>
+            <Fragment key={j}>
               {j > 0 && <br />}
               {inline(line)}
-            </>
+            </Fragment>
           ))}
         </p>
       ))}

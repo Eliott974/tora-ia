@@ -33,11 +33,13 @@ interface Props {
   size?: number;
   animate?: boolean;
   class?: string;
+  /** Purement décoratif (ex. bannières de la carte) : ignoré par les lecteurs d'écran. */
+  decorative?: boolean;
 }
 
 const L = { strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
 
-export function Tiger({ mood = 'neutre', outfit = 0, fur = 'fur-orange', accessory = null, size = 120, animate = true, class: cls = '' }: Props) {
+export function Tiger({ mood = 'neutre', outfit = 0, fur = 'fur-orange', accessory = null, size = 120, animate = true, class: cls = '', decorative = false }: Props) {
   const c = FURS[fur] ?? FURS['fur-orange'];
   const bodyFill = outfit === 1 ? '#FAFAF7' : outfit === 6 ? '#FFFFFF' : outfit === 10 ? '#6D28D9' : c.fur;
   const happyEyes = mood === 'content' || mood === 'fete';
@@ -135,8 +137,9 @@ export function Tiger({ mood = 'neutre', outfit = 0, fur = 'fur-orange', accesso
       width={size}
       height={size * 1.15}
       viewBox="0 0 200 230"
-      role="img"
-      aria-label={`Tora, le tigre, ${MOOD_LABEL[mood]}`}
+      role={decorative ? undefined : 'img'}
+      aria-hidden={decorative ? true : undefined}
+      aria-label={decorative ? undefined : `Tora, le tigre, ${MOOD_LABEL[mood]}`}
     >
       <g class="tiger__all">
         {/* Queue */}

@@ -8,27 +8,52 @@
     "lines": [
       "La **fenêtre de contexte** est le nombre maximal de tokens que le modèle peut traiter en une seule requête.",
       "Elle contient tout : prompt système, historique de la conversation, documents, résultats d'outils… et, selon les fournisseurs, la réponse en cours de génération.",
-      "La longueur de la réponse est aussi bornée par une **limite de sortie** (paramètre de type `max_tokens`), souvent bien plus petite que la fenêtre.",
+      "La longueur de la réponse est aussi bornée par une **limite de sortie** (paramètre de type `max_tokens`, le nom exact varie selon les API), souvent bien plus petite que la fenêtre.",
       "Dans un chat, l'application renvoie **tout l'historique** à chaque message : le contexte grossit à chaque tour.",
       "Quand la limite approche, il faut couper, résumer ou ne garder que l'utile ; sinon, c'est l'erreur ou la troncature.",
       "Un très long contexte coûte plus cher, ralentit la réponse, et une information noyée au milieu peut être moins bien exploitée (« lost in the middle »).",
-      "Le contexte n'est pas une mémoire : rien n'en est conservé une fois la requête terminée."
+      "Le contexte n'est pas une mémoire : rien n'en est conservé une fois la requête terminée (le cache de prompt n'y change rien : pour que le modèle tienne compte d'un texte, il faut le renvoyer)."
     ],
-    "example": "Avec une fenêtre de 200 000 tokens, un prompt système de 2 000 tokens, un historique de 150 000 tokens et 8 000 tokens réservés pour la réponse, il reste environ 40 000 tokens pour ajouter des documents."
+    "example": "Avec une fenêtre de 128 000 tokens, un prompt système de 3 000 tokens, un historique de 90 000 tokens et 5 000 tokens réservés pour la réponse, il reste environ 30 000 tokens pour ajouter des documents."
   },
   "exercises": [
     {
       "id": "m01-n03-e01",
       "type": "qcm",
       "difficulty": 1,
-      "tags": ["contexte"],
+      "tags": [
+        "contexte"
+      ],
       "question": "Qu'est-ce qui occupe la fenêtre de contexte lors d'une requête ?",
       "multiple": true,
       "options": [
-        { "id": "a", "text": "Le prompt système", "correct": true },
-        { "id": "b", "text": "L'historique de la conversation renvoyé par l'application", "correct": true },
-        { "id": "c", "text": "Les documents fournis et les résultats d'outils", "correct": true },
-        { "id": "d", "text": "L'ensemble des données d'entraînement du modèle", "correct": false, "feedback": "Les données d'entraînement ont servi à régler les paramètres, mais elles ne sont pas relues à chaque requête et n'occupent pas le contexte." }
+        {
+          "id": "a",
+          "text": "Le prompt système",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "L'historique de la conversation renvoyé par l'application",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Les documents fournis et les résultats d'outils",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "L'ensemble des données d'entraînement du modèle",
+          "correct": false,
+          "feedback": "Les données d'entraînement ont servi à régler les paramètres, mais elles ne sont pas relues à chaque requête et n'occupent pas le contexte."
+        },
+        {
+          "id": "e",
+          "text": "Les conversations précédentes de l'utilisateur, même si l'application ne les renvoie pas",
+          "correct": false,
+          "feedback": "Le modèle ne voit que ce que la requête contient : une conversation non renvoyée n'existe pas pour lui."
+        }
       ],
       "explanation": "Le contexte, c'est **tout ce que le modèle voit pour cette requête** : instructions système, messages précédents, documents ajoutés, résultats d'outils et nouvelle question. Tout cela se compte en tokens, et doit tenir dans la fenêtre, avec la place nécessaire pour la réponse.",
       "trap": "Les documents et les résultats d'outils remplissent vite la fenêtre, souvent bien plus que les messages eux-mêmes.",
@@ -40,15 +65,32 @@
       "id": "m01-n03-e02",
       "type": "vrai-faux",
       "difficulty": 2,
-      "tags": ["max-tokens", "contexte"],
+      "tags": [
+        "max-tokens",
+        "contexte"
+      ],
       "statement": "Augmenter la limite de sortie (`max_tokens`) permet au modèle de lire des documents plus longs en entrée.",
       "answer": false,
       "justifications": [
-        { "id": "a", "text": "La limite de sortie borne seulement la longueur de la réponse ; la taille de l'entrée est bornée par la fenêtre de contexte.", "correct": true },
-        { "id": "b", "text": "Toute augmentation de la limite de sortie agrandit d'autant la fenêtre de contexte.", "correct": false, "feedback": "La fenêtre est une caractéristique fixe du modèle : aucun paramètre de requête ne l'agrandit." },
-        { "id": "c", "text": "`max_tokens` ne concerne que la longueur du prompt système.", "correct": false, "feedback": "`max_tokens` porte sur la réponse générée, pas sur le prompt système." }
+        {
+          "id": "a",
+          "text": "La limite de sortie borne seulement la longueur de la réponse ; la taille de l'entrée est bornée par la fenêtre de contexte.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Toute augmentation de la limite de sortie agrandit d'autant la fenêtre de contexte.",
+          "correct": false,
+          "feedback": "La fenêtre est une caractéristique fixe du modèle : aucun paramètre de requête ne l'agrandit."
+        },
+        {
+          "id": "c",
+          "text": "`max_tokens` fixe le nombre maximal de tokens que le modèle lit dans chaque document joint.",
+          "correct": false,
+          "feedback": "Non : `max_tokens` borne seulement la réponse générée, pas la lecture des documents."
+        }
       ],
-      "explanation": "Ce sont deux limites différentes. La **fenêtre de contexte** borne l'ensemble de la requête. La **limite de sortie** borne seulement la réponse. Selon les fournisseurs, l'entrée et la sortie réservée doivent même tenir ensemble dans la fenêtre : augmenter `max_tokens` peut alors *réduire* la place disponible pour l'entrée.",
+      "explanation": "Ce sont deux limites différentes. La **fenêtre de contexte** borne l'ensemble de la requête. La **limite de sortie** borne seulement la réponse. Selon les fournisseurs et les modèles, l'entrée et la sortie réservée doivent même tenir ensemble dans la fenêtre : augmenter `max_tokens` peut alors *réduire* la place disponible pour l'entrée.",
       "trap": "Une réponse coupée se règle avec la limite de sortie ; une entrée trop longue se règle en réduisant ce que tu envoies.",
       "volatile": false,
       "source": null,
@@ -58,13 +100,32 @@
       "id": "m01-n03-e03",
       "type": "estimation",
       "difficulty": 2,
-      "tags": ["contexte", "budget"],
+      "tags": [
+        "contexte",
+        "budget"
+      ],
       "question": "La fenêtre est de 200 000 tokens. Le prompt système fait 2 000 tokens, l'historique 150 000 tokens, et tu réserves 8 000 tokens pour la réponse. Combien de tokens restent disponibles, environ, pour ajouter des documents ?",
       "options": [
-        { "id": "a", "text": "≈ 8 000", "correct": false },
-        { "id": "b", "text": "≈ 40 000", "correct": true },
-        { "id": "c", "text": "≈ 150 000", "correct": false },
-        { "id": "d", "text": "≈ 200 000", "correct": false }
+        {
+          "id": "a",
+          "text": "≈ 8 000",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 40 000",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "≈ 150 000",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 200 000",
+          "correct": false
+        }
       ],
       "explanation": "200 000 − 2 000 − 150 000 − 8 000 = **40 000 tokens**. Faire ce petit calcul de budget est un réflexe d'ingénieur : il évite les erreurs de dépassement et montre ce qui coûte le plus. Ici, c'est l'historique, qu'il faudrait résumer.",
       "trap": "N'oublie pas de réserver la place de la réponse : un budget calculé sur l'entrée seule peut mener à une réponse tronquée ou à une erreur.",
@@ -76,39 +137,81 @@
       "id": "m01-n03-e04",
       "type": "diagnostic",
       "difficulty": 3,
-      "tags": ["max-tokens", "api"],
+      "tags": [
+        "max-tokens",
+        "api"
+      ],
       "question": "La réponse s'arrête en plein mot. D'après cette réponse d'API (simplifiée), quelle est la cause ?",
       "artifact": {
         "label": "Réponse d'API (simplifiée)",
         "text": "{\n  \"content\": \"Voici les trois étapes. 1) Préparer les données. 2) Choisir le modèle. 3) Éva\",\n  \"stop_reason\": \"max_tokens\",\n  \"usage\": { \"input_tokens\": 1830, \"output_tokens\": 300 }\n}"
       },
       "options": [
-        { "id": "a", "text": "La limite de sortie (300 tokens) a été atteinte : il faut l'augmenter ou demander une réponse plus concise", "correct": true, "feedback": "Oui : `stop_reason` vaut `max_tokens`, et la réponse fait exactement 300 tokens. C'est la limite de sortie qui a coupé." },
-        { "id": "b", "text": "La fenêtre de contexte est saturée par l'entrée", "correct": false, "feedback": "L'entrée ne fait que 1 830 tokens : on est très loin de remplir une fenêtre de contexte." },
-        { "id": "c", "text": "Le modèle a halluciné et s'est arrêté de lui-même", "correct": false, "feedback": "Un arrêt naturel serait signalé autrement (fin de tour). Ici, la raison d'arrêt indique clairement la limite de sortie." },
-        { "id": "d", "text": "Une coupure réseau a interrompu la réponse", "correct": false, "feedback": "Une coupure réseau ne produirait pas une réponse complète et propre, avec une raison d'arrêt et un décompte de tokens." }
+        {
+          "id": "a",
+          "text": "La limite de sortie (300 tokens) a été atteinte : il faut l'augmenter ou demander une réponse plus concise",
+          "correct": true,
+          "feedback": "Oui : `stop_reason` vaut `max_tokens`, et la réponse fait exactement 300 tokens. C'est la limite de sortie qui a coupé."
+        },
+        {
+          "id": "b",
+          "text": "La fenêtre de contexte est saturée : l'entrée et la réponse ensemble dépassent la capacité du modèle",
+          "correct": false,
+          "feedback": "L'entrée ne fait que 1 830 tokens : on est très loin de remplir une fenêtre de contexte."
+        },
+        {
+          "id": "c",
+          "text": "Le modèle a perdu le fil de sa réponse et a décidé de lui-même de s'arrêter au milieu de la phrase en cours",
+          "correct": false,
+          "feedback": "Un arrêt décidé par le modèle serait signalé comme une fin de tour normale. Ici, la raison d'arrêt indique clairement la limite de sortie."
+        },
+        {
+          "id": "d",
+          "text": "Une coupure réseau a interrompu la transmission avant que la réponse complète n'arrive",
+          "correct": false,
+          "feedback": "Une coupure réseau ne produirait pas une réponse d'API bien formée, avec une raison d'arrêt et un décompte de tokens."
+        }
       ],
-      "explanation": "Les API indiquent **pourquoi** la génération s'est arrêtée (champ du type `stop_reason` ou `finish_reason`). Quand la raison est la limite de sortie, la réponse est incomplète. Bonne pratique : vérifier ce champ dans ton code, et soit augmenter la limite, soit demander un format plus court, soit découper la tâche.",
+      "explanation": "Les API indiquent **pourquoi** la génération s'est arrêtée, dans un champ du type `stop_reason` ou `finish_reason` (valeur `max_tokens` dans certaines API, `length` dans d'autres ; certaines ont même une raison distincte quand c'est la fenêtre de contexte qui est pleine). Quand la raison est la limite de sortie, la réponse est incomplète. Bonne pratique : vérifier ce champ dans ton code, et soit augmenter la limite, soit demander un format plus court, soit découper la tâche.",
       "trap": "Une réponse tronquée n'est pas forcément un « bug du modèle » : lis la raison d'arrêt avant de chercher plus loin.",
-      "volatile": false,
-      "source": null,
-      "verifiedAt": null
+      "volatile": true,
+      "source": "https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons",
+      "verifiedAt": "2026-12-21"
     },
     {
       "id": "m01-n03-e05",
-      "type": "qcm",
-      "difficulty": 2,
-      "tags": ["historique", "couts"],
-      "question": "Dans une application de chat, pourquoi le coût de chaque message augmente-t-il au fil d'une longue conversation ?",
-      "multiple": false,
-      "options": [
-        { "id": "a", "text": "Parce que tout l'historique est renvoyé au modèle à chaque nouveau message, donc l'entrée grossit", "correct": true },
-        { "id": "b", "text": "Parce que le modèle se fatigue et a besoin de plus de calcul", "correct": false, "feedback": "Un modèle ne se fatigue pas : le surcoût vient uniquement de la taille de l'entrée." },
-        { "id": "c", "text": "Parce que le fournisseur augmente son tarif au-delà de 10 messages", "correct": false, "feedback": "Le prix par token ne change pas : c'est le nombre de tokens envoyés qui augmente." },
-        { "id": "d", "text": "Parce que le modèle relit ses données d'entraînement à chaque tour", "correct": false, "feedback": "Les données d'entraînement ne sont jamais relues pendant l'utilisation." }
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "contexte",
+        "historique",
+        "couts"
       ],
-      "explanation": "Le modèle est sans mémoire : pour qu'il suive la conversation, l'application lui renvoie à chaque fois les messages précédents. Le 20e message coûte donc bien plus cher que le premier. D'où les stratégies de **résumé**, de **fenêtre glissante** (ne garder que les derniers échanges) et de **cache de prompt**.",
-      "trap": "Une conversation « qui traîne » coûte de plus en plus cher : pour un nouveau sujet, mieux vaut démarrer une nouvelle conversation.",
+      "question": "Une conversation comporte un prompt système de 1 500 tokens, puis 10 échanges : chaque question fait 100 tokens et chaque réponse 400. Tu poses une 11e question de 100 tokens. Environ combien de tokens d'entrée le modèle reçoit-il pour cette requête ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 600",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 6 600",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "≈ 16 500",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 66 000",
+          "correct": false
+        }
+      ],
+      "explanation": "L'application renvoie tout : prompt système (1 500) + 10 échanges × (100 + 400) = 5 000 + la nouvelle question (100), soit **6 600 tokens**. Chaque nouveau message coûte un peu plus cher que le précédent, parce que l'historique grossit. D'où l'intérêt de résumer les vieux échanges, de ne garder que les derniers messages, ou d'utiliser le cache de prompt sur la partie fixe.",
+      "trap": "Le coût d'une conversation ne suit pas la taille du dernier message : il suit tout l'historique renvoyé à chaque tour. Pour un nouveau sujet, démarre une nouvelle conversation.",
       "volatile": false,
       "source": null,
       "verifiedAt": null
@@ -117,16 +220,39 @@
       "id": "m01-n03-e06",
       "type": "cas",
       "difficulty": 3,
-      "tags": ["lost-in-the-middle", "contexte-long"],
+      "tags": [
+        "lost-in-the-middle",
+        "contexte-long"
+      ],
       "scenario": "Tu colles 80 pages de procédures internes dans le contexte et tu demandes une règle précise, qui se trouve page 41. Le modèle répond à côté, en citant des règles du début et de la fin du document.",
       "question": "Quelle est la meilleure façon de corriger le tir ?",
       "options": [
-        { "id": "a", "text": "Ne fournir que les passages pertinents, ou au moins mettre la section clé en évidence et poser la question à la fin", "correct": true, "feedback": "C'est le bon réflexe. Moins de bruit, l'information au bon endroit : le modèle n'a plus à chercher une aiguille dans une botte de foin." },
-        { "id": "b", "text": "Ajouter « LIS TOUT TRÈS ATTENTIVEMENT » en majuscules", "correct": false, "feedback": "Insister ne change pas la difficulté de fond : l'information reste noyée au milieu d'un très long texte." },
-        { "id": "c", "text": "Coller le document deux fois pour qu'il soit mieux lu", "correct": false, "feedback": "Tu doubles le coût et le bruit, sans garantie de résultat." },
-        { "id": "d", "text": "Conclure que les LLM sont incapables de lire des procédures", "correct": false, "feedback": "Le modèle en est capable : c'est la présentation de l'information qui pose problème." }
+        {
+          "id": "a",
+          "text": "Ne fournir que les passages pertinents, ou mettre la section clé en évidence et poser la question à la fin",
+          "correct": true,
+          "feedback": "C'est le bon réflexe. Moins de bruit, l'information au bon endroit : le modèle n'a plus à chercher une aiguille dans une botte de foin."
+        },
+        {
+          "id": "b",
+          "text": "Ajouter « LIS TOUT TRÈS ATTENTIVEMENT » en majuscules, au début et à la fin du prompt, pour forcer la lecture",
+          "correct": false,
+          "feedback": "Insister ne change pas la difficulté de fond : l'information reste noyée au milieu d'un très long texte."
+        },
+        {
+          "id": "c",
+          "text": "Coller le document deux fois, pour que chaque règle ait deux chances d'être remarquée",
+          "correct": false,
+          "feedback": "Tu doubles le coût et le bruit, sans garantie de résultat."
+        },
+        {
+          "id": "d",
+          "text": "Passer à un modèle dont la fenêtre de contexte est deux fois plus grande que ce long document",
+          "correct": false,
+          "feedback": "La fenêtre est déjà assez grande : le document y tient. Le problème est l'exploitation d'une information noyée, pas la capacité."
+        }
       ],
-      "explanation": "Des études ont montré que les modèles exploitent parfois moins bien une information placée **au milieu** d'un très long contexte qu'au début ou à la fin (« lost in the middle »). L'ampleur de l'effet varie selon les modèles, mais la parade reste la même : réduire le bruit en sélectionnant les passages pertinents (c'est le rôle du RAG), structurer le document, et placer la question après les documents.",
+      "explanation": "Une étude de 2023 a montré que les modèles exploitaient moins bien une information placée **au milieu** d'un très long contexte qu'au début ou à la fin (« lost in the middle »). L'effet s'est atténué sur les modèles récents mais n'a pas disparu, surtout sur de très longs contextes. La parade reste la même : réduire le bruit en sélectionnant les passages pertinents (c'est le rôle du RAG), structurer le document, et placer la question après les documents.",
       "trap": "« Tout mettre dans le contexte » n'est pas une stratégie : plus il y a de bruit, plus l'information utile risque d'être mal exploitée.",
       "volatile": false,
       "source": null,
@@ -136,13 +262,29 @@
       "id": "m01-n03-e07",
       "type": "vrai-faux",
       "difficulty": 3,
-      "tags": ["contexte-long"],
+      "tags": [
+        "contexte-long"
+      ],
       "statement": "Un modèle doté d'une fenêtre d'un million de tokens exploite chaque information aussi bien, quelle que soit sa position dans le contexte.",
       "answer": false,
       "justifications": [
-        { "id": "a", "text": "Pouvoir lire un long contexte ne garantit pas de l'exploiter uniformément : la qualité peut baisser pour une information noyée dans la masse.", "correct": true },
-        { "id": "b", "text": "Au-delà de 100 000 tokens, le modèle ignore systématiquement tout le reste.", "correct": false, "feedback": "Trop catégorique : le modèle traite bien tout le contexte, mais pas toujours avec la même qualité partout." },
-        { "id": "c", "text": "La fenêtre de contexte ne concerne que la sortie, pas l'entrée.", "correct": false, "feedback": "C'est l'inverse : la fenêtre concerne avant tout ce que le modèle reçoit." }
+        {
+          "id": "a",
+          "text": "Pouvoir lire un long contexte ne garantit pas de l'exploiter uniformément : la qualité peut baisser pour une information noyée dans la masse.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Au-delà de 100 000 tokens, le modèle ignore systématiquement tout le reste.",
+          "correct": false,
+          "feedback": "Trop catégorique : le modèle traite bien tout le contexte, mais pas toujours avec la même qualité partout."
+        },
+        {
+          "id": "c",
+          "text": "Pour gagner du temps, le modèle ne lit que le début et la fin du contexte et saute le milieu.",
+          "correct": false,
+          "feedback": "Faux : tous les tokens sont traités. Le problème est la qualité d'exploitation, pas la lecture."
+        }
       ],
       "explanation": "La **taille** de la fenêtre dit combien de tokens le modèle *accepte*, pas avec quelle qualité il exploite chaque partie. Les performances sur long contexte se sont beaucoup améliorées, mais restent inégales selon la tâche (retrouver un fait, croiser plusieurs passages…). Pour une tâche critique, on teste sur ses propres documents.",
       "trap": "Ne confonds pas « accepte un million de tokens » et « comprend parfaitement un million de tokens ».",
@@ -154,17 +296,46 @@
       "id": "m01-n03-e08",
       "type": "comparaison",
       "difficulty": 3,
-      "tags": ["historique", "resume"],
-      "question": "Pour un assistant utilisé dans de très longues conversations, quelle stratégie de gestion du contexte est la plus robuste ?",
-      "a": { "label": "Stratégie A", "text": "Envoyer à chaque tour l'intégralité de l'historique, sans limite." },
-      "b": { "label": "Stratégie B", "text": "Envoyer le prompt système, un résumé des anciens échanges et les 10 derniers messages en entier." },
-      "options": [
-        { "id": "a", "text": "B : le résumé garde l'essentiel, maîtrise le coût et évite de dépasser la fenêtre", "correct": true, "feedback": "Oui. On garde le détail là où il compte (les échanges récents) et une version condensée du reste." },
-        { "id": "b", "text": "A : envoyer tout est toujours plus précis, sans inconvénient", "correct": false, "feedback": "A finit par dépasser la fenêtre, coûte de plus en plus cher et ajoute du bruit." },
-        { "id": "c", "text": "B, car un modèle ne peut de toute façon pas lire plus de 10 messages", "correct": false, "feedback": "Bonne stratégie, mauvaise raison : le modèle peut lire bien plus de 10 messages. B est meilleure pour le coût et la robustesse." },
-        { "id": "d", "text": "A, car les fournisseurs ne facturent pas l'historique", "correct": false, "feedback": "L'historique fait partie de l'entrée : il est facturé comme le reste." }
+      "tags": [
+        "historique",
+        "resume"
       ],
-      "explanation": "La stratégie B combine une **fenêtre glissante** (les derniers messages en entier) et un **résumé** (l'essentiel des anciens échanges). Elle borne la taille du contexte, donc le coût et la latence, tout en préservant la continuité. Le revers : un détail ancien absent du résumé peut se perdre. On y remédie avec une mémoire consultable à la demande (monde 3).",
+      "question": "Pour un assistant utilisé dans de très longues conversations, quelle stratégie de gestion du contexte est la plus robuste ?",
+      "a": {
+        "label": "Stratégie A",
+        "text": "Envoyer à chaque tour l'intégralité de l'historique, sans limite."
+      },
+      "b": {
+        "label": "Stratégie B",
+        "text": "Envoyer le prompt système, un résumé des anciens échanges et les 10 derniers messages en entier."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B : le résumé garde l'essentiel, maîtrise le coût et évite de dépasser la fenêtre",
+          "correct": true,
+          "feedback": "Oui. On garde le détail là où il compte (les échanges récents) et une version condensée du reste."
+        },
+        {
+          "id": "b",
+          "text": "A : envoyer tout l'historique est toujours plus précis, et le coût reste négligeable",
+          "correct": false,
+          "feedback": "A finit par dépasser la fenêtre, coûte de plus en plus cher et ajoute du bruit."
+        },
+        {
+          "id": "c",
+          "text": "B, car un modèle ne peut de toute façon pas lire plus de 10 messages",
+          "correct": false,
+          "feedback": "Bonne stratégie, mauvaise raison : le modèle peut lire bien plus de 10 messages. B est meilleure pour le coût et la robustesse."
+        },
+        {
+          "id": "d",
+          "text": "A, car les fournisseurs ne facturent pas les messages déjà envoyés lors des tours précédents",
+          "correct": false,
+          "feedback": "L'historique fait partie de l'entrée : il est facturé comme le reste."
+        }
+      ],
+      "explanation": "La stratégie B combine une **fenêtre glissante** (les derniers messages en entier) et un **résumé** (l'essentiel des anciens échanges). Elle borne la taille du contexte, donc le coût et la latence, tout en préservant la continuité. Le revers : un détail ancien absent du résumé peut se perdre. On y remédie avec une mémoire consultable à la demande (monde 3, Agents).",
       "trap": "Un résumé fait perdre de l'information : décide consciemment de ce qui doit survivre (décisions, préférences, faits clés).",
       "volatile": false,
       "source": null,
@@ -174,16 +345,38 @@
       "id": "m01-n03-e09",
       "type": "qcm",
       "difficulty": 4,
-      "tags": ["memoire", "contexte"],
+      "tags": [
+        "memoire",
+        "contexte"
+      ],
       "question": "Fenêtre de contexte et mémoire à long terme : quelle affirmation est juste ?",
       "multiple": false,
       "options": [
-        { "id": "a", "text": "Le contexte est temporaire : il ne sert que pendant la requête ; une mémoire durable doit être stockée par l'application, puis réinjectée", "correct": true },
-        { "id": "b", "text": "Ce qui entre dans le contexte modifie les paramètres du modèle", "correct": false, "feedback": "Le contexte influence la réponse, mais ne modifie jamais les paramètres." },
-        { "id": "c", "text": "Une grande fenêtre de contexte signifie que le modèle se souvient de toutes les conversations passées", "correct": false, "feedback": "La taille de la fenêtre ne dit rien de la mémoire entre deux requêtes : il n'y en a pas." },
-        { "id": "d", "text": "« Mémoire à long terme » est un autre nom de la fenêtre de contexte", "correct": false, "feedback": "Ce sont deux choses différentes : l'une est temporaire et interne à la requête, l'autre est stockée à l'extérieur." }
+        {
+          "id": "a",
+          "text": "Le contexte ne sert que le temps de la requête ; une mémoire durable doit être stockée par l'application puis réinjectée",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Ce qui entre dans le contexte modifie durablement les paramètres du modèle, qui s'en souvient ensuite",
+          "correct": false,
+          "feedback": "Le contexte influence la réponse, mais ne modifie jamais les paramètres."
+        },
+        {
+          "id": "c",
+          "text": "Une grande fenêtre de contexte permet au modèle de se souvenir de toutes tes conversations passées, sans rien renvoyer",
+          "correct": false,
+          "feedback": "La taille de la fenêtre ne dit rien de la mémoire entre deux requêtes : il n'y en a pas."
+        },
+        {
+          "id": "d",
+          "text": "« Mémoire à long terme » est simplement le nom commercial de la fenêtre de contexte",
+          "correct": false,
+          "feedback": "Ce sont deux choses différentes : l'une est temporaire et interne à la requête, l'autre est stockée à l'extérieur."
+        }
       ],
-      "explanation": "La fenêtre de contexte joue le rôle de **mémoire de travail** : elle n'existe que le temps d'une requête. Une mémoire à long terme (préférences, faits sur un projet) se construit **à l'extérieur du modèle** : fichiers, base de données, notes. L'application décide quoi réinjecter et quand. Tu verras ces architectures dans le monde Agents.",
+      "explanation": "La fenêtre de contexte joue le rôle de **mémoire de travail** : elle n'existe que le temps d'une requête. Une mémoire à long terme (préférences, faits sur un projet) se construit **à l'extérieur du modèle** : fichiers, base de données, notes. L'application décide quoi réinjecter et quand. Tu verras ces architectures dans le monde 3 (Agents).",
       "trap": "Si une information doit survivre à la conversation, elle doit être écrite quelque part en dehors du modèle.",
       "volatile": false,
       "source": null,
@@ -193,16 +386,40 @@
       "id": "m01-n03-e10",
       "type": "cas",
       "difficulty": 4,
-      "tags": ["agents", "resultats-outils", "contexte"],
-      "scenario": "Ton agent analyse des fichiers de logs : chaque lecture de fichier renvoie environ 20 000 tokens, ajoutés tels quels au contexte. Après 9 lectures, la requête échoue avec une erreur de dépassement de contexte.",
+      "tags": [
+        "agents",
+        "resultats-outils",
+        "contexte"
+      ],
+      "scenario": "Ton agent analyse des fichiers de logs : chaque lecture de fichier renvoie environ 20 000 tokens, ajoutés tels quels au contexte. Après 9 lectures (environ 180 000 tokens, plus le prompt et l'historique), la requête échoue : la fenêtre de 200 000 tokens est dépassée.",
       "question": "Quelle correction est la plus pertinente ?",
       "options": [
-        { "id": "a", "text": "Filtrer ou résumer les résultats d'outil avant de les ajouter (ne garder que les lignes utiles), et retirer les anciens résultats devenus inutiles", "correct": true, "feedback": "C'est la bonne approche : on contrôle ce qui entre dans le contexte au lieu de tout y empiler." },
-        { "id": "b", "text": "Relancer exactement la même requête : l'erreur est sans doute passagère", "correct": false, "feedback": "L'erreur est déterministe : le contexte est trop gros, et il le sera encore au prochain essai." },
-        { "id": "c", "text": "Baisser la temperature à 0", "correct": false, "feedback": "La temperature n'a aucun effet sur la taille du contexte." },
-        { "id": "d", "text": "Augmenter la limite de sortie `max_tokens`", "correct": false, "feedback": "C'est la sortie que tu agrandirais, pas l'entrée. Selon les fournisseurs, ça peut même réduire la place laissée à l'entrée." }
+        {
+          "id": "a",
+          "text": "Filtrer ou résumer chaque résultat d'outil avant de l'ajouter, et retirer les anciens résultats devenus inutiles",
+          "correct": true,
+          "feedback": "C'est la bonne approche : on contrôle ce qui entre dans le contexte au lieu de tout y empiler."
+        },
+        {
+          "id": "b",
+          "text": "Relancer la même requête après quelques secondes : ce type d'erreur vient souvent d'une surcharge passagère du fournisseur",
+          "correct": false,
+          "feedback": "L'erreur est déterministe : le contexte est trop gros, et il le sera encore au prochain essai."
+        },
+        {
+          "id": "c",
+          "text": "Baisser la temperature à 0 pour que le modèle produise des réponses plus courtes et plus compactes",
+          "correct": false,
+          "feedback": "La temperature n'a aucun effet sur la taille du contexte."
+        },
+        {
+          "id": "d",
+          "text": "Augmenter la limite de sortie `max_tokens` pour donner plus de place au modèle",
+          "correct": false,
+          "feedback": "C'est la sortie que tu agrandirais, pas l'entrée. Selon les fournisseurs, ça peut même réduire la place laissée à l'entrée."
+        }
       ],
-      "explanation": "Les **résultats d'outils** sont la première cause de saturation du contexte chez les agents. Les bonnes pratiques : renvoyer des résultats compacts (filtrés, paginés, résumés), retirer ou condenser les anciens résultats, et ne lire que ce qui est nécessaire. Tu retrouveras ce sujet dans les mondes 3 et 5.",
+      "explanation": "Les **résultats d'outils** sont la première cause de saturation du contexte chez les agents. Les bonnes pratiques : renvoyer des résultats compacts (filtrés, paginés, résumés), retirer ou condenser les anciens résultats, et ne lire que ce qui est nécessaire. Tu retrouveras ce sujet dans les mondes 3 (Agents) et 5 (Outils).",
       "trap": "Un outil qui renvoie des tonnes de texte brut sature vite le contexte : conçois des outils qui renvoient l'essentiel.",
       "volatile": false,
       "source": null,
@@ -212,16 +429,35 @@
       "id": "m01-n03-e11",
       "type": "estimation",
       "difficulty": 4,
-      "tags": ["couts", "contexte-long"],
+      "tags": [
+        "couts",
+        "contexte-long"
+      ],
       "question": "Tu poses 50 questions séparées sur un même document de 100 000 tokens, en renvoyant le document entier à chaque question. Environ combien de tokens d'entrée ce document représente-t-il au total ?",
       "options": [
-        { "id": "a", "text": "≈ 100 000", "correct": false },
-        { "id": "b", "text": "≈ 500 000", "correct": false },
-        { "id": "c", "text": "≈ 5 000 000", "correct": true },
-        { "id": "d", "text": "≈ 50 000 000", "correct": false }
+        {
+          "id": "a",
+          "text": "≈ 100 000",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 500 000",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 1 000 000",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 5 000 000",
+          "correct": true
+        }
       ],
-      "explanation": "50 × 100 000 = **5 millions de tokens**, pour le seul document. C'est typiquement là qu'on gagne gros avec le **cache de prompt** (le préfixe identique devient moins cher et plus rapide à retraiter), en **regroupant les questions** dans une même requête, ou en n'envoyant que les passages utiles (RAG).",
-      "trap": "Un gros document renvoyé à chaque appel multiplie la facture : réutilise-le grâce au cache, ou n'en envoie que les extraits utiles.",
+      "explanation": "50 × 100 000 = **5 millions de tokens**, pour le seul document. Trois leviers : le **cache de prompt** (le préfixe identique est facturé bien moins cher et traité plus vite, à condition que les questions arrivent avant l'expiration du cache, souvent de quelques minutes par défaut), **regrouper les questions** dans une même requête, ou n'envoyer que les passages utiles (RAG).",
+      "trap": "Le cache ne réduit pas le nombre de tokens traités, seulement leur prix et la latence : il ne règle pas un problème de fenêtre de contexte.",
       "volatile": false,
       "source": null,
       "verifiedAt": null

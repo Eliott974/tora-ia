@@ -56,10 +56,11 @@ export function Toggle({ label, checked, onChange, hint }: { label: string; chec
 export function Segmented<T extends string | number>({ label, value, options, onChange }: {
   label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void;
 }) {
+  const id = 'seg-' + label.normalize('NFD').replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase();
   return (
     <div class="row row--col">
-      <span class="row__label" id={`seg-${label}`}>{label}</span>
-      <div class="segmented" role="radiogroup" aria-labelledby={`seg-${label}`}>
+      <span class="row__label" id={id}>{label}</span>
+      <div class="segmented" role="radiogroup" aria-labelledby={id}>
         {options.map((o) => (
           <button
             key={String(o.value)}

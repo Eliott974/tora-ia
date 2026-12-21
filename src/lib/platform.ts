@@ -1,4 +1,5 @@
 // Intégrations avec le navigateur : stockage persistant, service worker, mode installé.
+import { flush } from './store';
 
 export async function requestPersistence(): Promise<'persistant' | 'non-persistant' | 'inconnu'> {
   try {
@@ -21,24 +22,33 @@ export function isIos(): boolean {
   return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
-type UpdateListener = (apply: () => void) => void;
+export function prefersReducedMotion(): boolean {
+  return document.documentElement.dataset.motion === 'reduced' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
+type UpdateListener = (apply: () => Promise<void>) => void;
 
 /** Enregistre le service worker et prévient quand une nouvelle version est prête. */
 export function registerServiceWorker(onUpdate: UpdateListener): void {
   if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return;
   let reloading = false;
-  // Au tout premier lancement, l'activation du service worker change aussi le « contrôleur » :
-  // on ne recharge que s'il y avait déjà une version active (donc lors d'une vraie mise à jour).
-  const hadController = !!navigator.serviceWorker.controller;
+  // On ne recharge que si l'utilisateur a demandé la mise à jour. Au tout premier lancement,
+  // l'activation du service worker change aussi le « contrôleur » : il ne faut pas recharger.
+  let userRequestedUpdate = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (reloading || !hadController) return;
+    if (reloading || !userRequestedUpdate) return;
     reloading = true;
     window.location.reload();
   });
   window.addEventListener('load', async () => {
     try {
       const reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
-      const offer = (w: ServiceWorker) => onUpdate(() => w.postMessage({ type: 'SKIP_WAITING' }));
+      const offer = (w: ServiceWorker) =>
+        onUpdate(async () => {
+          await flush(); // rien ne doit être perdu au rechargement
+          userRequestedUpdate = true;
+          w.postMessage({ type: 'SKIP_WAITING' });
+        });
       if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
       reg.addEventListener('updatefound', () => {
         const w = reg.installing;

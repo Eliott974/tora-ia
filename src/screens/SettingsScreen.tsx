@@ -21,6 +21,7 @@ export function SettingsScreen() {
   const [pending, setPending] = useState<Save | null>(null);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [resetStep, setResetStep] = useState(0);
+  const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -35,6 +36,16 @@ export function SettingsScreen() {
   }, []);
 
   const doExport = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await exportNow();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportNow = async () => {
     const text = buildExport(getSave());
     const name = exportFileName();
     const file = new File([text], name, { type: 'application/json' });
@@ -64,6 +75,10 @@ export function SettingsScreen() {
     const f = input.files?.[0];
     input.value = '';
     if (!f) return;
+    if (f.size > 5_000_000) {
+      setMessage({ kind: 'error', text: 'Fichier trop volumineux pour être une sauvegarde Tora IA.' });
+      return;
+    }
     try {
       setPending(parseExport(await f.text()));
     } catch (err) {
@@ -73,15 +88,23 @@ export function SettingsScreen() {
 
   const confirmImport = async () => {
     if (!pending) return;
-    await replaceSave(pending);
+    try {
+      await replaceSave(pending);
+      setMessage({ kind: 'ok', text: 'Progression importée.' });
+    } catch (e) {
+      setMessage({ kind: 'error', text: "L'import n'a pas pu être enregistré : " + (e as Error).message });
+    }
     setPending(null);
-    setMessage({ kind: 'ok', text: 'Progression importée.' });
   };
 
   const doReset = async () => {
-    await replaceSave(defaultSave());
+    try {
+      await replaceSave(defaultSave());
+      setMessage({ kind: 'ok', text: 'Progression réinitialisée.' });
+    } catch (e) {
+      setMessage({ kind: 'error', text: 'La réinitialisation a échoué : ' + (e as Error).message });
+    }
     setResetStep(0);
-    setMessage({ kind: 'ok', text: 'Progression réinitialisée.' });
   };
 
   return (
@@ -143,7 +166,7 @@ export function SettingsScreen() {
           <dt>Stockage</dt><dd>{persist}</dd>
           <dt>Appli installée</dt><dd>{isStandalone() ? 'oui' : 'non (ouverte dans le navigateur)'}</dd>
         </dl>
-        <button class="btn btn--primary btn--block" onClick={doExport}><Icon name="download" /> Exporter ma progression</button>
+        <button class="btn btn--primary btn--block" onClick={doExport} disabled={busy}><Icon name="download" /> Exporter ma progression</button>
         <button class="btn btn--block" onClick={() => fileRef.current?.click()}><Icon name="upload" /> Importer une sauvegarde</button>
         <input ref={fileRef} type="file" accept=".json,application/json" class="sr-only" tabIndex={-1} aria-hidden="true" onChange={onFile} />
       </section>

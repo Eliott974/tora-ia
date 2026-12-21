@@ -5,7 +5,7 @@ import { loadSave } from './lib/store';
 import { registerServiceWorker, requestPersistence } from './lib/platform';
 
 const root = document.getElementById('app')!;
-let updateReady: (() => void) | null = null;
+let updateReady: (() => Promise<void>) | null = null;
 const draw = () => render(<App updateReady={updateReady} />, root);
 
 registerServiceWorker((apply) => {

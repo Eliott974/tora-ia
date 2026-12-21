@@ -20,7 +20,9 @@ export function MapScreen() {
   const [toast, setToast] = useState<string | null>(null);
   const next = nextLevel(save, WORLDS, BUILT_LEVELS);
   const hasProgress = Object.keys(save.levels).length > 0;
-  const exportOld = hasProgress && (!save.lastExportAt || diffDays(save.lastExportAt.slice(0, 10), localDay()) >= 7);
+  const lastExport = save.lastExportAt ? new Date(save.lastExportAt) : null;
+  const exportOld =
+    hasProgress && (!lastExport || Number.isNaN(lastExport.getTime()) || diffDays(localDay(lastExport), localDay()) >= 7);
 
   useEffect(() => {
     if (next) document.getElementById(`node-${next}`)?.scrollIntoView({ block: 'center' });
@@ -53,7 +55,7 @@ export function MapScreen() {
                 <span class="world__sub">{w.subtitle}</span>
                 <span class="world__count">{done} / {w.levels.length} niveaux</span>
               </div>
-              <Tiger size={84} outfit={w.number} mood={unlocked ? 'content' : 'reflexion'} fur={save.cosmetics.equipped.fur} animate={false} />
+              <Tiger size={84} outfit={w.number} mood={unlocked ? 'content' : 'reflexion'} fur={save.cosmetics.equipped.fur} animate={false} decorative />
               {!unlocked && (
                 <span class="world__lock">
                   <Icon name="lock" size={18} /> Réussis le boss du monde {w.number - 1}

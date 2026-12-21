@@ -2,7 +2,7 @@ import { useSave } from '../lib/store';
 import { Tiger } from '../components/Tiger';
 import { ProgressBar } from '../components/ui';
 import { Icon } from '../components/Icon';
-import { levelProgress, titleFor } from '../lib/xp';
+import { levelProgress, titleFor, MAX_PLAYER_LEVEL } from '../lib/xp';
 import { WORLDS } from '../lib/content';
 import { levelId } from '../lib/progress';
 
@@ -24,8 +24,14 @@ export function ProfileScreen() {
         <div>
           <h1>{titleFor(lp.level)}</h1>
           <p class="muted">Niveau {lp.level} · {xp} XP</p>
-          <ProgressBar value={lp.into / lp.needed} label={`Progression vers le niveau ${lp.level + 1}`} />
-          <p class="small muted">{lp.needed - lp.into} XP avant le niveau {lp.level + 1}</p>
+          {lp.level >= MAX_PLAYER_LEVEL ? (
+            <p class="small muted">Niveau maximal atteint. Respect.</p>
+          ) : (
+            <>
+              <ProgressBar value={lp.into / lp.needed} label={`Progression vers le niveau ${lp.level + 1}`} />
+              <p class="small muted">{lp.needed - lp.into} XP avant le niveau {lp.level + 1}</p>
+            </>
+          )}
         </div>
       </div>
 

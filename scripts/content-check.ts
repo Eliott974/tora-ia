@@ -24,6 +24,11 @@ const ALLOWED_KEYS: Record<string, string[]> = {
 };
 const COMMON_KEYS = ['id', 'type', 'difficulty', 'tags', 'explanation', 'trap', 'volatile', 'source', 'verifiedAt'];
 const PRACTICAL_TYPES = new Set(['cas', 'diagnostic', 'comparaison']);
+// Types que le moteur sait afficher. À compléter quand un nouveau type devient jouable.
+export const PLAYABLE_TYPES = new Set(['qcm', 'vrai-faux', 'cas', 'diagnostic', 'comparaison', 'estimation']);
+// Biais de longueur : la bonne réponse ne doit pas être presque toujours la plus longue.
+const LENGTH_BIAS_MAX = 0.5;
+const SINGLE_CHOICE = new Set(['cas', 'diagnostic', 'comparaison']);
 
 export function normalize(s: string): string {
   return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -99,12 +104,21 @@ export function checkContent(root: string): CheckResult {
       if (!level.boss && (n < 8 || n > 12)) errors.push(`${where} : un niveau doit avoir 8 à 12 exercices (trouvé ${n})`);
 
       const typesInLevel = new Set<string>();
+      let singles = 0;
+      let longestIsCorrect = 0;
       level.exercises.forEach((ex: any, idx: number) => {
         const at = `${where} exercice ${idx + 1} (${ex.id})`;
         stats.exercises++;
         stats.byType[ex.type] = (stats.byType[ex.type] ?? 0) + 1;
         stats.byWorld[w.number] = (stats.byWorld[w.number] ?? 0) + 1;
         typesInLevel.add(ex.type);
+        if (!PLAYABLE_TYPES.has(ex.type)) errors.push(`${at} : le type « ${ex.type} » n'est pas encore jouable dans l'appli`);
+        if (SINGLE_CHOICE.has(ex.type) || (ex.type === 'qcm' && !ex.multiple)) {
+          const lens = ex.options.map((o: any) => o.text.length);
+          const good = ex.options.find((o: any) => o.correct)?.text.length ?? 0;
+          singles++;
+          if (lens.filter((l: number) => l >= good).length === 1) longestIsCorrect++;
+        }
         const pw = (practicalByWorld[w.number] ??= { practical: 0, total: 0 });
         pw.total++;
         if (PRACTICAL_TYPES.has(ex.type)) pw.practical++;
@@ -177,6 +191,8 @@ export function checkContent(root: string): CheckResult {
             break;
         }
       });
+      if (singles >= 4 && longestIsCorrect / singles > LENGTH_BIAS_MAX)
+        errors.push(`${where} : biais de longueur, la bonne réponse est la plus longue dans ${longestIsCorrect}/${singles} questions à choix unique (max ${LENGTH_BIAS_MAX * 100} %)`);
       if (typesInLevel.size < 3 && !level.boss) warnings.push(`${where} : seulement ${typesInLevel.size} type(s) d'exercice`);
       if (level.boss && typesInLevel.size < 5) warnings.push(`${where} : boss avec seulement ${typesInLevel.size} types`);
     }

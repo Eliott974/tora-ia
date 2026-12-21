@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Exercise, Level } from '../lib/types';
-import { loadLevel, worldOf } from '../lib/content';
-import { getSave, update } from '../lib/store';
-import { newTally, tallyAnswer, levelXp, BOSS_PASS, type SessionTally, type LevelXp } from '../lib/xp';
-import { applyLevelResult, applyPracticeResult } from '../lib/progress';
+import { loadLevel, worldOf, WORLDS } from '../lib/content';
+import { flush, getSave, update } from '../lib/store';
+import { newTally, tallyAnswer, BOSS_PASS, type SessionTally, type LevelXp } from '../lib/xp';
+import { levelState } from '../lib/progress';
+import { finishSession } from '../lib/session';
 import { localDay } from '../lib/dates';
 import { Tiger, type Mood } from '../components/Tiger';
 import { Icon } from '../components/Icon';
@@ -12,7 +13,7 @@ import { RichText } from '../components/RichText';
 import { ExerciseView } from './ExerciseView';
 import { go } from '../app';
 
-type Phase = 'loading' | 'missing' | 'card' | 'play' | 'end';
+type Phase = 'loading' | 'missing' | 'locked' | 'error' | 'card' | 'play' | 'end';
 interface Outcome { exerciseId: string; correct: boolean }
 
 export function LevelScreen({ id }: { id: string }) {
@@ -35,13 +36,16 @@ export function LevelScreen({ id }: { id: string }) {
 
   useEffect(() => {
     let alive = true;
-    loadLevel(id).then((l) => {
-      if (!alive) return;
-      if (!l) return setPhase('missing');
-      setLevel(l);
-      setQueue(l.exercises);
-      setPhase('card');
-    });
+    loadLevel(id)
+      .then((l) => {
+        if (!alive) return;
+        if (!l) return setPhase('missing');
+        if (levelState(getSave(), WORLDS, l.world, l.number) === 'locked') return setPhase('locked');
+        setLevel(l);
+        setQueue(l.exercises);
+        setPhase('card');
+      })
+      .catch(() => alive && setPhase('error'));
     return () => {
       alive = false;
     };
@@ -72,22 +76,33 @@ export function LevelScreen({ id }: { id: string }) {
 
   const finish = () => {
     if (!level) return;
-    const day = localDay();
-    if (practice) {
-      update((s) => applyPracticeResult(s, outcomes, tally.xp, day));
-      setResult({ answers: tally.xp, completion: 0, perfect: 0, boss: 0, replayHalved: false, total: tally.xp });
-    } else {
-      const already = !!getSave().levels[level.id]?.completed;
-      const x = levelXp(tally, { boss: level.boss, alreadyCompleted: already });
-      update((s) =>
-        applyLevelResult(s, { levelId: level.id, boss: level.boss, correct: tally.correct, total: tally.total, xp: x.total, answers: outcomes, day }),
-      );
-      setResult(x);
-    }
+    const end = finishSession(getSave(), level, tally, outcomes, practice, localDay());
+    update(() => end.save);
+    void flush(); // écriture immédiate : iOS peut fermer l'appli juste après
+    setResult(end.xp);
     setPhase('end');
   };
 
   if (phase === 'loading') return <div class="loading" aria-busy="true">Chargement du niveau…</div>;
+  if (phase === 'error') {
+    return (
+      <div class="center-screen">
+        <Tiger mood="triste" />
+        <p>Ce niveau n'a pas pu être chargé. Relance l'appli (si une mise à jour vient d'arriver, c'est souvent la cause).</p>
+        <button class="btn btn--primary" onClick={() => window.location.reload()}>Réessayer</button>
+        <button class="btn" onClick={() => go('/')}>Retour au parcours</button>
+      </div>
+    );
+  }
+  if (phase === 'locked') {
+    return (
+      <div class="center-screen">
+        <Tiger mood="reflexion" />
+        <p>Ce niveau est encore verrouillé. Termine les niveaux précédents pour l'ouvrir.</p>
+        <button class="btn btn--primary" onClick={() => go('/')}>Retour au parcours</button>
+      </div>
+    );
+  }
   if (phase === 'missing' || !level) {
     return (
       <div class="center-screen">
