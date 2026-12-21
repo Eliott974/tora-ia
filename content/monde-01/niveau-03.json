@@ -260,34 +260,52 @@
     },
     {
       "id": "m01-n03-e07",
-      "type": "vrai-faux",
+      "type": "erreur",
       "difficulty": 3,
       "tags": [
-        "contexte-long"
+        "contexte",
+        "budget",
+        "max-tokens"
       ],
-      "statement": "Un modèle doté d'une fenêtre d'un million de tokens exploite chaque information aussi bien, quelle que soit sa position dans le contexte.",
-      "answer": false,
-      "justifications": [
+      "question": "Cette requête échoue : la fenêtre de contexte est dépassée. Chez ce fournisseur, l'entrée et la place réservée à la réponse doivent tenir ensemble dans la fenêtre. Quelle ligne est en cause ?",
+      "artifactKind": "config",
+      "lines": [
         {
           "id": "a",
-          "text": "Pouvoir lire un long contexte ne garantit pas de l'exploiter uniformément : la qualité peut baisser pour une information noyée dans la masse.",
-          "correct": true
+          "text": "fenetre_de_contexte: 200 000 tokens",
+          "error": false
         },
         {
           "id": "b",
-          "text": "Au-delà de 100 000 tokens, le modèle ignore systématiquement tout le reste.",
-          "correct": false,
-          "feedback": "Trop catégorique : le modèle traite bien tout le contexte, mais pas toujours avec la même qualité partout."
+          "text": "prompt_systeme: 3 000 tokens",
+          "error": false
         },
         {
           "id": "c",
-          "text": "Pour gagner du temps, le modèle ne lit que le début et la fin du contexte et saute le milieu.",
-          "correct": false,
-          "feedback": "Faux : tous les tokens sont traités. Le problème est la qualité d'exploitation, pas la lecture."
+          "text": "historique: 20 000 tokens",
+          "error": false
+        },
+        {
+          "id": "d",
+          "text": "documents_joints: 175 000 tokens",
+          "error": true,
+          "feedback": "3 000 + 20 000 + 175 000 = 198 000 tokens d'entrée : il ne reste que 2 000 tokens, bien moins que les 8 000 réservés à la réponse. C'est ce volume de documents qu'il faut réduire, en ne gardant que les passages utiles."
+        },
+        {
+          "id": "e",
+          "text": "max_tokens: 8 000",
+          "error": false,
+          "feedback": "Réserver 8 000 tokens pour la réponse est raisonnable. Les réduire à 2 000 ferait passer la requête, mais la réponse risquerait d'être coupée : on traiterait le symptôme, pas la cause."
+        },
+        {
+          "id": "f",
+          "text": "temperature: 0.2",
+          "error": false,
+          "feedback": "La temperature n'a aucun effet sur la taille du contexte."
         }
       ],
-      "explanation": "La **taille** de la fenêtre dit combien de tokens le modèle *accepte*, pas avec quelle qualité il exploite chaque partie. Les performances sur long contexte se sont beaucoup améliorées, mais restent inégales selon la tâche (retrouver un fait, croiser plusieurs passages…). Pour une tâche critique, on teste sur ses propres documents.",
-      "trap": "Ne confonds pas « accepte un million de tokens » et « comprend parfaitement un million de tokens ».",
+      "explanation": "Fais toujours le **budget** : prompt système + historique + documents + réponse réservée ≤ fenêtre. Ici, 3 000 + 20 000 + 175 000 + 8 000 = 206 000 > 200 000. Le poste démesuré, ce sont les documents : 87 % de la fenêtre. La bonne correction consiste à sélectionner les passages pertinents (c'est le rôle du RAG), pas à rogner la place de la réponse.",
+      "trap": "Quand une requête dépasse la fenêtre, cherche le poste le plus gros avant de réduire `max_tokens` : sinon tu échanges une erreur contre une réponse tronquée.",
       "volatile": false,
       "source": null,
       "verifiedAt": null
@@ -458,6 +476,61 @@
       ],
       "explanation": "50 × 100 000 = **5 millions de tokens**, pour le seul document. Trois leviers : le **cache de prompt** (le préfixe identique est facturé bien moins cher et traité plus vite, à condition que les questions arrivent avant l'expiration du cache, souvent de quelques minutes par défaut), **regrouper les questions** dans une même requête, ou n'envoyer que les passages utiles (RAG).",
       "trap": "Le cache ne réduit pas le nombre de tokens traités, seulement leur prix et la latence : il ne règle pas un problème de fenêtre de contexte.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n03-e12",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "contexte",
+        "max-tokens",
+        "historique"
+      ],
+      "question": "Complète le texte.",
+      "text": "La {{a}} borne tout ce que le modèle traite en une requête ; la {{b}} borne seulement la réponse. Dans un chat, tout {{c}} est renvoyé à chaque message, donc le coût par message {{d}} au fil de la conversation.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "fenêtre de contexte",
+            "limite de sortie",
+            "mémoire à long terme"
+          ],
+          "answer": "fenêtre de contexte"
+        },
+        {
+          "id": "b",
+          "options": [
+            "limite de sortie",
+            "fenêtre de contexte",
+            "temperature"
+          ],
+          "answer": "limite de sortie"
+        },
+        {
+          "id": "c",
+          "options": [
+            "l'historique",
+            "l'index vectoriel",
+            "le vocabulaire"
+          ],
+          "answer": "l'historique"
+        },
+        {
+          "id": "d",
+          "options": [
+            "augmente",
+            "diminue",
+            "reste stable"
+          ],
+          "answer": "augmente"
+        }
+      ],
+      "explanation": "La **fenêtre de contexte** est la capacité totale d'une requête (instructions, historique, documents, et selon les fournisseurs la réponse). La **limite de sortie** (`max_tokens` ou équivalent) ne borne que la longueur de la réponse. Comme le modèle n'a pas de mémoire, l'application renvoie **l'historique** à chaque message : l'entrée grossit, donc le coût par message **augmente**.",
+      "trap": "Une longue conversation n'est pas seulement plus chère au total : chaque nouveau message coûte plus cher que le précédent.",
       "volatile": false,
       "source": null,
       "verifiedAt": null

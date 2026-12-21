@@ -34,3 +34,16 @@ Format : date — décision — pourquoi — alternatives écartées.
 25. **Plusieurs onglets ouverts sur ordinateur** : le dernier qui enregistre l'emporte. Risque accepté (usage principal : l'appli installée sur iPhone, une seule fenêtre).
 26. **Jamais d'écriture avant une lecture réussie du stockage** ; les données illisibles sont copiées sous `save-backup-<date>` avant tout remplacement.
 27. **Contrôle anti-biais dans le contenu** : la bonne réponse ne doit pas être la plus longue dans plus de 50 % des questions à choix unique d'un niveau (bloquant).
+
+## 2026-12-21 — Mascotte et phase 3
+
+28. **Mascotte redessinée en style plat** (demande du propriétaire) : formes pleines, sans contour, ombres en aplat, grands yeux. Tigre original, aucun élément repris d'une autre marque. Galerie de contrôle visible uniquement en développement (`#/galerie`).
+29. **Format de sauvegarde v2** : statistiques (badges) et paliers de gel. Migration v1 → v2 testée ; les paliers d'XP déjà franchis ne donnent pas de gels rétroactifs.
+30. **Série** : un jour compte dès qu'une partie (niveau, erreurs rejouées, révisions, défi) est terminée. Les jours manqués sont couverts automatiquement par les gels disponibles ; s'il n'y en a pas assez, la série repart à 1 et les gels restants ne sont pas gaspillés. Horloge revenue en arrière : aucun effet.
+31. **Objectif quotidien** : temps actif mesuré question par question (120 s maximum par question, 1 h maximum par partie). Premier passage de l'objectif dans la journée = 1 coffre.
+32. **Coffres** : objectif quotidien et premier succès d'un boss. Toujours un cosmétique nouveau, sinon 50 XP.
+33. **Révisions** : lots de 15 questions, 5 XP par bonne réponse ; elles comptent dans la précision (contrairement à « Rejouer mes erreurs »).
+34. **Défi du jour** : 5 questions tirées des niveaux débloqués, même tirage toute la journée (graine = date), +30 XP la première fois ; rejoué = moitié des XP.
+35. **54 badges** (exigence : 40).
+36. **Interactions au toucher uniquement** pour ordre, relier, trous, erreur (pas de glisser-déposer) : plus fiable sur iPhone et accessible à VoiceOver.
+37. **Carte** : le défilement automatique vers le prochain niveau garde visible le panneau « Aujourd'hui ».

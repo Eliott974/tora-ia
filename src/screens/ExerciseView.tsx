@@ -5,6 +5,7 @@ import { shuffle } from '../lib/random';
 import { RichText } from '../components/RichText';
 import { Icon } from '../components/Icon';
 import { prefersReducedMotion } from '../lib/platform';
+import { ErreurBody, ErreurDetails, OrdreBody, OrdreDetails, RelierBody, RelierDetails, TrousBody, TrousDetails } from './exercises/MoreTypes';
 
 export const TYPE_LABEL: Record<Exercise['type'], string> = {
   qcm: 'QCM', 'vrai-faux': 'Vrai ou faux', ordre: "Remets dans l'ordre", relier: 'Relie les paires', trous: 'Texte à trous',
@@ -145,8 +146,14 @@ function Body({ ex, answer, setAnswer, checked }: { ex: Exercise; answer: Answer
       );
     case 'vrai-faux':
       return <VraiFaux ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} />;
-    default:
-      return <p class="question">Ce type d'exercice arrive bientôt.</p>;
+    case 'ordre':
+      return <OrdreBody ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} />;
+    case 'relier':
+      return <RelierBody ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} />;
+    case 'trous':
+      return <TrousBody ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} />;
+    case 'erreur':
+      return <ErreurBody ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} />;
   }
 }
 
@@ -240,6 +247,10 @@ function VraiFaux({ ex, answer, setAnswer, checked }: { ex: VraiFauxEx; answer: 
 // ---------- Retour détaillé par option ----------
 
 function Details({ ex, answer }: { ex: Exercise; answer: Answer }) {
+  if (ex.type === 'ordre') return <OrdreDetails ex={ex} />;
+  if (ex.type === 'relier') return <RelierDetails ex={ex} />;
+  if (ex.type === 'trous') return <TrousDetails ex={ex} />;
+  if (ex.type === 'erreur') return <ErreurDetails ex={ex} answer={answer} />;
   if (ex.type === 'vrai-faux') {
     const a = answer.kind === 'vf' ? answer : null;
     const chosen = ex.justifications.find((j) => j.id === a?.justification);

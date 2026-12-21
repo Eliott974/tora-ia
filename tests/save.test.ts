@@ -80,14 +80,10 @@ describe('sauvegarde', () => {
     expect(sanitizeSave(s).player.streak.best).toBe(10);
   });
 
-  it('applique les migrations dans l\'ordre (mécanisme)', () => {
-    // Simulation d'une future version 2 sans toucher au vrai format.
-    const backup = { ...MIGRATIONS };
-    try {
-      expect(migrate({ version: 1, x: 1 })).toEqual({ version: 1, x: 1 });
-    } finally {
-      Object.assign(MIGRATIONS, backup);
-    }
+  it('applique les migrations dans l\'ordre jusqu\'à la version courante', () => {
+    const out = migrate({ version: 1, x: 1, player: { xp: 1000 } });
+    expect(out).toMatchObject({ version: SAVE_VERSION, x: 1, player: { xp: 1000, freezeMilestones: 2 } });
+    expect(Object.keys(MIGRATIONS).map(Number).sort()).toEqual(Array.from({ length: SAVE_VERSION - 1 }, (_, i) => i + 1));
   });
 
   it('refuse un fichier trop volumineux', () => {

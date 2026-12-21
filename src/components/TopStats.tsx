@@ -1,15 +1,19 @@
 import { useSave } from '../lib/store';
 import { Icon } from './Icon';
 import { playerLevel } from '../lib/xp';
+import { displayedStreak } from '../lib/streak';
+import { localDay } from '../lib/dates';
 
 export function TopStats() {
   const save = useSave();
-  const { xp, freezes, streak } = save.player;
+  const { xp, freezes } = save.player;
+  const streak = displayedStreak(save, localDay());
+  const activeToday = save.player.streak.lastActiveDay === localDay();
   return (
     <div class="topstats" aria-label="Tes compteurs">
-      <span class="stat stat--flame" title="Série de jours">
-        <Icon name="flame" /> <b>{streak.current}</b>
-        <span class="sr-only"> jours de série</span>
+      <span class={`stat stat--flame ${activeToday ? 'is-lit' : 'is-pending'}`} title="Série de jours">
+        <Icon name="flame" /> <b>{streak}</b>
+        <span class="sr-only"> jours de série{activeToday ? ', prolongée aujourd\'hui' : ', pas encore prolongée aujourd\'hui'}</span>
       </span>
       <span class="stat stat--xp" title="Expérience">
         <Icon name="bolt" /> <b>{xp}</b>

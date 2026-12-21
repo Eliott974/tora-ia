@@ -42,17 +42,40 @@ test('la politique de sécurité interdit les ressources externes', () => {
   expect(html).not.toMatch(/<link[^>]+href=["']https?:/);
 });
 
+/** Répond à la question affichée (n'importe quelle réponse complète), puis vérifie. */
 async function answerCurrent(page: Page) {
   const vf = page.getByRole('radio', { name: 'Vrai', exact: true });
   if (await vf.count()) {
     await vf.click();
     await page.getByRole('radiogroup', { name: 'Justification' }).getByRole('radio').first().click();
+  } else if (await page.locator('.order-seq').count()) {
+    while (await page.locator('.chips .chip-btn').count()) await page.locator('.chips .chip-btn').first().click();
+  } else if (await page.locator('.match').count()) {
+    const lefts = page.locator('.match__col').first().locator('.match__item');
+    for (let i = 0; i < (await lefts.count()); i++) {
+      await lefts.nth(i).click();
+      await page.locator('.match__item--right:not(.is-paired)').first().click();
+    }
+  } else if (await page.locator('.trous-text').count()) {
+    while (await page.locator('.blank-options .chip-btn').count()) await page.locator('.blank-options .chip-btn').first().click();
+  } else if (await page.locator('.lines').count()) {
+    await page.locator('.line').first().click();
   } else {
-    await page.getByRole('group', { name: 'Réponses possibles' }).or(page.getByRole('radiogroup', { name: 'Réponses possibles' }))
-      .locator('button').first().click();
+    await page.locator('.choices button').first().click();
   }
   await page.getByRole('button', { name: 'Vérifier' }).click();
   await expect(page.getByRole('heading', { level: 2, name: /Bonne réponse|Pas tout à fait/ })).toBeVisible();
+}
+
+/** Joue toute la partie en cours jusqu'à l'écran de fin. `tick` est appelé avant chaque réponse. */
+async function playToEnd(page: Page, tick?: () => Promise<void>) {
+  for (let i = 0; i < 20; i++) {
+    if (await page.locator('.end').count()) return;
+    await tick?.();
+    await answerCurrent(page);
+    await page.waitForTimeout(500); // protection contre la double tape
+    await page.getByRole('button', { name: /Continuer|Voir mon résultat/ }).first().click();
+  }
 }
 
 test("fonctionne entièrement hors ligne après le premier chargement, sans requête externe", async ({ page, context, baseURL }) => {
@@ -81,11 +104,7 @@ test("fonctionne entièrement hors ligne après le premier chargement, sans requ
   // 3) Un niveau complet, hors ligne.
   await page.getByRole('button', { name: /Monde 1, niveau 1 : Ce qu'est un LLM/ }).click();
   await page.getByRole('button', { name: /C'est parti/ }).click();
-  for (let i = 0; i < 11; i++) {
-    await answerCurrent(page);
-    await page.waitForTimeout(500); // protection contre la double tape
-    await page.getByRole('button', { name: /Continuer|Voir mon résultat/ }).click();
-  }
+  await playToEnd(page);
   await expect(page.getByRole('heading', { level: 1, name: /Niveau terminé/ })).toBeVisible();
   await page.getByRole('button', { name: 'Continuer' }).click();
 
@@ -98,7 +117,7 @@ test("fonctionne entièrement hors ligne après le premier chargement, sans requ
   await page.getByRole('link', { name: 'Réglages' }).click();
   await expect(page.getByRole('heading', { name: 'Réglages' })).toBeVisible();
   await page.getByRole('link', { name: 'Profil' }).click();
-  await expect(page.getByText('niveaux terminés')).toBeVisible();
+  await expect(page.getByText('niveaux terminés', { exact: true })).toBeVisible();
 
   expect(external, 'requêtes vers un autre site').toEqual([]);
 });
@@ -135,11 +154,7 @@ test('mise à jour publiée sous un sous-dossier, avec cache serveur : proposée
     // Un niveau complet avant la mise à jour.
     await page.getByRole('button', { name: /Monde 1, niveau 1 : Ce qu'est un LLM/ }).click();
     await page.getByRole('button', { name: /C'est parti/ }).click();
-    for (let i = 0; i < 11; i++) {
-      await answerCurrent(page);
-      await page.waitForTimeout(500); // laisse passer la protection contre la double tape
-      await page.getByRole('button', { name: /Continuer|Voir mon résultat/ }).click();
-    }
+    await playToEnd(page);
     await expect(page.getByRole('heading', { level: 1, name: /Niveau terminé/ })).toBeVisible();
     await page.getByRole('button', { name: 'Continuer' }).click();
 
@@ -194,6 +209,74 @@ test('une double tape sur Vérifier ne saute pas l\'explication', async ({ page 
   const btn = page.locator('.sticky-footer button');
   await btn.click();
   await btn.click(); // seconde tape immédiate, au même endroit
-  await expect(page.getByText('Question 1 / 11')).toBeVisible();
+  await expect(page.getByText(/Question 1 \/ \d+/)).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Pourquoi' })).toBeVisible();
+});
+
+test('sur plusieurs jours : objectif, coffre, garde-robe, révisions et série', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-03-10T10:00:00') });
+  await page.goto('/');
+  await page.getByRole('button', { name: /Monde 1, niveau 1 :/ }).click();
+  await page.getByRole('button', { name: /C'est parti/ }).click();
+  // ~1 min par question : l'objectif de 10 min est atteint pendant le niveau.
+  await playToEnd(page, () => page.clock.fastForward(60_000));
+  await expect(page.getByText('Objectif du jour atteint !')).toBeVisible();
+  await expect(page.getByText(/Série : 1 jour/)).toBeVisible();
+
+  // Coffre → garde-robe → équiper la récompense.
+  await page.getByRole('button', { name: /Ouvrir mon coffre/ }).click();
+  await page.getByRole('button', { name: /Ouvrir un coffre/ }).click();
+  await expect(page.getByText(/Tu as gagné/)).toBeVisible();
+  const won = page.locator('.swatch:not([disabled])').filter({ hasNot: page.getByText('Orange classique') }).filter({ hasNot: page.getByText('Aucun') });
+  await expect(won).toHaveCount(1);
+  await won.click();
+  await expect(won).toHaveAttribute('aria-checked', 'true');
+
+  // Le lendemain : les erreurs reviennent en révision, la série passe à 2.
+  await page.clock.setSystemTime(new Date('2026-03-11T09:00:00'));
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: /Révisions/ })).toContainText('à revoir');
+  await page.getByRole('button', { name: /Révisions/ }).click();
+  await page.getByRole('button', { name: /^Réviser/ }).click();
+  await playToEnd(page);
+  await expect(page.getByRole('heading', { name: 'Révisions terminées' })).toBeVisible();
+  await expect(page.getByText(/Série : 2 jours/)).toBeVisible();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(page.locator('.stat--flame b')).toHaveText('2');
+});
+
+test('défi du jour : 5 questions, puis marqué comme relevé', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Défi du jour/ }).click();
+  await page.getByRole('button', { name: 'Relever le défi' }).click();
+  await playToEnd(page);
+  await expect(page.getByRole('heading', { name: 'Défi terminé !' })).toBeVisible();
+  await expect(page.getByText('Défi du jour relevé')).toBeVisible();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await expect(page.getByRole('button', { name: /Défi du jour/ })).toContainText('Relevé');
+});
+
+test('badges et profil', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Monde 1, niveau 1 :/ }).click();
+  await page.getByRole('button', { name: /C'est parti/ }).click();
+  await playToEnd(page);
+  await expect(page.getByText(/Nouveaux? badges?/)).toBeVisible();
+  await page.getByRole('button', { name: 'Continuer' }).click();
+  await page.getByRole('link', { name: 'Profil' }).click();
+  await page.getByRole('link', { name: /Badges/ }).click();
+  await expect(page.getByText(/\d+ \/ \d+ obtenus/)).toBeVisible();
+  await expect(page.locator('.badge.is-got')).not.toHaveCount(0);
+});
+
+test('les 4 types interactifs se jouent jusqu\'au bout (niveaux 1 à 3)', async ({ page }) => {
+  await page.goto('/');
+  for (const n of [1, 2, 3]) {
+    await page.getByRole('button', { name: new RegExp(`Monde 1, niveau ${n} :`) }).click();
+    await page.getByRole('button', { name: /C'est parti/ }).click();
+    await playToEnd(page);
+    await expect(page.getByRole('heading', { level: 1, name: /Niveau terminé/ })).toBeVisible();
+    await page.getByRole('button', { name: 'Continuer' }).click();
+  }
+  await expect(page.getByRole('button', { name: /Monde 1, niveau 4 :/ })).toBeVisible();
 });

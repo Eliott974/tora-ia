@@ -464,6 +464,48 @@
       "volatile": false,
       "source": null,
       "verifiedAt": null
+    },
+    {
+      "id": "m01-n02-e12",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "tokenisation",
+        "vocabulaire"
+      ],
+      "question": "Relie chaque terme à sa définition.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Token",
+          "right": "Morceau de texte issu du vocabulaire du modèle"
+        },
+        {
+          "id": "b",
+          "left": "Tokenizer",
+          "right": "Outil qui découpe le texte en tokens et les convertit en identifiants numériques"
+        },
+        {
+          "id": "c",
+          "left": "Vocabulaire",
+          "right": "Ensemble fixe de tous les tokens que le modèle connaît"
+        },
+        {
+          "id": "d",
+          "left": "BPE",
+          "right": "Méthode qui construit les sous-mots en fusionnant les paires de symboles les plus fréquentes"
+        },
+        {
+          "id": "e",
+          "left": "Sous-mot",
+          "right": "Fragment utilisé quand un mot entier n'a pas son propre token"
+        }
+      ],
+      "explanation": "Le **tokenizer** applique un **vocabulaire** fixe pour découper le texte en **tokens**, puis remplace chacun par un identifiant numérique : c'est cette suite de nombres que le modèle traite. Le vocabulaire est souvent construit avec **BPE** (Byte Pair Encoding) ou une variante : on part de caractères (ou d'octets) et on fusionne, encore et encore, les paires les plus fréquentes. Les mots courants finissent avec leur propre token ; les autres sont découpés en **sous-mots**.",
+      "trap": "Tokenizer et modèle vont de pair : on ne peut pas changer de tokenizer sans ré-entraîner le modèle, car il a appris à lire ces identifiants précis.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
     }
   ]
 }

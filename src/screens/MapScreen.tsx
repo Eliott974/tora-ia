@@ -7,6 +7,8 @@ import { Icon } from '../components/Icon';
 import { TopStats } from '../components/TopStats';
 import { go } from '../app';
 import { diffDays, localDay } from '../lib/dates';
+import { dueIds } from '../lib/leitner';
+import { ProgressBar } from '../components/ui';
 
 // Décalage horizontal des pastilles pour dessiner un chemin sinueux.
 const OFFSETS = [0, 52, 84, 52, 0, -52, -84, -52];
@@ -24,8 +26,16 @@ export function MapScreen() {
   const exportOld =
     hasProgress && (!lastExport || Number.isNaN(lastExport.getTime()) || diffDays(localDay(lastExport), localDay()) >= 7);
 
+  // Défile jusqu'au prochain niveau seulement s'il est hors de l'écran :
+  // sinon on garde le haut de la carte (série, objectif du jour, défi, révisions).
   useEffect(() => {
-    if (next) document.getElementById(`node-${next}`)?.scrollIntoView({ block: 'center' });
+    const node = next ? document.getElementById(`node-${next}`) : null;
+    if (!node) return;
+    const r = node.getBoundingClientRect();
+    const limit = window.innerHeight - 96; // au-dessus de la barre d'onglets
+    if (r.bottom <= limit) return;
+    if (r.top < window.innerHeight * 2) window.scrollBy(0, r.bottom - limit + 12); // juste assez pour le voir
+    else node.scrollIntoView({ block: 'center' });
   }, []);
 
   useEffect(() => {
@@ -43,6 +53,7 @@ export function MapScreen() {
           <span>Pense à exporter ta sauvegarde : iOS peut effacer les données d'une appli web.</span>
         </a>
       )}
+      <Today />
       {WORLDS.map((w) => {
         const unlocked = isWorldUnlocked(save, WORLDS, w.number);
         const done = w.levels.filter((_, i) => save.levels[levelId(w.number, i + 1)]?.completed).length;
@@ -99,5 +110,40 @@ export function MapScreen() {
       <p class="map__end">D'autres niveaux arrivent au fil des mises à jour.</p>
       {toast && <div class="toast" role="status">{toast}</div>}
     </div>
+  );
+}
+
+function Today() {
+  const save = useSave();
+  const today = localDay();
+  const minutes = Math.floor((save.player.activeSecondsByDay[today] ?? 0) / 60);
+  const goal = save.settings.dailyGoalMin;
+  const reached = save.stats.goalMetDays.includes(today);
+  const due = dueIds(save.answers, today).length;
+  const challenge = save.stats.dailyChallenges[today];
+  return (
+    <section class="today" aria-labelledby="today-title">
+      <h2 id="today-title" class="sr-only">Aujourd'hui</h2>
+      <div class="today__goal">
+        <span class="today__label"><Icon name="target" size={18} /> Objectif du jour</span>
+        <ProgressBar value={Math.min(1, minutes / goal)} label={`Objectif du jour : ${minutes} minutes sur ${goal}`} color={reached ? '#2fb768' : undefined} />
+        <span class="today__value">{reached ? <><Icon name="check" size={16} /> atteint</> : `${minutes} / ${goal} min`}</span>
+      </div>
+      <div class="today__actions">
+        <button class={`today__btn ${challenge !== undefined ? 'is-done' : ''}`} onClick={() => go('/defi')}>
+          <Icon name={challenge !== undefined ? 'check' : 'star'} size={22} />
+          <span><b>Défi du jour</b><small>{challenge !== undefined ? `Relevé : ${challenge}/5` : '5 questions · +30 XP'}</small></span>
+        </button>
+        <button class={`today__btn ${due ? 'has-due' : 'is-done'}`} onClick={() => go('/revisions')}>
+          <Icon name="refresh" size={22} />
+          <span><b>Révisions</b><small>{due ? `${due} à revoir` : 'À jour'}</small></span>
+        </button>
+      </div>
+      {save.chests > 0 && (
+        <button class="today__chest" onClick={() => go('/garde-robe')}>
+          <Icon name="chest" size={22} /> {save.chests > 1 ? `${save.chests} coffres à ouvrir` : '1 coffre à ouvrir'}
+        </button>
+      )}
+    </section>
   );
 }

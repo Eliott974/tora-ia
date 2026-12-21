@@ -25,7 +25,7 @@ const ALLOWED_KEYS: Record<string, string[]> = {
 const COMMON_KEYS = ['id', 'type', 'difficulty', 'tags', 'explanation', 'trap', 'volatile', 'source', 'verifiedAt'];
 const PRACTICAL_TYPES = new Set(['cas', 'diagnostic', 'comparaison']);
 // Types que le moteur sait afficher. À compléter quand un nouveau type devient jouable.
-export const PLAYABLE_TYPES = new Set(['qcm', 'vrai-faux', 'cas', 'diagnostic', 'comparaison', 'estimation']);
+export const PLAYABLE_TYPES = new Set(['qcm', 'vrai-faux', 'ordre', 'relier', 'trous', 'erreur', 'cas', 'diagnostic', 'comparaison', 'estimation']);
 // Biais de longueur : la bonne réponse ne doit pas être presque toujours la plus longue.
 const LENGTH_BIAS_MAX = 0.5;
 const SINGLE_CHOICE = new Set(['cas', 'diagnostic', 'comparaison']);

@@ -8,7 +8,11 @@ export const XP = {
   perfect: 15,
   bossPassed: 50,
   practiceCorrect: 5, // rejouer ses erreurs
+  reviewCorrect: 5, // révisions du jour
+  challengeDone: 30, // défi du jour terminé (une fois par jour)
 } as const;
+
+export type PlayMode = 'level' | 'practice' | 'review' | 'challenge';
 
 export const BOSS_PASS = 0.8;
 
@@ -27,10 +31,11 @@ export interface SessionTally {
 
 export const newTally = (): SessionTally => ({ combo: 0, bestCombo: 0, correct: 0, total: 0, xp: 0 });
 
-export function tallyAnswer(t: SessionTally, correct: boolean, practice = false): SessionTally {
+export function tallyAnswer(t: SessionTally, correct: boolean, mode: PlayMode | boolean = 'level'): SessionTally {
+  const m: PlayMode = mode === true ? 'practice' : mode === false ? 'level' : mode;
   if (!correct) return { ...t, combo: 0, total: t.total + 1 };
   const combo = t.combo + 1;
-  const gain = practice ? XP.practiceCorrect : XP.correct + comboBonus(combo);
+  const gain = m === 'practice' ? XP.practiceCorrect : m === 'review' ? XP.reviewCorrect : XP.correct + comboBonus(combo);
   return { combo, bestCombo: Math.max(t.bestCombo, combo), correct: t.correct + 1, total: t.total + 1, xp: t.xp + gain };
 }
 

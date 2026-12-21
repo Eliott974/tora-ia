@@ -1,12 +1,21 @@
 // Format de sauvegarde : valeurs par défaut, migrations de version, nettoyage d'un fichier importé.
 // Règle de sécurité : on ne copie JAMAIS un objet importé tel quel. On reconstruit une sauvegarde
 // neuve et on n'y recopie que des champs vérifiés (types, bornes, format des clés).
-import type { AnswerStat, LevelProgress, Save, Settings } from './types';
+import type { AnswerStat, ExerciseType, LevelProgress, Save, Settings, Stats } from './types';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
+export const FREEZE_EVERY_XP = 500;
+export const MAX_FREEZES = 2;
 
 export function defaultSettings(): Settings {
   return { dailyGoalMin: 10, theme: 'auto', textScale: 1, sound: true, haptics: true, reminderTime: '19:00', reducedMotion: false };
+}
+
+export function defaultStats(): Stats {
+  return {
+    bestCombo: 0, reviewsCorrect: 0, dailyChallenges: {}, typesCorrect: {}, fastPerfect: false, earlyBird: false,
+    nightOwl: false, comebacks: 0, freezesUsed: 0, chestsOpened: 0, bossComeback: false, goalMetDays: [],
+  };
 }
 
 export function defaultSave(now: Date = new Date()): Save {
@@ -14,7 +23,8 @@ export function defaultSave(now: Date = new Date()): Save {
     version: SAVE_VERSION,
     createdAt: now.toISOString(),
     settings: defaultSettings(),
-    player: { xp: 0, freezes: 0, streak: { current: 0, best: 0, lastActiveDay: null }, activeSecondsByDay: {} },
+    player: { xp: 0, freezes: 0, freezeMilestones: 0, streak: { current: 0, best: 0, lastActiveDay: null }, activeSecondsByDay: {} },
+    stats: defaultStats(),
     levels: {},
     answers: {},
     badges: {},
@@ -28,13 +38,20 @@ export function defaultSave(now: Date = new Date()): Save {
 // Ajouter une entrée à chaque changement de format, et un test correspondant.
 type Migration = (old: Record<string, unknown>) => Record<string, unknown>;
 export const MIGRATIONS: Record<number, Migration> = {
-  // Exemple pour le futur : 1: (s) => ({ ...s, version: 2, nouveauChamp: valeurParDefaut }),
+  // v1 → v2 : ajout des statistiques (badges) et du suivi des paliers de gel.
+  // Les paliers déjà franchis sont considérés comme récompensés : pas de gels rétroactifs.
+  1: (s) => {
+    const player = isObj(s.player) ? s.player : {};
+    const xp = typeof player.xp === 'number' && Number.isFinite(player.xp) ? player.xp : 0;
+    return { ...s, version: 2, player: { ...player, freezeMilestones: Math.floor(Math.max(0, xp) / FREEZE_EVERY_XP) }, stats: defaultStats() };
+  },
 };
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const LEVEL_KEY_RE = /^m(0[1-9]|10)-n(0[1-9]|1[0-2])$/;
 const EX_KEY_RE = /^m(0[1-9]|10)-n(0[1-9]|1[0-2])-e(0[1-9]|1[0-5])$/;
 const ID_RE = /^[a-z0-9-]{1,40}$/;
+const TYPE_RE = /^(qcm|vrai-faux|ordre|relier|trous|erreur|comparaison|cas|diagnostic|estimation)$/;
 const MAX_ENTRIES = 5000;
 
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -87,7 +104,8 @@ export function sanitizeSave(input: unknown): Save {
   const p = isObj(raw.player) ? raw.player : {};
   const sk = isObj(p.streak) ? p.streak : {};
   out.player.xp = int(p.xp, 0, 10_000_000, 0);
-  out.player.freezes = int(p.freezes, 0, 2, 0);
+  out.player.freezes = int(p.freezes, 0, MAX_FREEZES, 0);
+  out.player.freezeMilestones = int(p.freezeMilestones, 0, 100_000, Math.floor(out.player.xp / FREEZE_EVERY_XP));
   out.player.streak = {
     current: int(sk.current, 0, 100_000, 0),
     best: int(sk.best, 0, 100_000, 0),
@@ -119,6 +137,26 @@ export function sanitizeSave(input: unknown): Save {
     out.answers[k] = a;
   }
   for (const [k, v] of entries(raw.badges, ID_RE)) out.badges[k] = iso(v, d.createdAt);
+
+  const st2 = isObj(raw.stats) ? raw.stats : {};
+  out.stats = {
+    bestCombo: int(st2.bestCombo, 0, 100_000, 0),
+    reviewsCorrect: int(st2.reviewsCorrect, 0, 10_000_000, 0),
+    dailyChallenges: Object.fromEntries(entries(st2.dailyChallenges, DAY_RE).map(([k, v]) => [k, int(v, 0, 5, 0)])),
+    typesCorrect: Object.fromEntries(
+      entries(st2.typesCorrect, TYPE_RE).map(([k, v]) => [k, int(v, 0, 10_000_000, 0)]),
+    ) as Partial<Record<ExerciseType, number>>,
+    fastPerfect: bool(st2.fastPerfect, false),
+    earlyBird: bool(st2.earlyBird, false),
+    nightOwl: bool(st2.nightOwl, false),
+    comebacks: int(st2.comebacks, 0, 100_000, 0),
+    freezesUsed: int(st2.freezesUsed, 0, 100_000, 0),
+    chestsOpened: int(st2.chestsOpened, 0, 100_000, 0),
+    bossComeback: bool(st2.bossComeback, false),
+    goalMetDays: Array.isArray(st2.goalMetDays)
+      ? Array.from(new Set(st2.goalMetDays.filter((x): x is string => typeof x === 'string' && DAY_RE.test(x)))).sort().slice(-MAX_ENTRIES)
+      : [],
+  };
 
   const c = isObj(raw.cosmetics) ? raw.cosmetics : {};
   const owned = Array.isArray(c.owned) ? c.owned.filter((x): x is string => typeof x === 'string' && ID_RE.test(x)).slice(0, 500) : [];

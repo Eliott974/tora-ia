@@ -6,6 +6,10 @@ import { LevelScreen } from './screens/LevelScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
 import { Gallery } from './screens/Gallery';
+import { ReviewScreen } from './screens/ReviewScreen';
+import { ChallengeScreen } from './screens/ChallengeScreen';
+import { BadgesScreen } from './screens/BadgesScreen';
+import { WardrobeScreen } from './screens/WardrobeScreen';
 import { Icon } from './components/Icon';
 
 import { parseHash, type Route } from './lib/route';
@@ -46,7 +50,8 @@ export function App({ updateReady }: { updateReady: (() => Promise<void>) | null
 
   if (!isLoaded()) return <div class="loading" aria-busy="true">Chargement…</div>;
   const storageError = getStorageError();
-  const inLevel = route.name === 'level';
+  const inLevel = route.name === 'level' || route.name === 'review' || route.name === 'challenge';
+  const profileTab = route.name === 'profile' || route.name === 'badges' || route.name === 'wardrobe';
 
   return (
     <div class={`app ${inLevel ? 'app--level' : ''}`}>
@@ -62,7 +67,7 @@ export function App({ updateReady }: { updateReady: (() => Promise<void>) | null
           <button class="btn btn--small" onClick={() => window.location.reload()}>Relancer</button>
         </div>
       )}
-      {!inLevel && isIos() && !isStandalone() && (
+      {route.name === 'map' && isIos() && !isStandalone() && (
         <div class="banner banner--warn">
           <span>
             Installe Tora sur ton écran d'accueil (Partager → « Sur l'écran d'accueil »). Attention : la progression faite dans Safari
@@ -75,12 +80,16 @@ export function App({ updateReady }: { updateReady: (() => Promise<void>) | null
         {route.name === 'level' && <LevelScreen key={route.id} id={route.id} />}
         {route.name === 'profile' && <ProfileScreen />}
         {route.name === 'settings' && <SettingsScreen />}
+        {route.name === 'review' && <ReviewScreen />}
+        {route.name === 'challenge' && <ChallengeScreen />}
+        {route.name === 'badges' && <BadgesScreen />}
+        {route.name === 'wardrobe' && <WardrobeScreen />}
         {import.meta.env.DEV && route.name === 'gallery' && <Gallery />}
       </main>
       {!inLevel && (
         <nav class="tabbar" aria-label="Navigation principale">
           <TabLink href="#/" icon="map" label="Parcours" active={route.name === 'map'} />
-          <TabLink href="#/profil" icon="user" label="Profil" active={route.name === 'profile'} />
+          <TabLink href="#/profil" icon="user" label="Profil" active={profileTab} />
           <TabLink href="#/reglages" icon="gear" label="Réglages" active={route.name === 'settings'} />
         </nav>
       )}
