@@ -60,6 +60,7 @@ export function LevelScreen({ id }: { id: string }) {
       outcomes: result.outcomes,
       seconds: result.seconds,
       now: new Date(),
+      startedAt: result.startedAt,
     });
     update(() => summary.save);
     void flush(); // écriture immédiate : iOS peut fermer l'appli juste après

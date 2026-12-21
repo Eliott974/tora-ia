@@ -478,7 +478,7 @@
         {
           "id": "a",
           "left": "Token",
-          "right": "Morceau de texte issu du vocabulaire du modèle"
+          "right": "Unité de base que le modèle lit et produit : mot entier, morceau de mot ou signe"
         },
         {
           "id": "b",
@@ -498,11 +498,11 @@
         {
           "id": "e",
           "left": "Sous-mot",
-          "right": "Fragment utilisé quand un mot entier n'a pas son propre token"
+          "right": "Morceau de mot (ex. « incroy » + « able ») utilisé pour un mot rare qui n'a pas son propre token"
         }
       ],
       "explanation": "Le **tokenizer** applique un **vocabulaire** fixe pour découper le texte en **tokens**, puis remplace chacun par un identifiant numérique : c'est cette suite de nombres que le modèle traite. Le vocabulaire est souvent construit avec **BPE** (Byte Pair Encoding) ou une variante : on part de caractères (ou d'octets) et on fusionne, encore et encore, les paires les plus fréquentes. Les mots courants finissent avec leur propre token ; les autres sont découpés en **sous-mots**.",
-      "trap": "Tokenizer et modèle vont de pair : on ne peut pas changer de tokenizer sans ré-entraîner le modèle, car il a appris à lire ces identifiants précis.",
+      "trap": "Tokenizer et modèle vont de pair : changer de tokenizer impose de ré-entraîner le modèle (au moins en partie), car il a appris à lire ces identifiants précis.",
       "volatile": false,
       "source": null,
       "verifiedAt": null

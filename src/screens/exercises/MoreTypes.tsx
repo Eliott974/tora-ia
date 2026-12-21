@@ -1,13 +1,28 @@
 // Types d'exercices « interactifs » : remettre dans l'ordre, relier, texte à trous, repère l'erreur.
 // Tout se fait au toucher (pas de glisser-déposer), avec des repères textuels en plus des couleurs.
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Answer } from '../../lib/grade';
 import type { ErreurEx, OrdreEx, RelierEx, TrousEx } from '../../lib/types';
-import { shuffle, shuffleNotIdentity } from '../../lib/random';
+import { shuffle, shuffleNotIdentity, type Rng } from '../../lib/random';
+import { prefersReducedMotion } from '../../lib/platform';
 import { RichText } from '../../components/RichText';
 import { Icon } from '../../components/Icon';
 
 type SetAnswer = (a: Answer) => void;
+
+/** Mélange de `items` tel qu'aucun élément ne reste en face de son équivalent dans `reference`. */
+export function derangeAgainst<T extends { id: string }>(items: readonly T[], reference: readonly T[], rng: Rng = Math.random): T[] {
+  if (items.length < 2) return items.slice();
+  for (let tries = 0; tries < 50; tries++) {
+    const s = shuffle(items, rng);
+    if (s.every((x, i) => x.id !== reference[i].id)) return s;
+  }
+  // Repli sûr : décalage circulaire de l'ordre de référence.
+  return [...reference.slice(1), reference[0]].map((r) => items.find((x) => x.id === r.id)!);
+}
+
+const reveal = (el: Element | null | undefined) =>
+  el?.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 interface BodyProps<T> { ex: T; answer: Answer; setAnswer: SetAnswer; checked: boolean }
 
 // ---------------- Remettre dans l'ordre ----------------
@@ -16,7 +31,13 @@ export function OrdreBody({ ex, answer, setAnswer, checked }: BodyProps<OrdreEx>
   const seq = answer.kind === 'order' ? answer.ids : [];
   const pool = useMemo(() => shuffleNotIdentity(ex.items), [ex.id]);
   const byId = new Map(ex.items.map((i) => [i.id, i]));
-  const add = (id: string) => !checked && setAnswer({ kind: 'order', ids: [...seq, id] });
+  const poolRef = useRef<HTMLDivElement>(null);
+  const add = (id: string) => {
+    if (checked) return;
+    setAnswer({ kind: 'order', ids: [...seq, id] });
+    // VoiceOver : le bouton touché disparaît, on place le focus sur l'élément suivant à placer.
+    setTimeout(() => (poolRef.current?.querySelector('button') as HTMLElement | null)?.focus(), 0);
+  };
   const remove = (id: string) => !checked && setAnswer({ kind: 'order', ids: seq.filter((x) => x !== id) });
   return (
     <>
@@ -43,7 +64,7 @@ export function OrdreBody({ ex, answer, setAnswer, checked }: BodyProps<OrdreEx>
         })}
       </ol>
       {!checked && seq.length < ex.items.length && (
-        <div class="chips" role="group" aria-label="Éléments à placer">
+        <div class="chips" role="group" aria-label="Éléments à placer" ref={poolRef}>
           {pool.filter((i) => !seq.includes(i.id)).map((i) => (
             <button key={i.id} class="chip-btn" onClick={() => add(i.id)}>
               <RichText text={i.text} as="span" />
@@ -71,8 +92,13 @@ const PAIR_COLORS = ['#2563EB', '#C2410C', '#7C3AED', '#0E9F8E', '#B91C1C', '#CA
 export function RelierBody({ ex, answer, setAnswer, checked }: BodyProps<RelierEx>) {
   const pairs = answer.kind === 'match' ? answer.pairs : {};
   const lefts = useMemo(() => shuffle(ex.pairs), [ex.id]);
-  const rights = useMemo(() => shuffleNotIdentity(ex.pairs), [ex.id]);
+  const rights = useMemo(() => derangeAgainst(ex.pairs, lefts), [ex.id]);
   const [active, setActive] = useState<string | null>(null);
+  const rightCol = useRef<HTMLDivElement>(null);
+  // En une colonne (petit écran, grand texte), on fait apparaître les définitions après le choix d'un terme.
+  useEffect(() => {
+    if (active && rightCol.current && getComputedStyle(rightCol.current.parentElement!).gridTemplateColumns.split(' ').length === 1) reveal(rightCol.current);
+  }, [active]);
   const numOf = (leftId: string) => lefts.findIndex((p) => p.id === leftId) + 1;
   const leftOfRight = (rightId: string) => Object.keys(pairs).find((l) => pairs[l] === rightId);
 
@@ -110,7 +136,7 @@ export function RelierBody({ ex, answer, setAnswer, checked }: BodyProps<RelierE
   return (
     <>
       <RichText class="question" text={ex.question} />
-      <p class="hint">Touche un terme, puis la définition qui lui correspond. Les paires portent le même numéro.</p>
+      <p class="hint">Touche un terme, puis la définition qui lui correspond. Les paires portent le même numéro. Touche une paire pour la défaire.</p>
       <div class="match">
         <div class="match__col" role="group" aria-label="Termes">
           {lefts.map((p) => {
@@ -133,7 +159,7 @@ export function RelierBody({ ex, answer, setAnswer, checked }: BodyProps<RelierE
             );
           })}
         </div>
-        <div class="match__col" role="group" aria-label="Définitions">
+        <div class="match__col" role="group" aria-label="Définitions" ref={rightCol}>
           {rights.map((p) => {
             const owner = leftOfRight(p.id);
             const n = owner ? numOf(owner) : null;
@@ -163,7 +189,7 @@ export function RelierDetails({ ex }: { ex: RelierEx }) {
       <h3>Les bonnes paires</h3>
       <ul class="plain-list">
         {ex.pairs.map((p) => (
-          <li key={p.id}><strong>{p.left}</strong> → <RichText text={p.right} as="span" /></li>
+          <li key={p.id}><strong><RichText text={p.left} as="span" /></strong> → <RichText text={p.right} as="span" /></li>
         ))}
       </ul>
     </div>
@@ -178,6 +204,18 @@ export function TrousBody({ ex, answer, setAnswer, checked }: BodyProps<TrousEx>
   const opts = useMemo(() => Object.fromEntries(ex.blanks.map((b) => [b.id, shuffle(b.options)])), [ex.id]);
   const [active, setActive] = useState<string | null>(order[0] ?? null);
   const blank = (id: string) => ex.blanks.find((b) => b.id === id)!;
+  const optsRef = useRef<HTMLDivElement>(null);
+  const firstRender = useRef(true);
+  // Les choix doivent rester visibles au-dessus du bouton fixe « Vérifier ».
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    if (!active) return;
+    reveal(optsRef.current);
+    (optsRef.current?.querySelector('button') as HTMLElement | null)?.focus({ preventScroll: true });
+  }, [active]);
   const choose = (v: string) => {
     if (!active || checked) return;
     const next = { ...values, [active]: v };
@@ -188,6 +226,7 @@ export function TrousBody({ ex, answer, setAnswer, checked }: BodyProps<TrousEx>
   return (
     <>
       <RichText class="question" text={ex.question} />
+      <p class="hint">Touche un trou, puis choisis le mot qui convient en dessous du texte.</p>
       <p class="trous-text">
         {parts.map((part, i) => {
           if (i % 2 === 0) return <RichText key={i} text={part} as="span" />;
@@ -210,7 +249,7 @@ export function TrousBody({ ex, answer, setAnswer, checked }: BodyProps<TrousEx>
         })}
       </p>
       {!checked && active && (
-        <div class="blank-options">
+        <div class="blank-options" ref={optsRef}>
           <p class="eyebrow">Trou {order.indexOf(active) + 1} : choisis le mot</p>
           <div class="chips" role="group" aria-label={`Choix pour le trou ${order.indexOf(active) + 1}`}>
             {opts[active].map((o) => (
@@ -276,7 +315,7 @@ export function ErreurDetails({ ex, answer }: { ex: ErreurEx; answer: Answer }) 
       <h3>{shown.filter((l) => l.error).length > 1 ? 'Les lignes fautives' : 'La ligne fautive'}</h3>
       <ul class="opt-feedback">
         {shown.map((l) => (
-          <li key={l.id} class={l.error ? 'is-correct' : 'is-wrong'}>
+          <li key={l.id} class={l.error ? 'is-wrong' : 'is-correct'}>
             <span class="opt-feedback__mark">
               <Icon name={l.error ? 'close' : 'check'} size={16} /> Ligne {ex.lines.indexOf(l) + 1} {l.error ? '(erreur)' : '(correcte)'}
             </span>

@@ -1,4 +1,5 @@
 // Écran de fin de partie : score, XP, série, objectif du jour, coffres, gels, badges.
+import { useEffect, useRef } from 'preact/hooks';
 import type { SessionSummary } from '../lib/session';
 import type { SessionTally } from '../lib/xp';
 import { getSave } from '../lib/store';
@@ -21,10 +22,12 @@ export function EndScreen({ title, message, outfit = 0, tally, summary, wrongCou
   const score = tally.total ? tally.correct / tally.total : 0;
   const mood: Mood = summary.bossFailed ? 'encourage' : score === 1 ? 'fete' : score >= 0.6 ? 'content' : 'encourage';
   const { streak } = summary;
+  const title_ = useRef<HTMLHeadingElement>(null);
+  useEffect(() => title_.current?.focus({ preventScroll: true }), []);
   return (
     <div class="end">
       <Tiger size={150} outfit={outfit} mood={mood} fur={save.cosmetics.equipped.fur} accessory={save.cosmetics.equipped.accessory} />
-      <h1>{title}</h1>
+      <h1 ref={title_} tabIndex={-1} class="end__title">{title}</h1>
       <p class="lead">{message}</p>
       <div class="end__stats">
         <div class="end__stat">
@@ -76,7 +79,7 @@ export function EndScreen({ title, message, outfit = 0, tally, summary, wrongCou
       {summary.freezesGranted > 0 && (
         <div class="reward reward--freeze" role="status">
           <Icon name="snow" size={30} />
-          <div><b>+{summary.freezesGranted} gel de série</b><span>Il protégera ta série si tu manques un jour.</span></div>
+          <div><b>+{summary.freezesGranted} gel{summary.freezesGranted > 1 ? 's' : ''} de série</b><span>{summary.freezesGranted > 1 ? 'Ils protégeront' : 'Il protégera'} ta série si tu manques un jour.</span></div>
         </div>
       )}
       {summary.badges.length > 0 && (

@@ -21,3 +21,9 @@ Relecture par un agent séparé (exactitude, une seule vérité, distracteurs, c
 - **Doublons** : l'exemple de la carte n03 ne donne plus la réponse de n03-e03 ; l'estimation de l'historique est passée au niveau 3 (n03-e05), remplacée au niveau 2 par une estimation mots → tokens.
 - **Progression** : n01-e09 ramené en difficulté 2 ; ajout sur la carte n01 de ce qu'est un token, pour que n01-e08 soit faisable.
 - **Français et renvois** harmonisés (« monde 3 (Agents) »).
+
+## Relecture des 4 exercices ajoutés en phase 3
+- m01-n02-e12 (relier) : définitions de « Token » et « Sous-mot » rendues non interchangeables ; piège nuancé (ré-entraînement au moins partiel).
+- m01-n03-e07 (repère l'erreur) : question reformulée (« corriger en priorité »), car plusieurs lignes contribuaient au dépassement ; retours ajoutés sur les lignes fenêtre, prompt système et historique ; arrondi corrigé (88 %).
+- m01-n01-e12 (ordre) : « tiré » → « choisi » (cas temperature 0) ; l'élément « une seule fois, au début » ne trahit plus sa position ; piège précisé sur l'effet de la temperature.
+- m01-n03-e12 (trous) : « chat simple » (beaucoup d'applis résument l'historique) ; piège nuancé.

@@ -267,23 +267,26 @@
         "budget",
         "max-tokens"
       ],
-      "question": "Cette requête échoue : la fenêtre de contexte est dépassée. Chez ce fournisseur, l'entrée et la place réservée à la réponse doivent tenir ensemble dans la fenêtre. Quelle ligne est en cause ?",
+      "question": "Cette requête échoue : la fenêtre de contexte est dépassée. Chez ce fournisseur, l'entrée et la place réservée à la réponse doivent tenir ensemble dans la fenêtre. Quelle ligne faut-il corriger en priorité ?",
       "artifactKind": "config",
       "lines": [
         {
           "id": "a",
           "text": "fenetre_de_contexte: 200 000 tokens",
-          "error": false
+          "error": false,
+          "feedback": "La taille de la fenêtre est fixée par le modèle : ce n'est pas un réglage que la requête peut changer."
         },
         {
           "id": "b",
           "text": "prompt_systeme: 3 000 tokens",
-          "error": false
+          "error": false,
+          "feedback": "3 000 tokens de prompt système, c'est modeste : le réduire ne règle pas le problème."
         },
         {
           "id": "c",
           "text": "historique: 20 000 tokens",
-          "error": false
+          "error": false,
+          "feedback": "Réduire l'historique (le résumer) aiderait, mais il ne pèse que 20 000 tokens : le poste démesuré, ce sont les documents."
         },
         {
           "id": "d",
@@ -304,7 +307,7 @@
           "feedback": "La temperature n'a aucun effet sur la taille du contexte."
         }
       ],
-      "explanation": "Fais toujours le **budget** : prompt système + historique + documents + réponse réservée ≤ fenêtre. Ici, 3 000 + 20 000 + 175 000 + 8 000 = 206 000 > 200 000. Le poste démesuré, ce sont les documents : 87 % de la fenêtre. La bonne correction consiste à sélectionner les passages pertinents (c'est le rôle du RAG), pas à rogner la place de la réponse.",
+      "explanation": "Fais toujours le **budget** : prompt système + historique + documents + réponse réservée ≤ fenêtre. Ici, 3 000 + 20 000 + 175 000 + 8 000 = 206 000 > 200 000. Le poste démesuré, ce sont les documents : près de 88 % de la fenêtre. La bonne correction consiste à sélectionner les passages pertinents (c'est le rôle du RAG), pas à rogner la place de la réponse.",
       "trap": "Quand une requête dépasse la fenêtre, cherche le poste le plus gros avant de réduire `max_tokens` : sinon tu échanges une erreur contre une réponse tronquée.",
       "volatile": false,
       "source": null,
@@ -490,7 +493,7 @@
         "historique"
       ],
       "question": "Complète le texte.",
-      "text": "La {{a}} borne tout ce que le modèle traite en une requête ; la {{b}} borne seulement la réponse. Dans un chat, tout {{c}} est renvoyé à chaque message, donc le coût par message {{d}} au fil de la conversation.",
+      "text": "La {{a}} borne tout ce que le modèle traite en une requête ; la {{b}} borne seulement la réponse. Dans un chat simple, tout {{c}} est renvoyé à chaque message, donc le coût par message {{d}} au fil de la conversation.",
       "blanks": [
         {
           "id": "a",
@@ -530,7 +533,7 @@
         }
       ],
       "explanation": "La **fenêtre de contexte** est la capacité totale d'une requête (instructions, historique, documents, et selon les fournisseurs la réponse). La **limite de sortie** (`max_tokens` ou équivalent) ne borne que la longueur de la réponse. Comme le modèle n'a pas de mémoire, l'application renvoie **l'historique** à chaque message : l'entrée grossit, donc le coût par message **augmente**.",
-      "trap": "Une longue conversation n'est pas seulement plus chère au total : chaque nouveau message coûte plus cher que le précédent.",
+      "trap": "Une longue conversation n'est pas seulement plus chère au total : à chaque message, l'entrée renvoyée grossit, donc chaque échange coûte en général plus cher que le précédent.",
       "volatile": false,
       "source": null,
       "verifiedAt": null

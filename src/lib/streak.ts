@@ -38,8 +38,13 @@ export function recordActivity(save: Save, today: string): StreakChange {
   const s = save.player.streak;
   const last = s.lastActiveDay;
   const gap = last ? diffDays(last, today) : Infinity;
-  // Déjà actif aujourd'hui, ou horloge revenue en arrière : rien ne change.
-  if (gap <= 0) return { save, extended: false, freezesUsed: 0, broken: false, daysAway: 0 };
+  // Déjà actif aujourd'hui : rien ne change.
+  if (gap === 0) return { save, extended: false, freezesUsed: 0, broken: false, daysAway: 0 };
+  // Dernière activité « dans le futur » (horloge avancée puis corrigée) : on ramène la date à aujourd'hui,
+  // sans toucher à la série, pour ne pas la geler jusqu'à cette date.
+  if (gap < 0) {
+    return { save: { ...save, player: { ...save.player, streak: { ...s, lastActiveDay: today } } }, extended: false, freezesUsed: 0, broken: false, daysAway: 0 };
+  }
   let current: number;
   let freezes = save.player.freezes;
   let used = 0;

@@ -477,7 +477,7 @@
       "items": [
         {
           "id": "a",
-          "text": "Le prompt est découpé en tokens (une seule fois, au début)"
+          "text": "Le prompt est découpé en tokens"
         },
         {
           "id": "b",
@@ -485,7 +485,7 @@
         },
         {
           "id": "c",
-          "text": "Un token est tiré selon ces probabilités et les réglages d'échantillonnage"
+          "text": "Un token est choisi selon ces probabilités et les réglages d'échantillonnage (temperature…)"
         },
         {
           "id": "d",
@@ -496,8 +496,8 @@
           "text": "On recommence, jusqu'à un token de fin ou la limite de sortie"
         }
       ],
-      "explanation": "C'est la boucle **autorégressive** : après le découpage initial du prompt en tokens, le modèle calcule une distribution de probabilités sur tout son vocabulaire, un token est choisi (de façon plus ou moins aléatoire selon la temperature), il est ajouté au texte, et la boucle repart avec ce texte prolongé. Elle s'arrête quand le modèle produit un token de fin, ou quand la limite de sortie est atteinte.",
-      "trap": "Le choix du token arrive après le calcul des probabilités : la temperature n'agit pas sur ce que le modèle « sait », seulement sur la façon de tirer parmi les possibilités.",
+      "explanation": "C'est la boucle **autorégressive** : après le découpage du prompt en tokens (fait une seule fois, au début), le modèle calcule une distribution de probabilités sur tout son vocabulaire, un token est choisi (de façon plus ou moins aléatoire selon la temperature), il est ajouté au texte, et la boucle repart avec ce texte prolongé. Elle s'arrête quand le modèle produit un token de fin, ou quand la limite de sortie est atteinte.",
+      "trap": "La temperature ne change pas les scores calculés par le modèle : elle remodèle seulement la distribution au moment du choix, pour la rendre plus prudente ou plus variée.",
       "volatile": false,
       "source": null,
       "verifiedAt": null

@@ -27,8 +27,10 @@ describe('série quotidienne', () => {
     expect(r.extended).toBe(false);
     expect(r.save.player.streak.current).toBe(4);
   });
-  it('horloge revenue en arrière : inchangé', () => {
-    expect(recordActivity(withStreak(4, '2026-03-10'), '2026-03-08').save.player.streak.current).toBe(4);
+  it('dernière activité « dans le futur » (horloge corrigée) : date ramenée, série intacte, puis reprise normale', () => {
+    const r = recordActivity(withStreak(4, '2026-03-20'), '2026-03-08');
+    expect(r.save.player.streak).toEqual({ current: 4, best: 4, lastActiveDay: '2026-03-08' });
+    expect(recordActivity(r.save, '2026-03-09').save.player.streak.current).toBe(5);
   });
   it('un jour manqué avec un gel : le gel est consommé, la série continue', () => {
     const r = recordActivity(withStreak(4, '2026-03-08', 1), '2026-03-10');
@@ -187,5 +189,47 @@ describe('migration du format de sauvegarde', () => {
     expect(out.stats.typesCorrect).toEqual({ qcm: 3 });
     expect(out.stats.dailyChallenges).toEqual({ '2026-03-10': 5 });
     expect(out.stats.goalMetDays).toEqual(['2026-03-10']);
+  });
+});
+
+import { derangeAgainst } from '../src/screens/exercises/MoreTypes';
+import { removeOrphans } from '../src/screens/ReviewScreen';
+import { buildExport, parseExport } from '../src/lib/save';
+
+describe('relier : les définitions ne sont jamais en face de leur terme', () => {
+  it('sur de nombreux tirages, avec 2 à 6 paires', () => {
+    const rng = seededRng('relier');
+    for (let n = 2; n <= 6; n++) {
+      const items = Array.from({ length: n }, (_, i) => ({ id: String(i) }));
+      for (let k = 0; k < 300; k++) {
+        const ref = [...items].sort(() => rng() - 0.5);
+        const out = derangeAgainst(items, ref, rng);
+        expect(out.map((x) => x.id).sort()).toEqual(items.map((x) => x.id).sort());
+        out.forEach((x, i) => expect(x.id).not.toBe(ref[i].id));
+      }
+    }
+  });
+});
+
+describe('révisions orphelines', () => {
+  it('les questions disparues du contenu sont retirées', () => {
+    const s = defaultSave();
+    s.answers['m01-n01-e01'] = { seen: 1, correct: 0, wrong: 1, box: 1, dueDay: '2026-03-01' };
+    s.answers['m01-n01-e02'] = { seen: 1, correct: 0, wrong: 1, box: 1, dueDay: '2026-03-01' };
+    expect(Object.keys(removeOrphans(s, ['m01-n01-e02']).answers)).toEqual(['m01-n01-e01']);
+  });
+});
+
+describe('export / import des données v2', () => {
+  it('statistiques, gels, cosmétiques et coffres survivent à un aller-retour', () => {
+    const s = defaultSave(new Date('2026-01-01T00:00:00Z'));
+    s.player.xp = 1600;
+    s.player.freezes = 2;
+    s.player.freezeMilestones = 3;
+    s.stats = { ...s.stats, bestCombo: 12, reviewsCorrect: 40, dailyChallenges: { '2026-03-10': 4 }, typesCorrect: { qcm: 9, relier: 1 },
+      fastPerfect: true, earlyBird: true, comebacks: 1, freezesUsed: 2, chestsOpened: 3, bossComeback: true, goalMetDays: ['2026-03-09', '2026-03-10'] };
+    s.cosmetics = { owned: ['fur-orange', 'fur-nuit', 'acc-couronne'], equipped: { fur: 'fur-nuit', accessory: 'acc-couronne' } };
+    s.chests = 4;
+    expect(parseExport(buildExport(s))).toEqual(s);
   });
 });

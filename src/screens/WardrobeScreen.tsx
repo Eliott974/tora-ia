@@ -3,6 +3,7 @@ import { useState } from 'preact/hooks';
 import { useSave, update, flush, getSave } from '../lib/store';
 import { COSMETICS, equip, openChest, type ChestReward } from '../lib/chests';
 import { unlockBadges } from '../lib/badges';
+import { grantFreezes } from '../lib/streak';
 import { Tiger, FURS } from '../components/Tiger';
 import { Icon } from '../components/Icon';
 import { go } from '../lib/route';
@@ -15,7 +16,7 @@ export function WardrobeScreen() {
   const open = () => {
     const r = openChest(getSave());
     if (!r) return;
-    update(() => unlockBadges(r.save, new Date()).save);
+    update(() => unlockBadges(grantFreezes(r.save).save, new Date()).save);
     void flush();
     setReward(r.reward);
   };

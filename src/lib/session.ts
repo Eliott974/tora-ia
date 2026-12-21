@@ -15,6 +15,8 @@ export interface SessionInput {
   outcomes: Outcome[];
   seconds: number; // temps actif passé dans la partie
   now: Date;
+  /** Début de la partie : c'est ce jour-là qui compte (une partie finie après minuit reste sur la veille). */
+  startedAt?: Date;
 }
 
 export interface SessionSummary {
@@ -35,7 +37,7 @@ export const MAX_SECONDS_PER_SESSION = 3600;
 
 export function finishSession(prev: Save, input: SessionInput): SessionSummary {
   const { mode, tally, outcomes, now } = input;
-  const day = localDay(now);
+  const day = localDay(input.startedAt ?? now);
   let save = prev;
   const xpLines: { label: string; xp: number }[] = [];
   let xpTotal = 0;
@@ -76,31 +78,35 @@ export function finishSession(prev: Save, input: SessionInput): SessionSummary {
     save = { ...save, answers, player: { ...save.player, xp: save.player.xp + xpTotal },
       stats: { ...save.stats, reviewsCorrect: save.stats.reviewsCorrect + tally.correct } };
   } else if (mode === 'challenge') {
+    // Seule la première tentative du jour compte (score, badge, XP). Rejouer = entraînement libre, sans XP.
     const firstToday = save.stats.dailyChallenges[day] === undefined;
-    const answersXp = firstToday ? tally.xp : Math.floor(tally.xp / 2);
-    xpLines.push({ label: 'Bonnes réponses et combos', xp: answersXp });
-    if (firstToday) xpLines.push({ label: 'Défi du jour relevé', xp: XP.challengeDone });
-    replayHalved = !firstToday;
-    xpTotal = answersXp + (firstToday ? XP.challengeDone : 0);
-    const answers = { ...save.answers };
-    for (const o of outcomes) answers[o.exerciseId] = updateStat(answers[o.exerciseId], o.correct, day);
-    save = {
-      ...save, answers, player: { ...save.player, xp: save.player.xp + xpTotal },
-      stats: { ...save.stats, dailyChallenges: { ...save.stats.dailyChallenges, [day]: Math.max(save.stats.dailyChallenges[day] ?? 0, tally.correct) } },
-    };
+    if (firstToday) {
+      xpLines.push({ label: 'Bonnes réponses et combos', xp: tally.xp });
+      xpLines.push({ label: 'Défi du jour relevé', xp: XP.challengeDone });
+      xpTotal = tally.xp + XP.challengeDone;
+      const answers = { ...save.answers };
+      for (const o of outcomes) answers[o.exerciseId] = updateStat(answers[o.exerciseId], o.correct, day);
+      save = {
+        ...save, answers, player: { ...save.player, xp: save.player.xp + xpTotal },
+        stats: { ...save.stats, dailyChallenges: { ...save.stats.dailyChallenges, [day]: tally.correct } },
+      };
+    } else {
+      xpLines.push({ label: 'Défi déjà relevé aujourd\'hui : entraînement libre', xp: 0 });
+    }
   }
 
-  // 2) Statistiques communes.
+  // 2) Statistiques communes (un défi rejoué ne compte pas pour les combos ni les types réussis).
+  const notAnswersOnly = !(mode === 'challenge' && xpTotal === 0);
   const typesCorrect = { ...save.stats.typesCorrect };
-  for (const o of outcomes) if (o.correct) typesCorrect[o.type] = (typesCorrect[o.type] ?? 0) + 1;
+  if (notAnswersOnly) for (const o of outcomes) if (o.correct) typesCorrect[o.type] = (typesCorrect[o.type] ?? 0) + 1;
   const hour = now.getHours();
   save = {
     ...save,
     stats: {
       ...save.stats,
       typesCorrect,
-      bestCombo: Math.max(save.stats.bestCombo, tally.bestCombo),
-      earlyBird: save.stats.earlyBird || hour < 7,
+      bestCombo: notAnswersOnly ? Math.max(save.stats.bestCombo, tally.bestCombo) : save.stats.bestCombo,
+      earlyBird: save.stats.earlyBird || (hour >= 5 && hour < 7),
       nightOwl: save.stats.nightOwl || hour >= 23,
     },
   };

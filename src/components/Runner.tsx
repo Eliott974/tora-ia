@@ -7,7 +7,7 @@ import { ExerciseView } from '../screens/ExerciseView';
 import { Icon } from './Icon';
 import { Modal, ProgressBar } from './ui';
 
-export interface RunResult { tally: SessionTally; outcomes: Outcome[]; seconds: number }
+export interface RunResult { tally: SessionTally; outcomes: Outcome[]; seconds: number; startedAt: Date }
 
 /** Temps maximal compté par question (évite de compter un téléphone posé sur la table). */
 const MAX_SECONDS_PER_EXERCISE = 120;
@@ -30,17 +30,39 @@ export function Runner({ exercises, mode, label, reminder, reminderTitle, onQuit
   const [confirmQuit, setConfirmQuit] = useState(false);
   const seconds = useRef(0);
   const shownAt = useRef(Date.now());
+  const spentOnThis = useRef(0); // temps déjà compté pour la question en cours
+  const startedAt = useRef(new Date());
+  const done = useRef(false);
+  const heading = useRef<HTMLDivElement>(null);
 
   // Le chronomètre est remis à zéro au clic sur « Continuer » (dans addTime), pas ici :
   // un effet peut s'exécuter avec du retard, ce qui fausserait la mesure du temps.
   useEffect(() => {
     window.scrollTo(0, 0);
+    // VoiceOver : on se place au début de la nouvelle question.
+    if (index > 0) heading.current?.focus({ preventScroll: true });
   }, [index]);
 
+  // Un seul plafond par question (réponse + lecture de l'explication).
   const addTime = () => {
-    seconds.current += Math.min(MAX_SECONDS_PER_EXERCISE, (Date.now() - shownAt.current) / 1000);
+    const delta = Math.max(0, (Date.now() - shownAt.current) / 1000);
+    const add = Math.min(delta, MAX_SECONDS_PER_EXERCISE - spentOnThis.current);
+    if (add > 0) {
+      seconds.current += add;
+      spentOnThis.current += add;
+    }
     shownAt.current = Date.now();
   };
+
+  // Le temps passé appli en arrière-plan ne compte pas.
+  useEffect(() => {
+    const onVis = () => {
+      if (document.visibilityState === 'hidden') addTime();
+      else shownAt.current = Date.now();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
 
   const onAnswered = (ex: Exercise, correct: boolean) => {
     addTime();
@@ -49,9 +71,14 @@ export function Runner({ exercises, mode, label, reminder, reminderTitle, onQuit
   };
 
   const onNext = () => {
+    if (done.current) return;
     addTime(); // temps de lecture de l'explication
+    spentOnThis.current = 0;
     if (index + 1 < exercises.length) setIndex(index + 1);
-    else onFinish({ tally, outcomes, seconds: seconds.current });
+    else {
+      done.current = true; // jamais deux fins de partie (XP comptés deux fois)
+      onFinish({ tally, outcomes, seconds: seconds.current, startedAt: startedAt.current });
+    }
   };
 
   const ex = exercises[index];
@@ -68,7 +95,7 @@ export function Runner({ exercises, mode, label, reminder, reminderTitle, onQuit
           </button>
         )}
       </div>
-      <div class="play__meta">
+      <div class="play__meta" ref={heading} tabIndex={-1}>
         <span>{label ? `${label} · ` : ''}Question {index + 1} / {exercises.length}</span>
         {tally.combo >= 3 && (
           <span class={`combo ${tally.combo >= 10 ? 'combo--max' : tally.combo >= 5 ? 'combo--hot' : ''}`} key={tally.combo} role="status">

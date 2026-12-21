@@ -80,6 +80,7 @@ describe('fin de partie', () => {
   it('lève-tôt et oiseau de nuit', () => {
     const early = finishSession(defaultSave(), { mode: 'level', level: { id: 'm01-n01', boss: false }, tally: tally([true]), outcomes: outcomes([true]), seconds: 30, now: at('2026-03-10', 6) });
     expect(early.save.stats.earlyBird).toBe(true);
+    expect(early.save.stats.earlyBird).toBe(true);
     const night = finishSession(defaultSave(), { mode: 'level', level: { id: 'm01-n01', boss: false }, tally: tally([true]), outcomes: outcomes([true]), seconds: 30, now: at('2026-03-10', 23) });
     expect(night.save.stats.nightOwl).toBe(true);
   });
@@ -95,15 +96,32 @@ describe('fin de partie', () => {
     expect(r.save.player.streak.current).toBe(2);
   });
 
-  it('défi du jour : bonus la première fois, moitié ensuite, meilleur score retenu', () => {
+  it('défi du jour : seule la première tentative compte (score, XP, badge)', () => {
     const o = outcomes([true, true, true, true, true], 'm01-n02');
     const first = finishSession(defaultSave(), { mode: 'challenge', tally: tally([true, true, true, false, false]), outcomes: o, seconds: 60, now: at('2026-03-10') });
     expect(first.xpLines.some((l) => l.xp === XP.challengeDone)).toBe(true);
     expect(first.save.stats.dailyChallenges['2026-03-10']).toBe(3);
     const again = finishSession(first.save, { mode: 'challenge', tally: tally([true, true, true, true, true]), outcomes: o, seconds: 60, now: at('2026-03-10') });
-    expect(again.replayHalved).toBe(true);
-    expect(again.save.stats.dailyChallenges['2026-03-10']).toBe(5);
-    expect(again.badges.map((b) => b.id)).toContain('defi-parfait');
+    expect(again.xpTotal).toBe(0);
+    expect(again.save.player.xp).toBe(first.save.player.xp);
+    expect(again.save.stats.dailyChallenges['2026-03-10']).toBe(3);
+    expect(again.badges.map((b) => b.id)).not.toContain('defi-parfait');
+    expect(again.save.stats.bestCombo).toBe(first.save.stats.bestCombo);
+  });
+
+  it('une partie commencée avant minuit compte pour la veille', () => {
+    const r = finishSession(defaultSave(), {
+      mode: 'challenge', tally: tally([true]), outcomes: outcomes([true]), seconds: 120,
+      now: new Date('2026-03-11T00:02:00'), startedAt: new Date('2026-03-10T23:58:00'),
+    });
+    expect(r.save.stats.dailyChallenges).toEqual({ '2026-03-10': 1 });
+    expect(r.save.player.activeSecondsByDay).toEqual({ '2026-03-10': 120 });
+    expect(r.save.player.streak.lastActiveDay).toBe('2026-03-10');
+  });
+
+  it("« lève-tôt » seulement entre 5 h et 7 h (pas à 1 h du matin)", () => {
+    const r = finishSession(defaultSave(), { mode: 'level', level: { id: 'm01-n01', boss: false }, tally: tally([true]), outcomes: outcomes([true]), seconds: 30, now: at('2026-03-10', 1) });
+    expect(r.save.stats.earlyBird).toBe(false);
   });
 
   it('les types réussis sont comptés (badge polyvalent)', () => {

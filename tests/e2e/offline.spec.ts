@@ -68,14 +68,15 @@ async function answerCurrent(page: Page) {
 }
 
 /** Joue toute la partie en cours jusqu'à l'écran de fin. `tick` est appelé avant chaque réponse. */
-async function playToEnd(page: Page, tick?: () => Promise<void>) {
+async function playToEnd(page: Page, tick?: () => Promise<void>, answer: (p: Page) => Promise<void> = answerCurrent) {
   for (let i = 0; i < 20; i++) {
     if (await page.locator('.end').count()) return;
     await tick?.();
-    await answerCurrent(page);
+    await answer(page);
     await page.waitForTimeout(500); // protection contre la double tape
     await page.getByRole('button', { name: /Continuer|Voir mon résultat/ }).first().click();
   }
+  throw new Error("La partie ne s'est pas terminée après 20 questions");
 }
 
 test("fonctionne entièrement hors ligne après le premier chargement, sans requête externe", async ({ page, context, baseURL }) => {
@@ -245,8 +246,15 @@ test('sur plusieurs jours : objectif, coffre, garde-robe, révisions et série',
   await expect(page.locator('.stat--flame b')).toHaveText('2');
 });
 
-test('défi du jour : 5 questions, puis marqué comme relevé', async ({ page }) => {
+test('défi du jour : fermé avant le premier niveau, puis 5 questions, marqué comme relevé', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: /Défi du jour/ }).click();
+  await expect(page.getByText(/Termine ton premier niveau/)).toBeVisible();
+  await page.getByRole('button', { name: 'Retour au parcours' }).click();
+  await page.getByRole('button', { name: /Monde 1, niveau 1 :/ }).click();
+  await page.getByRole('button', { name: /C'est parti/ }).click();
+  await playToEnd(page);
+  await page.getByRole('button', { name: 'Continuer' }).click();
   await page.getByRole('button', { name: /Défi du jour/ }).click();
   await page.getByRole('button', { name: 'Relever le défi' }).click();
   await playToEnd(page);
@@ -279,4 +287,79 @@ test('les 4 types interactifs se jouent jusqu\'au bout (niveaux 1 à 3)', async 
     await page.getByRole('button', { name: 'Continuer' }).click();
   }
   await expect(page.getByRole('button', { name: /Monde 1, niveau 4 :/ })).toBeVisible();
+});
+
+// ---------- Bonnes réponses, d'après le contenu lui-même ----------
+const LEVELS = [1, 2, 3].map((n) => JSON.parse(readFileSync(join(process.cwd(), `content/monde-01/niveau-0${n}.json`), 'utf8')));
+const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const exact = (page: Page, text: string) => page.locator('span', { hasText: new RegExp(`^${esc(text)}$`) });
+
+async function answerRight(page: Page) {
+  const cls = (await page.locator('.exercise').getAttribute('class')) ?? '';
+  const type = /exercise--(ordre|relier|trous|erreur)/.exec(cls)?.[1];
+  if (!type) return answerCurrent(page);
+  const q = (await page.locator('.question').first().innerText()).trim();
+  const ex = LEVELS.flatMap((l) => l.exercises).find((e: any) => e.type === type && e.question.replace(/\*\*|`/g, '').trim() === q);
+  expect(ex, `exercice introuvable : ${q}`).toBeTruthy();
+  if (type === 'ordre') {
+    for (const it of ex.items) await page.locator('.chips .chip-btn').filter({ has: exact(page, it.text) }).click();
+  } else if (type === 'relier') {
+    for (const p of ex.pairs) {
+      await page.locator('.match__col').first().locator('.match__item').filter({ has: exact(page, p.left) }).click();
+      await page.locator('.match__item--right').filter({ has: exact(page, p.right) }).click();
+    }
+  } else if (type === 'trous') {
+    const order = [...ex.text.matchAll(/\{\{([a-z0-9]+)\}\}/g)].map((m: RegExpMatchArray) => m[1]);
+    for (let i = 0; i < order.length; i++) {
+      await page.locator('.blank').nth(i).click();
+      const b = ex.blanks.find((x: any) => x.id === order[i]);
+      await page.locator('.blank-options').getByRole('button', { name: b.answer, exact: true }).click();
+    }
+  } else if (type === 'erreur') {
+    for (const l of ex.lines.filter((l: any) => l.error)) await page.locator('.line').filter({ hasText: l.text }).click();
+  }
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Bonne réponse !' }), `${type} : la bonne réponse doit être acceptée`).toBeVisible();
+}
+
+test('ordre, relier, trous, erreur : la bonne réponse est reconnue comme juste', async ({ page }) => {
+  await page.goto('/');
+  for (const n of [1, 2, 3]) {
+    await page.getByRole('button', { name: new RegExp(`Monde 1, niveau ${n} :`) }).click();
+    await page.getByRole('button', { name: /C'est parti/ }).click();
+    await playToEnd(page, undefined, answerRight);
+    await page.getByRole('button', { name: 'Continuer' }).click();
+  }
+});
+
+test("aucun débordement horizontal sur le plus petit iPhone, texte en A++", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 320, height: 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  const noOverflow = async (where: string) => {
+    await expect(page.locator('html'), `texte A++ actif : ${where}`).toHaveAttribute('data-text', '3');
+    const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    expect(sw, `débordement : ${where}`).toBeLessThanOrEqual(cw);
+  };
+  await page.goto('http://localhost:4174/#/reglages');
+  await page.getByRole('radio', { name: 'A++' }).click();
+  await page.waitForTimeout(600); // laisse l'enregistrement se faire avant de recharger
+  await noOverflow('réglages');
+  for (const n of [1, 2, 3]) {
+    await page.goto('http://localhost:4174/');
+    await noOverflow('carte');
+    await page.getByRole('button', { name: new RegExp(`Monde 1, niveau ${n} :`) }).click();
+    await page.getByRole('button', { name: /C'est parti/ }).click();
+    await playToEnd(page, () => noOverflow(`niveau ${n}`), async (p) => {
+      await answerCurrent(p);
+      await noOverflow(`niveau ${n}, après correction`);
+    });
+    await noOverflow(`fin du niveau ${n}`);
+    await page.getByRole('button', { name: 'Continuer' }).click();
+  }
+  for (const path of ['#/profil', '#/badges', '#/garde-robe', '#/revisions', '#/defi']) {
+    await page.goto('http://localhost:4174/' + path);
+    await page.waitForTimeout(300);
+    await noOverflow(path);
+  }
+  await context.close();
 });

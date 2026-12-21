@@ -46,13 +46,9 @@ export async function loadExercises(ids: string[]): Promise<Exercise[]> {
   return ids.map((id) => found.get(id)).filter((e): e is Exercise => !!e);
 }
 
-/** Identifiants de tous les exercices des niveaux construits et débloqués (pour le défi du jour). */
+/** Identifiants des exercices des niveaux construits qui passent le filtre (pour le défi du jour). */
 export async function unlockedExerciseIds(isUnlocked: (levelId: string) => boolean): Promise<string[]> {
-  const ids: string[] = [];
-  for (const lv of [...BUILT_LEVELS].sort()) {
-    if (!isUnlocked(lv)) continue;
-    const level = await loadLevel(lv);
-    for (const ex of level?.exercises ?? []) ids.push(ex.id);
-  }
-  return ids;
+  const wanted = [...BUILT_LEVELS].sort().filter(isUnlocked);
+  const levels = await Promise.all(wanted.map((lv) => loadLevel(lv))); // en parallèle
+  return levels.flatMap((l) => l?.exercises.map((e) => e.id) ?? []);
 }

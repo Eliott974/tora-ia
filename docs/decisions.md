@@ -47,3 +47,6 @@ Format : date — décision — pourquoi — alternatives écartées.
 35. **54 badges** (exigence : 40).
 36. **Interactions au toucher uniquement** pour ordre, relier, trous, erreur (pas de glisser-déposer) : plus fiable sur iPhone et accessible à VoiceOver.
 37. **Carte** : le défilement automatique vers le prochain niveau garde visible le panneau « Aujourd'hui ».
+38. **Défi du jour : seule la première tentative du jour compte** (score, XP, badge). Rejouer reste possible pour s'entraîner, sans XP. Le défi pioche uniquement dans les niveaux terminés.
+39. **Une partie appartient au jour où elle a commencé** (pas d'effet de bord à minuit).
+40. **Mise en page : aucune grille ne peut déborder** (`minmax(0, …)`) ; passage en une colonne sous 380 px ou en texte A++. Test automatique à 320 px en A++ sur tous les écrans.

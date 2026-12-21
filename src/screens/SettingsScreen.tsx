@@ -6,6 +6,7 @@ import { Modal, Segmented, Toggle } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { isIos, isStandalone } from '../lib/platform';
 import { WORLDS } from '../lib/content';
+import { unlockBadges } from '../lib/badges';
 
 const setSetting = <K extends keyof Settings>(k: K, v: Settings[K]) => update((s) => ({ ...s, settings: { ...s.settings, [k]: v } }));
 
@@ -62,7 +63,7 @@ export function SettingsScreen() {
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10_000);
       }
-      update((s) => ({ ...s, lastExportAt: new Date().toISOString() }));
+      update((s) => unlockBadges({ ...s, lastExportAt: new Date().toISOString() }, new Date()).save);
       setMessage({ kind: 'ok', text: 'Sauvegarde exportée. Range-la dans Fichiers ou iCloud Drive.' });
     } catch (e) {
       if ((e as Error).name === 'AbortError') return; // l'utilisateur a annulé le partage
