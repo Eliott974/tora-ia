@@ -1,15 +1,20 @@
-// Tora, la mascotte. SVG original dessiné à la main, composé en couches :
-// queue → cape éventuelle → corps (ou tenue) → bras → oreilles → tête → rayures → museau → yeux → bouche → tenue de tête → accessoire.
+// Tora, la mascotte. Tigre original en SVG, style « illustration plate » : formes rondes et pleines,
+// pas de contour noir, ombres en aplat d'une teinte plus foncée, grands yeux expressifs.
+// Couches : queue → cape → oreilles → corps (+ ombre, ventre, rayures, tenue) → pieds → bras
+//           → tête (+ rayures, museau, joues) → yeux → nez → bouche → tenue de tête → accessoire.
 import type { JSX } from 'preact';
+import { useId } from 'preact/hooks';
 
 export type Mood = 'neutre' | 'content' | 'triste' | 'encourage' | 'fete' | 'reflexion';
 
-export const FURS: Record<string, { label: string; fur: string; dark: string; light: string; inner: string }> = {
-  'fur-orange': { label: 'Orange classique', fur: '#FF8A1F', dark: '#1A1A1A', light: '#FFFFFF', inner: '#FFC9A3' },
-  'fur-blanc': { label: 'Tigre blanc', fur: '#F4F1EA', dark: '#2B2B2B', light: '#FFFFFF', inner: '#F6C6CF' },
-  'fur-dore': { label: 'Doré', fur: '#F5B82E', dark: '#3A2508', light: '#FFF8E6', inner: '#FFD9A0' },
-  'fur-nuit': { label: 'Bleu nuit', fur: '#3B4A6B', dark: '#0B0F1A', light: '#E6E9F0', inner: '#8EA0C8' },
-  'fur-sakura': { label: 'Sakura', fur: '#F7A1C4', dark: '#4A1630', light: '#FFF5F9', inner: '#FFD3E4' },
+interface Palette { label: string; fur: string; shade: string; dark: string; light: string; inner: string; nose: string }
+
+export const FURS: Record<string, Palette> = {
+  'fur-orange': { label: 'Orange classique', fur: '#FF9524', shade: '#E8740F', dark: '#3A2416', light: '#FFFFFF', inner: '#FFC2B0', nose: '#E8577D' },
+  'fur-blanc': { label: 'Tigre blanc', fur: '#F6F3EC', shade: '#DCD5C8', dark: '#34302B', light: '#FFFFFF', inner: '#F8C3CF', nose: '#E8798F' },
+  'fur-dore': { label: 'Doré', fur: '#FFC531', shade: '#E8A20F', dark: '#4A2E08', light: '#FFF9E8', inner: '#FFD9A0', nose: '#E8577D' },
+  'fur-nuit': { label: 'Bleu nuit', fur: '#4A5C86', shade: '#34446B', dark: '#121828', light: '#E9EDF6', inner: '#9FB0D8', nose: '#F08AA8' },
+  'fur-sakura': { label: 'Sakura', fur: '#F8A8C8', shade: '#E486AC', dark: '#4A1630', light: '#FFF6FA', inner: '#FFD8E7', nose: '#D9467A' },
 };
 
 export const ACCESSORIES: Record<string, string> = {
@@ -22,7 +27,7 @@ export const ACCESSORIES: Record<string, string> = {
 };
 
 const MOOD_LABEL: Record<Mood, string> = {
-  neutre: 'attentif', content: 'content', triste: 'un peu triste', encourage: 'qui t\'encourage', fete: 'qui fait la fête', reflexion: 'qui réfléchit',
+  neutre: 'attentif', content: 'content', triste: 'un peu triste', encourage: "qui t'encourage", fete: 'qui fait la fête', reflexion: 'qui réfléchit',
 };
 
 interface Props {
@@ -37,103 +42,32 @@ interface Props {
   decorative?: boolean;
 }
 
-const L = { strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
+const R = { strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
+
+// Géométrie de base
+const EYE_L = 78;
+const EYE_R = 122;
+const EYE_Y = 90;
 
 export function Tiger({ mood = 'neutre', outfit = 0, fur = 'fur-orange', accessory = null, size = 120, animate = true, class: cls = '', decorative = false }: Props) {
   const c = FURS[fur] ?? FURS['fur-orange'];
-  const bodyFill = outfit === 1 ? '#FAFAF7' : outfit === 6 ? '#FFFFFF' : outfit === 10 ? '#6D28D9' : c.fur;
-  const happyEyes = mood === 'content' || mood === 'fete';
-  const blush = mood === 'content' || mood === 'fete' || mood === 'encourage';
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '');
+  const bodyClip = `tb-${uid}`;
+  const headClip = `th-${uid}`;
 
-  // Bras : [cx, cy, rotation] pour gauche et droite selon l'humeur.
+  // Bras : [cx, cy, rotation] gauche puis droite.
   const arms: Record<Mood, [number, number, number][]> = {
-    neutre: [[60, 204, 15], [140, 204, -15]],
-    content: [[60, 204, 15], [140, 204, -15]],
-    triste: [[64, 208, 5], [136, 208, -5]],
-    encourage: [[60, 204, 15], [158, 166, -150]],
-    fete: [[40, 158, 150], [160, 158, -150]],
-    reflexion: [[60, 204, 15], [124, 160, -140]],
+    neutre: [[40, 172, 18], [160, 172, -18]],
+    content: [[40, 170, 24], [160, 170, -24]],
+    triste: [[44, 178, 8], [156, 178, -8]],
+    encourage: [[40, 172, 18], [166, 124, -150]],
+    fete: [[30, 122, 150], [170, 122, -150]],
+    reflexion: [[40, 172, 18], [126, 144, -128]],
   };
 
-  const eye = (cx: number, dx: number, dy: number) => (
-    <g>
-      <ellipse cx={cx} cy={92} rx={12} ry={14} fill="#FFFFFF" stroke={c.dark} stroke-width={3} />
-      <circle cx={cx + dx} cy={94 + dy} r={7} fill={c.dark} />
-      <circle cx={cx + dx + 3} cy={90 + dy} r={2.5} fill="#FFFFFF" />
-    </g>
-  );
-
-  let eyes: JSX.Element;
-  if (happyEyes) {
-    eyes = (
-      <g stroke={c.dark} stroke-width={5} {...L}>
-        <path d="M60 97 Q72 82 84 97" />
-        <path d="M116 97 Q128 82 140 97" />
-      </g>
-    );
-  } else if (mood === 'reflexion') {
-    eyes = <g>{eye(72, 4, -5)}{eye(128, 4, -5)}</g>;
-  } else if (mood === 'triste') {
-    eyes = (
-      <g>
-        {eye(72, 0, 4)}{eye(128, 0, 4)}
-        <g stroke={c.dark} stroke-width={4} {...L}>
-          <path d="M60 76 L82 69" />
-          <path d="M118 69 L140 76" />
-        </g>
-        <path d="M58 110 q-4 7 0 10 q4 -3 0 -10z" fill="#4FA3E0" />
-      </g>
-    );
-  } else if (mood === 'encourage') {
-    eyes = (
-      <g>
-        {eye(72, 0, 0)}{eye(128, 0, 0)}
-        <g stroke={c.dark} stroke-width={4} {...L}>
-          <path d="M60 72 Q72 64 84 72" />
-          <path d="M116 72 Q128 64 140 72" />
-        </g>
-      </g>
-    );
-  } else {
-    eyes = <g>{eye(72, 0, 0)}{eye(128, 0, 0)}</g>;
-  }
-
-  let mouth: JSX.Element;
-  const nose = <path d="M100 124 V130" stroke={c.dark} stroke-width={3.5} {...L} />;
-  switch (mood) {
-    case 'content':
-      mouth = <g stroke={c.dark} stroke-width={3.5} {...L}>{nose}<path d="M100 130 Q92 140 84 133" /><path d="M100 130 Q108 140 116 133" /></g>;
-      break;
-    case 'triste':
-      mouth = <g stroke={c.dark} stroke-width={3.5} {...L}>{nose}<path d="M88 141 Q100 131 112 141" /></g>;
-      break;
-    case 'encourage':
-      mouth = (
-        <g>
-          <path d="M86 131 Q100 150 114 131 Z" fill="#8A1C12" stroke={c.dark} stroke-width={3} stroke-linejoin="round" />
-          <path d="M93 141 Q100 147 107 141 Q100 137 93 141Z" fill="#FF6B81" />
-        </g>
-      );
-      break;
-    case 'fete':
-      mouth = (
-        <g>
-          <path d="M82 130 Q100 160 118 130 Z" fill="#8A1C12" stroke={c.dark} stroke-width={3} stroke-linejoin="round" />
-          <path d="M90 144 Q100 154 110 144 Q100 139 90 144Z" fill="#FF6B81" />
-        </g>
-      );
-      break;
-    case 'reflexion':
-      mouth = <g stroke={c.dark} stroke-width={3.5} {...L}>{nose}<path d="M96 136 Q104 132 112 135" /></g>;
-      break;
-    default:
-      mouth = <g stroke={c.dark} stroke-width={3.5} {...L}>{nose}<path d="M100 130 Q94 136 88 132" /><path d="M100 130 Q106 136 112 132" /></g>;
-  }
-
-  const anim = animate ? `tiger--anim tiger--${mood}` : '';
   return (
     <svg
-      class={`tiger ${anim} ${cls}`}
+      class={`tiger ${animate ? `tiger--anim tiger--${mood}` : ''} ${cls}`}
       width={size}
       height={size * 1.15}
       viewBox="0 0 200 230"
@@ -141,215 +75,343 @@ export function Tiger({ mood = 'neutre', outfit = 0, fur = 'fur-orange', accesso
       aria-hidden={decorative ? true : undefined}
       aria-label={decorative ? undefined : `Tora, le tigre, ${MOOD_LABEL[mood]}`}
     >
+      <defs>
+        <clipPath id={bodyClip}><ellipse cx={100} cy={164} rx={66} ry={60} /></clipPath>
+        <clipPath id={headClip}><ellipse cx={100} cy={92} rx={76} ry={64} /></clipPath>
+      </defs>
       <g class="tiger__all">
         {/* Queue */}
-        <path d="M140 214 Q182 210 184 176 Q186 160 174 156" stroke={c.dark} stroke-width={16} {...L} />
-        <path d="M140 214 Q182 210 184 176 Q186 160 174 156" stroke={c.fur} stroke-width={10} {...L} />
-        <path d="M172 200 l6 6 M180 186 l8 2" stroke={c.dark} stroke-width={4} {...L} />
+        <path d="M148 204 Q192 200 188 158 Q186 140 172 138" stroke={c.fur} stroke-width={16} {...R} />
+        <path d="M176 192 l10 4 M186 172 l10 -2" stroke={c.dark} stroke-width={6} {...R} />
 
-        {/* Cape (monde 7), derrière le corps */}
-        {outfit === 7 && <path d="M52 176 Q28 228 40 230 L160 230 Q172 228 148 176 Z" fill="#B91C1C" stroke={c.dark} stroke-width={3} />}
+        {/* Cape (monde 7) */}
+        {outfit === 7 && <path d="M42 142 Q18 222 36 228 L164 228 Q182 222 158 142 Z" fill="#C62828" />}
+
+        {/* Oreilles */}
+        <g>
+          <circle cx={42} cy={44} r={26} fill={c.fur} />
+          <circle cx={45} cy={47} r={14} fill={c.inner} />
+          <circle cx={158} cy={44} r={26} fill={c.fur} />
+          <circle cx={155} cy={47} r={14} fill={c.inner} />
+        </g>
 
         {/* Corps */}
-        <ellipse cx={100} cy={196} rx={50} ry={32} fill={bodyFill} stroke={c.dark} stroke-width={4} />
-        {outfit !== 1 && outfit !== 6 && outfit !== 10 && (
-          <g>
-            <ellipse cx={100} cy={203} rx={28} ry={20} fill={c.light} />
-            <path d="M56 186 q10 4 12 12 M144 186 q-10 4 -12 12" stroke={c.dark} stroke-width={5} {...L} />
-          </g>
-        )}
-        <BodyOutfit outfit={outfit} dark={c.dark} />
+        <ellipse cx={100} cy={164} rx={66} ry={60} fill={c.fur} />
+        <g clip-path={`url(#${bodyClip})`}>
+          <ellipse cx={100} cy={236} rx={90} ry={40} fill={c.shade} />
+          {outfit !== 1 && outfit !== 6 && outfit !== 10 && (
+            <>
+              <ellipse cx={100} cy={182} rx={40} ry={38} fill={c.light} />
+              <path d="M32 150 Q48 152 54 160 Q44 162 32 160 Z M168 150 Q152 152 146 160 Q156 162 168 160 Z" fill={c.dark} />
+              <path d="M36 176 Q50 178 54 186 Q44 188 36 186 Z M164 176 Q150 178 146 186 Q156 188 164 186 Z" fill={c.dark} />
+            </>
+          )}
+          <BodyOutfit outfit={outfit} c={c} />
+        </g>
+        {/* Pieds */}
+        <ellipse cx={74} cy={222} rx={20} ry={10} fill={c.shade} />
+        <ellipse cx={126} cy={222} rx={20} ry={10} fill={c.shade} />
 
         {/* Bras */}
         {arms[mood].map(([cx, cy, r], i) => (
           <g key={i} transform={`rotate(${r} ${cx} ${cy})`}>
-            <ellipse cx={cx} cy={cy} rx={12} ry={20} fill={c.fur} stroke={c.dark} stroke-width={4} />
-            <ellipse cx={cx} cy={cy + 12} rx={7} ry={5} fill={c.light} />
+            <ellipse cx={cx} cy={cy} rx={14} ry={24} fill={c.shade} />
+            <ellipse cx={cx} cy={cy + 14} rx={9} ry={7} fill={c.light} opacity={0.9} />
           </g>
         ))}
         {outfit === 7 && (
           <g>
-            <path d="M40 196 h24 v14 q0 12 -12 18 q-12 -6 -12 -18z" fill="#475569" stroke={c.dark} stroke-width={3} />
-            <path d="M52 202 v18 M45 210 h14" stroke="#FBBF24" stroke-width={3} {...L} />
+            <path d="M24 178 h30 v16 q0 16 -15 22 q-15 -6 -15 -22z" fill="#475569" />
+            <path d="M39 184 v24 M30 196 h18" stroke="#FBBF24" stroke-width={4} {...R} />
           </g>
         )}
 
-        {/* Oreilles */}
-        <circle cx={50} cy={48} r={24} fill={c.fur} stroke={c.dark} stroke-width={4} />
-        <circle cx={50} cy={50} r={12} fill={c.inner} />
-        <circle cx={150} cy={48} r={24} fill={c.fur} stroke={c.dark} stroke-width={4} />
-        <circle cx={150} cy={50} r={12} fill={c.inner} />
-
         {/* Tête */}
-        <ellipse cx={100} cy={100} rx={76} ry={66} fill={c.fur} stroke={c.dark} stroke-width={4} />
-        <path d="M100 36 L91 60 Q100 66 109 60 Z" fill={c.dark} />
-        <g stroke={c.dark} stroke-width={6} {...L}>
-          <path d="M74 42 Q80 54 72 64" />
-          <path d="M126 42 Q120 54 128 64" />
-          <path d="M26 88 Q42 92 48 102" />
-          <path d="M28 110 Q40 112 46 120" />
-          <path d="M174 88 Q158 92 152 102" />
-          <path d="M172 110 Q160 112 154 120" />
+        <ellipse cx={100} cy={92} rx={76} ry={64} fill={c.fur} />
+        <g clip-path={`url(#${headClip})`}>
+          {/* ombre sous la tête */}
+          <ellipse cx={100} cy={168} rx={90} ry={32} fill={c.shade} />
+          {/* rayures du front */}
+          <path d="M100 26 C93 38 93 52 100 62 C107 52 107 38 100 26 Z" fill={c.dark} />
+          <path d="M74 32 C72 42 74 52 80 58 C82 48 80 38 74 32 Z" fill={c.dark} />
+          <path d="M126 32 C128 42 126 52 120 58 C118 48 120 38 126 32 Z" fill={c.dark} />
+          {/* rayures des joues */}
+          <path d="M22 84 Q40 84 50 94 Q36 98 22 96 Z M22 106 Q38 106 46 114 Q34 118 22 116 Z" fill={c.dark} />
+          <path d="M178 84 Q160 84 150 94 Q164 98 178 96 Z M178 106 Q162 106 154 114 Q166 118 178 116 Z" fill={c.dark} />
         </g>
 
         {/* Museau */}
-        <ellipse cx={80} cy={128} rx={28} ry={22} fill={c.light} />
-        <ellipse cx={120} cy={128} rx={28} ry={22} fill={c.light} />
-        <ellipse cx={100} cy={142} rx={20} ry={14} fill={c.light} />
-        <g fill={c.dark}>
-          <circle cx={74} cy={128} r={2} /><circle cx={80} cy={135} r={2} /><circle cx={68} cy={135} r={2} />
-          <circle cx={126} cy={128} r={2} /><circle cx={120} cy={135} r={2} /><circle cx={132} cy={135} r={2} />
+        <g fill={c.light}>
+          <ellipse cx={84} cy={124} rx={25} ry={19} />
+          <ellipse cx={116} cy={124} rx={25} ry={19} />
+          <ellipse cx={100} cy={134} rx={18} ry={14} />
         </g>
-        {blush && (
-          <g fill="#FF7A8A" opacity={0.45}>
-            <ellipse cx={50} cy={116} rx={10} ry={6} />
-            <ellipse cx={150} cy={116} rx={10} ry={6} />
+        <g fill={c.dark} opacity={0.55}>
+          <circle cx={76} cy={124} r={2.2} /><circle cx={82} cy={131} r={2.2} /><circle cx={70} cy={131} r={2.2} />
+          <circle cx={124} cy={124} r={2.2} /><circle cx={118} cy={131} r={2.2} /><circle cx={130} cy={131} r={2.2} />
+        </g>
+        {(mood === 'content' || mood === 'fete' || mood === 'encourage') && (
+          <g fill="#FF6F91" opacity={0.45}>
+            <ellipse cx={48} cy={116} rx={11} ry={7} />
+            <ellipse cx={152} cy={116} rx={11} ry={7} />
           </g>
         )}
-        <path d="M89 113 Q100 106 111 113 Q106 123 100 124 Q94 123 89 113 Z" fill={c.dark} />
 
-        {eyes}
-        {mouth}
+        <Eyes mood={mood} c={c} />
 
-        <HeadOutfit outfit={outfit} dark={c.dark} />
-        {accessory && <Accessory id={accessory} dark={c.dark} />}
+        {/* Nez */}
+        <path d="M89 109 Q100 102 111 109 Q109 117 100 121 Q91 117 89 109 Z" fill={c.nose} />
+        <ellipse cx={96} cy={109} rx={3.5} ry={2} fill="#FFFFFF" opacity={0.6} />
+        <Mouth mood={mood} c={c} />
+
+        <HeadOutfit outfit={outfit} c={c} />
+        {accessory && <Accessory id={accessory} c={c} />}
       </g>
     </svg>
   );
 }
 
-function BodyOutfit({ outfit, dark }: { outfit: number; dark: string }) {
+function Eyes({ mood, c }: { mood: Mood; c: Palette }) {
+  // Yeux de joie fermés (fête) : deux arcs épais.
+  if (mood === 'fete') {
+    return (
+      <g stroke={c.dark} stroke-width={8} {...R}>
+        <path d={`M${EYE_L - 16} ${EYE_Y + 6} Q${EYE_L} ${EYE_Y - 16} ${EYE_L + 16} ${EYE_Y + 6}`} />
+        <path d={`M${EYE_R - 16} ${EYE_Y + 6} Q${EYE_R} ${EYE_Y - 16} ${EYE_R + 16} ${EYE_Y + 6}`} />
+      </g>
+    );
+  }
+  // Direction du regard selon l'humeur.
+  const look: Record<Mood, [number, number]> = {
+    neutre: [3, 3], content: [2, 2], triste: [0, 7], encourage: [2, 1], fete: [0, 0], reflexion: [7, -7],
+  };
+  const [dx, dy] = look[mood];
+  const eye = (cx: number, inward: number) => (
+    <g>
+      <ellipse cx={cx} cy={EYE_Y} rx={25} ry={27} fill={c.shade} opacity={0.55} />
+      <ellipse cx={cx} cy={EYE_Y} rx={21} ry={23} fill="#FFFFFF" />
+      <circle cx={cx + dx * inward} cy={EYE_Y + dy} r={12} fill={c.dark} />
+      <circle cx={cx + dx * inward + 4} cy={EYE_Y + dy - 5} r={4.5} fill="#FFFFFF" />
+      <circle cx={cx + dx * inward - 4} cy={EYE_Y + dy + 5} r={2} fill="#FFFFFF" />
+    </g>
+  );
+  // Regard tourné vers le centre (mignon) sauf en réflexion (regard en l'air, même direction).
+  const inL = mood === 'reflexion' ? 1 : 1;
+  const inR = mood === 'reflexion' ? 1 : -1;
+
+  let lids: JSX.Element | null = null;
+  if (mood === 'content') {
+    // Paupières inférieures relevées : yeux qui sourient.
+    lids = (
+      <g fill={c.fur}>
+        <ellipse cx={EYE_L} cy={EYE_Y + 26} rx={25} ry={12} />
+        <ellipse cx={EYE_R} cy={EYE_Y + 26} rx={25} ry={12} />
+      </g>
+    );
+  } else if (mood === 'triste') {
+    // Paupières supérieures tombantes vers l'extérieur.
+    lids = (
+      <g>
+        <path d={`M${EYE_L - 26} ${EYE_Y - 30} H${EYE_L + 24} V${EYE_Y - 14} L${EYE_L - 24} ${EYE_Y - 2} Z`} fill={c.fur} />
+        <path d={`M${EYE_R + 26} ${EYE_Y - 30} H${EYE_R - 24} V${EYE_Y - 14} L${EYE_R + 24} ${EYE_Y - 2} Z`} fill={c.fur} />
+        <path d={`M${EYE_L - 22} ${EYE_Y - 3} L${EYE_L + 20} ${EYE_Y - 14} M${EYE_R + 22} ${EYE_Y - 3} L${EYE_R - 20} ${EYE_Y - 14}`} stroke={c.dark} stroke-width={5} {...R} />
+        <path d="M56 112 q-6 10 0 14 q6 -4 0 -14z" fill="#5AB0F0" />
+      </g>
+    );
+  } else if (mood === 'encourage') {
+    // Sourcils relevés, énergiques.
+    lids = (
+      <g stroke={c.dark} stroke-width={7} {...R}>
+        <path d={`M${EYE_L - 16} ${EYE_Y - 32} Q${EYE_L} ${EYE_Y - 42} ${EYE_L + 16} ${EYE_Y - 34}`} />
+        <path d={`M${EYE_R - 16} ${EYE_Y - 34} Q${EYE_R} ${EYE_Y - 42} ${EYE_R + 16} ${EYE_Y - 32}`} />
+      </g>
+    );
+  } else if (mood === 'reflexion') {
+    // Un sourcil levé, l'autre plat.
+    lids = (
+      <g stroke={c.dark} stroke-width={6} {...R}>
+        <path d={`M${EYE_L - 15} ${EYE_Y - 30} L${EYE_L + 14} ${EYE_Y - 30}`} />
+        <path d={`M${EYE_R - 14} ${EYE_Y - 34} Q${EYE_R} ${EYE_Y - 44} ${EYE_R + 16} ${EYE_Y - 36}`} />
+      </g>
+    );
+  }
+  return (
+    <g>
+      {eye(EYE_L, inL)}
+      {eye(EYE_R, inR)}
+      {lids}
+    </g>
+  );
+}
+
+function Mouth({ mood, c }: { mood: Mood; c: Palette }) {
+  const line = { stroke: c.dark, 'stroke-width': 4.5, ...R };
+  switch (mood) {
+    case 'fete':
+    case 'encourage': {
+      const big = mood === 'fete';
+      return (
+        <g>
+          <path d={big ? 'M80 124 Q100 162 120 124 Q100 132 80 124 Z' : 'M86 125 Q100 152 114 125 Q100 131 86 125 Z'} fill="#7A1F2B" />
+          <path d={big ? 'M89 145 Q100 156 111 145 Q100 138 89 145 Z' : 'M92 140 Q100 148 108 140 Q100 135 92 140 Z'} fill="#FF7E97" />
+        </g>
+      );
+    }
+    case 'content':
+      return <g {...line}><path d="M100 121 V126" /><path d="M100 126 Q92 136 83 129" /><path d="M100 126 Q108 136 117 129" /></g>;
+    case 'triste':
+      return <g {...line}><path d="M100 121 V126" /><path d="M88 138 Q100 128 112 138" /></g>;
+    case 'reflexion':
+      return <g {...line}><path d="M100 121 V126" /><path d="M95 133 Q104 129 113 133" /></g>;
+    default:
+      return <g {...line}><path d="M100 121 V126" /><path d="M100 126 Q94 132 88 128" /><path d="M100 126 Q106 132 112 128" /></g>;
+  }
+}
+
+function BodyOutfit({ outfit, c }: { outfit: number; c: Palette }) {
   switch (outfit) {
     case 1: // kimono d'élève
       return (
         <g>
-          <path d="M82 167 L100 198 L118 167" stroke={dark} stroke-width={4} {...L} />
-          <rect x={56} y={204} width={88} height={8} rx={3} fill={dark} />
-          <path d="M96 212 l-4 12 M104 212 l4 12" stroke={dark} stroke-width={4} {...L} />
+          <rect x={20} y={130} width={160} height={110} fill="#FBFAF6" />
+          <path d="M60 140 L100 182 L140 140" stroke="#D9D3C7" stroke-width={10} {...R} />
+          <rect x={20} y={188} width={160} height={12} fill={c.dark} />
+          <path d="M94 198 l-6 18 M106 198 l6 18" stroke={c.dark} stroke-width={6} {...R} />
         </g>
       );
     case 3: // armure légère
       return (
-        <g stroke={dark} stroke-width={3} stroke-linejoin="round">
-          <path d="M50 178 Q60 166 80 170 L76 190 Q60 192 50 186Z" fill="#8B1E1E" />
-          <path d="M150 178 Q140 166 120 170 L124 190 Q140 192 150 186Z" fill="#8B1E1E" />
-          <path d="M80 198 H120 M82 208 H118 M86 218 H114" stroke="#8B1E1E" stroke-width={4} />
+        <g fill="#B23A3A">
+          <rect x={58} y={170} width={84} height={10} rx={5} />
+          <rect x={62} y={186} width={76} height={10} rx={5} />
+          <rect x={68} y={202} width={64} height={10} rx={5} />
         </g>
       );
     case 5: // ceinture à outils
       return (
         <g>
-          <rect x={54} y={204} width={92} height={10} rx={3} fill="#8B5A2B" stroke={dark} stroke-width={2} />
-          <rect x={70} y={212} width={6} height={13} rx={1} fill="#9CA3AF" stroke={dark} stroke-width={1.5} />
-          <rect x={120} y={212} width={5} height={14} rx={1} fill="#F59E0B" stroke={dark} stroke-width={1.5} />
-          <rect x={96} y={203} width={8} height={12} rx={1} fill="#D1D5DB" stroke={dark} stroke-width={1.5} />
+          <rect x={20} y={188} width={160} height={14} fill="#8B5A2B" />
+          <rect x={92} y={186} width={16} height={18} rx={3} fill="#F2C14E" />
+          <rect x={62} y={200} width={8} height={16} rx={2} fill="#9CA3AF" />
+          <rect x={130} y={200} width={7} height={18} rx={2} fill="#F59E0B" />
         </g>
       );
     case 6: // blouse de laborantin
       return (
-        <g stroke="#9CA3AF" stroke-width={3} {...L}>
-          <path d="M84 166 L100 200 L116 166" />
-          <rect x={112} y={200} width={16} height={11} rx={2} />
-          <path d="M116 198 v8" stroke="#2563EB" />
+        <g>
+          <rect x={20} y={128} width={160} height={110} fill="#FFFFFF" />
+          <path d="M66 136 L100 186 L134 136" stroke="#C9CFD8" stroke-width={8} {...R} />
+          <rect x={120} y={188} width={22} height={16} rx={3} fill="#E5E9EF" />
+          <rect x={126} y={182} width={4} height={14} rx={2} fill="#2563EB" />
         </g>
       );
     case 10: // toge de maître
-      return <path d="M84 166 L100 200 L116 166" stroke="#FBBF24" stroke-width={4} {...L} />;
+      return (
+        <g>
+          <rect x={20} y={128} width={160} height={110} fill="#6D28D9" />
+          <path d="M66 136 L100 186 L134 136" stroke="#FBBF24" stroke-width={8} {...R} />
+        </g>
+      );
     default:
       return null;
   }
 }
 
-function HeadOutfit({ outfit, dark }: { outfit: number; dark: string }) {
+function HeadOutfit({ outfit, c }: { outfit: number; c: Palette }) {
   switch (outfit) {
     case 2: // bandeau de calligraphe
       return (
-        <g stroke="#D7263D" {...L}>
-          <path d="M28 72 Q100 44 172 72" stroke-width={10} />
-          <path d="M170 72 l16 -8 M170 72 l16 8" stroke-width={6} />
+        <g {...R} stroke="#E0303F">
+          <path d="M28 60 Q100 30 172 60" stroke-width={13} />
+          <path d="M168 60 l20 -10 M168 60 l18 12" stroke-width={8} />
         </g>
       );
+    case 3: // casque léger de samouraï (bandeau rouge)
+      return <path d="M30 58 Q100 28 170 58" stroke="#B23A3A" stroke-width={12} {...R} />;
     case 4: // lunettes de bibliothécaire
       return (
-        <g stroke="#5B3A1A" stroke-width={4} {...L}>
-          <circle cx={72} cy={92} r={18} />
-          <circle cx={128} cy={92} r={18} />
-          <path d="M90 90 Q100 84 110 90 M54 88 L30 82 M146 88 L170 82" />
+        <g stroke="#7A4A1E" stroke-width={5} {...R}>
+          <circle cx={EYE_L} cy={EYE_Y} r={26} />
+          <circle cx={EYE_R} cy={EYE_Y} r={26} />
+          <path d={`M${EYE_L + 24} ${EYE_Y - 4} Q100 ${EYE_Y - 12} ${EYE_R - 24} ${EYE_Y - 4}`} />
         </g>
       );
     case 8: // bandeau de codeur
       return (
         <g>
-          <path d="M28 72 Q100 44 172 72" stroke="#111827" stroke-width={12} {...L} />
-          <text x={100} y={64} text-anchor="middle" font-size={13} font-weight={800} fill="#22D3EE" font-family="ui-monospace, monospace">{'</>'}</text>
+          <path d="M28 60 Q100 30 172 60" stroke="#1F2937" stroke-width={15} {...R} />
+          <text x={100} y={51} text-anchor="middle" font-size={14} font-weight={800} fill="#22D3EE" font-family="ui-monospace, monospace">{'</>'}</text>
         </g>
       );
     case 9: // casque de chantier
       return (
-        <g stroke={dark} stroke-width={4} stroke-linejoin="round">
-          <path d="M36 64 Q40 16 100 14 Q160 16 164 64 Z" fill="#FACC15" />
-          <rect x={26} y={60} width={148} height={10} rx={5} fill="#FACC15" />
-          <path d="M100 16 V60" stroke="#CA8A04" />
+        <g>
+          <path d="M30 58 Q34 0 100 -2 Q166 0 170 58 Z" fill="#FFCC1F" />
+          <path d="M100 0 V56" stroke="#E5A800" stroke-width={8} {...R} />
+          <rect x={18} y={52} width={164} height={14} rx={7} fill="#F5B800" />
         </g>
       );
     case 10: // toque de diplômé
       return (
         <g>
-          <path d="M56 32 L100 14 L144 32 L100 50Z" fill="#1F1F1F" />
-          <rect x={80} y={36} width={40} height={12} fill="#1F1F1F" />
-          <path d="M144 32 v20" stroke="#FBBF24" stroke-width={3} {...L} />
-          <circle cx={144} cy={54} r={3} fill="#FBBF24" />
+          <path d="M52 22 L100 2 L148 22 L100 42Z" fill="#1F1F1F" />
+          <rect x={78} y={28} width={44} height={14} rx={2} fill="#1F1F1F" />
+          <path d="M148 22 v24" stroke="#FBBF24" stroke-width={4} {...R} />
+          <circle cx={148} cy={48} r={4} fill="#FBBF24" />
         </g>
       );
     default:
+      void c;
       return null;
   }
 }
 
-function Accessory({ id, dark }: { id: string; dark: string }) {
+function Accessory({ id, c }: { id: string; c: Palette }) {
   switch (id) {
     case 'acc-noeud':
       return (
-        <g stroke={dark} stroke-width={3} stroke-linejoin="round">
-          <path d="M100 168 L80 158 L80 178 Z M100 168 L120 158 L120 178 Z" fill="#E11D48" />
-          <circle cx={100} cy={168} r={5} fill="#BE123C" />
+        <g>
+          <path d="M100 156 L76 144 L76 168 Z M100 156 L124 144 L124 168 Z" fill="#E11D48" />
+          <circle cx={100} cy={156} r={7} fill="#BE123C" />
         </g>
       );
     case 'acc-echarpe':
       return (
-        <g stroke={dark} stroke-width={3} stroke-linejoin="round">
-          <path d="M54 160 Q100 182 146 160 L146 172 Q100 194 54 172 Z" fill="#0E9F8E" />
-          <path d="M124 176 L132 210 L118 210 L114 180 Z" fill="#0E9F8E" />
+        <g fill="#14B8A6">
+          <path d="M44 146 Q100 170 156 146 L156 162 Q100 186 44 162 Z" />
+          <path d="M124 168 L134 206 L118 206 L112 172 Z" fill="#0E9F8E" />
         </g>
       );
     case 'acc-lunettes-soleil':
       return (
-        <g stroke={dark} stroke-width={3} stroke-linejoin="round">
-          <path d="M54 82 H90 L86 102 Q72 108 58 100 Z" fill="#111827" />
-          <path d="M110 82 H146 L142 100 Q128 108 114 102 Z" fill="#111827" />
-          <path d="M90 86 H110" stroke-width={4} />
+        <g fill="#111827">
+          <path d={`M${EYE_L - 26} ${EYE_Y - 14} H${EYE_L + 22} L${EYE_L + 18} ${EYE_Y + 12} Q${EYE_L} ${EYE_Y + 22} ${EYE_L - 22} ${EYE_Y + 10} Z`} />
+          <path d={`M${EYE_R - 22} ${EYE_Y - 14} H${EYE_R + 26} L${EYE_R + 22} ${EYE_Y + 10} Q${EYE_R} ${EYE_Y + 22} ${EYE_R - 18} ${EYE_Y + 12} Z`} />
+          <rect x={96} y={EYE_Y - 12} width={8} height={5} rx={2} />
+          <path d={`M${EYE_L - 18} ${EYE_Y - 8} l10 0`} stroke="#FFFFFF" stroke-width={3} opacity={0.6} {...R} />
         </g>
       );
     case 'acc-couronne':
-      return <path d="M66 40 L72 12 L88 30 L100 6 L112 30 L128 12 L134 40 Z" fill="#FBBF24" stroke={dark} stroke-width={3} stroke-linejoin="round" />;
+      return <path d="M64 32 L70 2 L86 20 L100 -6 L114 20 L130 2 L136 32 Z" fill="#FFC531" />;
     case 'acc-casque-audio':
       return (
-        <g stroke={dark} stroke-width={3}>
-          <path d="M30 96 Q30 24 100 24 Q170 24 170 96" stroke="#374151" stroke-width={8} fill="none" />
-          <rect x={18} y={86} width={20} height={32} rx={8} fill="#2563EB" />
-          <rect x={162} y={86} width={20} height={32} rx={8} fill="#2563EB" />
+        <g>
+          <path d="M26 92 Q26 16 100 16 Q174 16 174 92" stroke="#374151" stroke-width={10} fill="none" />
+          <rect x={10} y={80} width={24} height={36} rx={10} fill="#2563EB" />
+          <rect x={166} y={80} width={24} height={36} rx={10} fill="#2563EB" />
         </g>
       );
     case 'acc-fleur':
       return (
-        <g transform="translate(150 42)">
+        <g transform="translate(160 30)">
           {[0, 72, 144, 216, 288].map((a) => (
-            <ellipse key={a} cx={0} cy={-9} rx={6} ry={9} fill="#FBCFE8" stroke={dark} stroke-width={2} transform={`rotate(${a})`} />
+            <ellipse key={a} cx={0} cy={-10} rx={7} ry={10} fill="#FBCFE8" transform={`rotate(${a})`} />
           ))}
-          <circle r={4} fill="#F59E0B" />
+          <circle r={5} fill="#F59E0B" />
         </g>
       );
     default:
+      void c;
       return null;
   }
 }

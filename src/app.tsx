@@ -5,6 +5,7 @@ import { MapScreen } from './screens/MapScreen';
 import { LevelScreen } from './screens/LevelScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
+import { Gallery } from './screens/Gallery';
 import { Icon } from './components/Icon';
 
 import { parseHash, type Route } from './lib/route';
@@ -74,6 +75,7 @@ export function App({ updateReady }: { updateReady: (() => Promise<void>) | null
         {route.name === 'level' && <LevelScreen key={route.id} id={route.id} />}
         {route.name === 'profile' && <ProfileScreen />}
         {route.name === 'settings' && <SettingsScreen />}
+        {import.meta.env.DEV && route.name === 'gallery' && <Gallery />}
       </main>
       {!inLevel && (
         <nav class="tabbar" aria-label="Navigation principale">
