@@ -1,0 +1,230 @@
+{
+  "id": "m01-n01",
+  "world": 1,
+  "number": 1,
+  "title": "Ce qu'est un LLM",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Un LLM (Large Language Model) est un réseau de neurones entraîné à **prédire le token suivant** d'un texte.",
+      "À chaque étape, il calcule une probabilité pour chaque token possible, en choisit un, l'ajoute au texte, puis recommence : c'est la génération **autorégressive**.",
+      "Ce qu'il sait est réparti dans des milliards de **paramètres** (des nombres appris pendant l'entraînement), pas rangé dans une base de données consultable.",
+      "Un **modèle de base** se contente de continuer un texte ; un **modèle assistant** a été ajusté en plus pour suivre des instructions et dialoguer.",
+      "Ses connaissances s'arrêtent à une **date de coupure** : sans outil de recherche, il ignore ce qui s'est passé ensuite.",
+      "Le modèle ne se souvient de rien d'un appel à l'autre : c'est l'**application** qui lui renvoie l'historique de la conversation à chaque message."
+    ],
+    "example": "« Le chat dort sur le… » → le modèle attribue par exemple 40 % à « canapé », 25 % à « lit », 10 % à « tapis »… En tire un, l'ajoute, puis recommence avec le texte prolongé."
+  },
+  "exercises": [
+    {
+      "id": "m01-n01-e01",
+      "type": "qcm",
+      "difficulty": 1,
+      "tags": ["llm", "prediction"],
+      "question": "Quelle est la tâche de base sur laquelle un LLM est entraîné ?",
+      "multiple": false,
+      "options": [
+        { "id": "a", "text": "Prédire le token suivant d'un texte", "correct": true },
+        { "id": "b", "text": "Retrouver la bonne réponse dans une base de documents", "correct": false, "feedback": "C'est ce que fait un moteur de recherche, ou un système RAG construit autour du modèle. Le modèle seul ne consulte aucune base." },
+        { "id": "c", "text": "Traduire chaque phrase en logique formelle avant de raisonner", "correct": false, "feedback": "Aucune étape de logique formelle n'est programmée dans un LLM : ses capacités de raisonnement émergent de l'entraînement à la prédiction." },
+        { "id": "d", "text": "Classer les phrases en vraies ou fausses", "correct": false, "feedback": "Un LLM n'est pas un détecteur de vérité : il produit du texte plausible, ce qui n'est pas la même chose que du texte vrai." }
+      ],
+      "explanation": "Pendant le **pré-entraînement**, on montre au modèle d'immenses quantités de texte et on lui demande, encore et encore, de deviner le token suivant. À force d'ajuster ses paramètres pour mieux deviner, il finit par capter la grammaire, des faits, des styles et même des schémas de raisonnement. Tout ce qu'il « sait faire » découle de cet objectif très simple.",
+      "trap": "Ne confonds pas le modèle et l'application : la recherche web, la mémoire ou les documents sont des outils ajoutés autour du modèle.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n01-e02",
+      "type": "vrai-faux",
+      "difficulty": 1,
+      "tags": ["autoregressif", "generation"],
+      "statement": "Un LLM génère sa réponse token par token, et chaque nouveau token dépend de tous ceux qui le précèdent.",
+      "answer": true,
+      "justifications": [
+        { "id": "a", "text": "Chaque token produit est ajouté au texte d'entrée pour calculer la probabilité du suivant.", "correct": true },
+        { "id": "b", "text": "Le modèle choisit d'abord tous les mots-clés de sa réponse, puis comble les trous entre eux.", "correct": false, "feedback": "Ce serait une génération « par plan », mais un LLM classique avance strictement de gauche à droite, un token à la fois." },
+        { "id": "c", "text": "Chaque phrase est générée indépendamment des phrases précédentes.", "correct": false, "feedback": "Au contraire, tout le texte déjà écrit (le prompt et la réponse en cours) influence chaque nouveau token." }
+      ],
+      "explanation": "C'est la génération **autorégressive** : le modèle produit un token, l'ajoute à la fin du texte, puis recalcule les probabilités pour le token suivant en tenant compte de tout ce qui précède. C'est pour cela qu'une réponse s'affiche progressivement, et qu'un mauvais départ peut entraîner toute la suite dans une mauvaise direction.",
+      "trap": "Un token mal choisi au début influence toute la suite : le modèle ne « revient pas en arrière » pour corriger ce qu'il a déjà écrit.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n01-e03",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": ["modele-de-base", "instruction-tuning"],
+      "question": "Tu donnes à un **modèle de base** (pré-entraîné, mais pas ajusté pour suivre des instructions) le texte « Écris un poème sur la mer. ». Quel comportement est le plus probable ?",
+      "multiple": false,
+      "options": [
+        { "id": "a", "text": "Il continue le texte comme s'il s'agissait d'un document, par exemple en ajoutant d'autres consignes à la suite, sans forcément écrire le poème", "correct": true },
+        { "id": "b", "text": "Il écrit le poème, exactement comme le ferait un assistant", "correct": false, "feedback": "Suivre une consigne est justement ce qu'apporte l'ajustement supplémentaire (instruction tuning). Un modèle de base peut le faire par hasard, mais rien ne le garantit." },
+        { "id": "c", "text": "Il refuse de répondre parce qu'il n'a pas de prompt système", "correct": false, "feedback": "Le prompt système n'est pas obligatoire, et un modèle de base n'a pas appris à « refuser » : il continue simplement le texte." },
+        { "id": "d", "text": "Il renvoie une erreur parce qu'il ne comprend que les questions", "correct": false, "feedback": "Un modèle de base accepte n'importe quel texte en entrée : il le prolonge, quelle que soit sa forme." }
+      ],
+      "explanation": "Un modèle de base a seulement appris à continuer des textes. Or, sur Internet, une phrase comme « Écris un poème sur la mer. » apparaît souvent dans une liste d'exercices, suivie d'autres consignes. Le modèle peut donc continuer la liste au lieu d'obéir. Les assistants que tu utilises ont reçu un entraînement supplémentaire (sur des exemples de dialogues et des préférences humaines) qui leur apprend à traiter ce texte comme une demande à exécuter.",
+      "trap": "« Le modèle » et « l'assistant » ne sont pas synonymes : c'est l'ajustement après le pré-entraînement qui rend un modèle obéissant et conversationnel.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n01-e04",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": ["parametres", "poids"],
+      "question": "Lesquelles de ces affirmations sur les **paramètres** d'un LLM sont justes ?",
+      "multiple": true,
+      "options": [
+        { "id": "a", "text": "Ce sont des nombres ajustés pendant l'entraînement", "correct": true },
+        { "id": "b", "text": "Ils encodent, de façon diffuse, des régularités du langage et des connaissances", "correct": true },
+        { "id": "c", "text": "On peut y lire directement les faits appris, comme dans un tableur", "correct": false, "feedback": "Un fait n'est pas stocké à un endroit précis : il est réparti sur de très nombreux paramètres, illisibles un par un." },
+        { "id": "d", "text": "Ils sont modifiés à chaque conversation pour s'adapter à l'utilisateur", "correct": false, "feedback": "Les paramètres sont figés une fois l'entraînement terminé. Parler au modèle ne les modifie pas." }
+      ],
+      "explanation": "Les paramètres (on dit aussi « poids ») sont les milliards de nombres que l'entraînement ajuste pour que le modèle prédise mieux. Les connaissances y sont **diffuses** : impossible de pointer « la case » qui contient la capitale de la France. Et une fois le modèle publié, ses paramètres ne bougent plus : tes conversations ne le modifient pas.",
+      "trap": "Le modèle n'apprend rien de tes conversations en temps réel : ce qui ressemble à de la mémoire vient de l'historique renvoyé par l'application.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n01-e05",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": ["date-de-coupure", "limites"],
+      "statement": "Sans outil de recherche, un LLM peut te donner de façon fiable le résultat d'un événement survenu hier.",
+      "answer": false,
+      "justifications": [
+        { "id": "a", "text": "Ses connaissances s'arrêtent à sa date de coupure : au-delà, il ne peut que deviner.", "correct": true },
+        { "id": "b", "text": "Il est mis à jour en continu en lisant l'actualité.", "correct": false, "feedback": "Ré-entraîner un modèle est long et coûteux : ses paramètres ne sont pas mis à jour chaque jour." },
+        { "id": "c", "text": "Seuls les plus petits modèles en sont incapables.", "correct": false, "feedback": "La taille n'y change rien : même le plus grand modèle ignore ce qui s'est passé après sa date de coupure." }
+      ],
+      "explanation": "Les données d'entraînement s'arrêtent à une **date de coupure**. Pour un événement postérieur, le modèle ne dispose d'aucune information : s'il répond quand même, il produit une suite plausible, donc potentiellement inventée. Pour de l'actualité, il faut lui fournir l'information (document, outil de recherche).",
+      "trap": "Un modèle qui répond avec assurance sur un fait récent ne prouve rien : l'assurance n'est pas un signe de fiabilité.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n01-e06",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": ["memoire", "historique"],
+      "scenario": "Hier, tu as expliqué ton projet en détail à un modèle, via une API, dans une conversation. Aujourd'hui, tu fais un nouvel appel, sans renvoyer l'historique, et tu demandes : « Résume mon projet ». La réponse est vague et générique.",
+      "question": "Que se passe-t-il ?",
+      "options": [
+        { "id": "a", "text": "Chaque appel est indépendant : sans l'historique ni une mémoire fournie par l'application, le modèle ne connaît pas ton projet", "correct": true, "feedback": "Exact. Pour qu'il « se souvienne », il faut renvoyer le contexte utile (historique, résumé, notes) dans la nouvelle requête." },
+        { "id": "b", "text": "Le modèle a oublié ton projet parce que sa mémoire est limitée à 24 heures", "correct": false, "feedback": "Il n'existe pas de mémoire interne qui s'efface : il n'y en a tout simplement aucune entre deux appels." },
+        { "id": "c", "text": "Le modèle a appris ton projet hier, mais refuse d'en parler pour des raisons de confidentialité", "correct": false, "feedback": "Le modèle n'apprend rien pendant une conversation : ses paramètres sont figés." },
+        { "id": "d", "text": "Il faut augmenter la temperature pour qu'il retrouve l'information", "correct": false, "feedback": "La temperature règle le côté aléatoire du choix des tokens. Elle ne peut pas faire apparaître une information absente." }
+      ],
+      "explanation": "Un LLM est **sans état** : chaque requête est traitée isolément, à partir de ce qu'elle contient. Les assistants qui semblent se souvenir le font parce que l'application stocke l'historique, ou une mémoire, et le **réinjecte** dans chaque requête. Si tu appelles le modèle directement, c'est à toi de fournir ce contexte.",
+      "trap": "Une réponse vague sur « ton » sujet est souvent le signe que le contexte nécessaire n'a pas été transmis dans la requête.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n01-e07",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": ["application", "memoire"],
+      "question": "Laquelle de ces deux architectures donne un assistant de chat qui « se souvient » de la conversation en cours ?",
+      "a": { "label": "Architecture A", "text": "L'application envoie au modèle uniquement la dernière question de l'utilisateur." },
+      "b": { "label": "Architecture B", "text": "L'application envoie au modèle le prompt système, tout l'historique des échanges et la nouvelle question." },
+      "options": [
+        { "id": "a", "text": "B, car la « mémoire » vient de l'historique que l'application renvoie à chaque appel", "correct": true, "feedback": "Oui. Le modèle ne voit que ce qu'on lui envoie : l'historique transmis lui donne le fil de la conversation." },
+        { "id": "b", "text": "A, car le modèle garde en interne la trace des échanges précédents", "correct": false, "feedback": "Aucune trace n'est conservée entre deux requêtes. Avec A, chaque question arrive « sans passé »." },
+        { "id": "c", "text": "Les deux, car tous les LLM ont une mémoire de conversation intégrée", "correct": false, "feedback": "La mémoire est une fonction de l'application, pas du modèle." },
+        { "id": "d", "text": "Aucune, car un LLM ne peut jamais tenir compte d'un échange précédent", "correct": false, "feedback": "Il le peut très bien… à condition que cet échange figure dans le contexte de la requête, comme avec B." }
+      ],
+      "explanation": "Le modèle ne connaît que le contenu de la requête qu'il reçoit. Dans B, l'application reconstruit la conversation à chaque tour : le modèle peut donc s'appuyer sur ce qui a été dit avant. Dans A, chaque question est traitée comme si c'était la première. C'est aussi pour cela qu'une longue conversation coûte de plus en plus cher : l'historique renvoyé grossit à chaque message.",
+      "trap": "La « mémoire » d'un assistant a un coût : tout ce qui est renvoyé à chaque tour se paie en tokens.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n01-e08",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": ["tokenisation", "limites"],
+      "question": "Voici un échange avec un modèle. Quelle est l'explication la plus probable de son erreur ?",
+      "artifact": {
+        "label": "Conversation",
+        "text": "Utilisateur : Combien y a-t-il de lettres « r » dans le mot « arrière » ?\nModèle : Le mot « arrière » contient 2 lettres « r »."
+      },
+      "options": [
+        { "id": "a", "text": "Le modèle voit le texte découpé en tokens (des morceaux de mots), pas lettre par lettre : compter des caractères est difficile pour lui", "correct": true, "feedback": "Oui. « arrière » contient 3 « r », mais le modèle ne voit pas directement les lettres qui composent ses tokens." },
+        { "id": "b", "text": "Le modèle n'a jamais rencontré le mot « arrière » pendant son entraînement", "correct": false, "feedback": "C'est un mot très courant. Le problème ne vient pas d'un manque de connaissance du mot." },
+        { "id": "c", "text": "La temperature était réglée trop bas", "correct": false, "feedback": "Une temperature basse rend les réponses plus prévisibles, pas plus fausses. Le problème est structurel." },
+        { "id": "d", "text": "Le modèle donne volontairement une réponse approximative pour économiser des tokens", "correct": false, "feedback": "Le modèle n'optimise pas sa facture : il produit la suite qui lui semble la plus probable." }
+      ],
+      "explanation": "Le modèle ne lit pas les lettres : il reçoit des **tokens**, et un token peut contenir plusieurs caractères. L'information « combien de r dans ce mot » n'est donc pas directement visible pour lui, et il doit la deviner. D'où les erreurs fréquentes sur le comptage de lettres, l'écriture à l'envers ou les anagrammes. Pour ce genre de tâche, mieux vaut faire faire le calcul par un outil (du code).",
+      "trap": "Une erreur sur une tâche « bête » ne veut pas dire que le modèle est mauvais en général : certaines tâches butent sur la tokenisation.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n01-e09",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": ["generation", "autoregressif"],
+      "question": "Pour générer une réponse de 300 tokens, combien d'étapes de prédiction du « token suivant » le modèle doit-il effectuer, environ ?",
+      "options": [
+        { "id": "a", "text": "1 (toute la réponse d'un coup)", "correct": false },
+        { "id": "b", "text": "Environ 10 (une par phrase)", "correct": false },
+        { "id": "c", "text": "Environ 300 (une par token)", "correct": true },
+        { "id": "d", "text": "Environ 300 000 (une par paramètre)", "correct": false }
+      ],
+      "explanation": "Une étape de génération produit un token. Pour 300 tokens, il faut donc environ 300 passages dans le modèle, l'un après l'autre. C'est pour cela que le **temps de génération croît avec la longueur de la réponse** : demander une réponse courte est l'un des moyens les plus simples de répondre plus vite (et de payer moins cher).",
+      "trap": "Une longue réponse n'est pas seulement plus chère : elle est aussi plus lente, car chaque token demande une étape séquentielle.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n01-e10",
+      "type": "qcm",
+      "difficulty": 4,
+      "tags": ["outils", "recherche"],
+      "question": "Un collègue affirme : « Un assistant IA cherche la réponse sur Internet à chaque question. » Quelle correction est la plus juste ?",
+      "multiple": false,
+      "options": [
+        { "id": "a", "text": "Le modèle génère sa réponse à partir de ses paramètres ; il ne consulte le web que si l'application lui fournit un outil de recherche et qu'il décide de l'utiliser", "correct": true },
+        { "id": "b", "text": "C'est vrai : tous les assistants consultent le web avant de répondre", "correct": false, "feedback": "Beaucoup d'usages se font sans aucune recherche. Quand il n'y a pas d'outil, rien n'est consulté." },
+        { "id": "c", "text": "C'est faux : un LLM est techniquement incapable d'utiliser Internet", "correct": false, "feedback": "Trop catégorique : avec un outil de recherche (tool calling), un modèle peut demander une recherche et lire les résultats." },
+        { "id": "d", "text": "C'est vrai, mais seulement pour les questions factuelles", "correct": false, "feedback": "La nature de la question ne déclenche rien toute seule : il faut qu'un outil soit disponible." }
+      ],
+      "explanation": "Par défaut, un LLM répond uniquement à partir de ce qu'il a appris (ses paramètres) et de ce que contient la requête. Certaines applications lui donnent un **outil de recherche** : le modèle peut alors demander une recherche, l'application l'exécute et lui renvoie les résultats, qu'il utilise pour répondre. Savoir si une réponse vient de la mémoire du modèle ou d'une source consultée change complètement le niveau de confiance à lui accorder.",
+      "trap": "Demande-toi toujours d'où vient une information : des paramètres du modèle (à vérifier) ou d'une source fournie dans le contexte (citable).",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n01-e11",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": ["date-de-coupure", "contexte"],
+      "scenario": "Ton équipe veut qu'un LLM réponde aux questions des clients sur les tarifs de cette année. Les tarifs ont changé il y a deux mois et sont publiés sur votre site.",
+      "question": "Quelle approche est la plus fiable ?",
+      "options": [
+        { "id": "a", "text": "Fournir au modèle, dans la requête, la grille tarifaire à jour et lui demander de s'appuyer uniquement dessus", "correct": true, "feedback": "C'est la bonne base : l'information exacte est dans le contexte, le modèle n'a plus à la deviner. C'est le principe du RAG, que tu verras au monde 4." },
+        { "id": "b", "text": "Faire confiance au modèle : les tarifs sont publics, il les connaît forcément", "correct": false, "feedback": "Un changement d'il y a deux mois est très probablement postérieur à sa date de coupure. Il risque d'inventer ou de citer d'anciens tarifs." },
+        { "id": "c", "text": "Choisir le plus gros modèle disponible, qui en sait davantage", "correct": false, "feedback": "Un plus gros modèle ne connaît pas mieux ce qui est postérieur à sa date de coupure, et il coûte plus cher." },
+        { "id": "d", "text": "Ajouter « réfléchis bien avant de répondre » dans le prompt", "correct": false, "feedback": "La réflexion améliore le raisonnement, mais elle ne peut pas créer une information que le modèle n'a pas." }
+      ],
+      "explanation": "Pour des informations **récentes, privées ou qui changent**, ne compte pas sur les connaissances internes du modèle. Fournis la source à jour dans le contexte et demande au modèle de s'y tenir. Tu gagnes en exactitude, et tu peux vérifier d'où vient chaque réponse.",
+      "trap": "Aucun réglage du modèle (taille, temperature, réflexion) ne remplace une information exacte fournie dans le contexte.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    }
+  ]
+}

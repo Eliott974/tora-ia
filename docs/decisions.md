@@ -17,3 +17,15 @@ Format : date — décision — pourquoi — alternatives écartées.
 11. **Haptique** : `navigator.vibrate` quand il existe ; astuce non standard du `switch` sur iOS 18+, en bonus et sans garantie.
 12. **Faits datés** : champ `volatile` + `source` + `verifiedAt` dans le contenu pour tout ce qui vieillit.
 13. **Volume** : 110 niveaux, 1 250 exercices (11 par niveau, 15 par boss).
+
+## 2026-12-21 — Phase 2
+
+14. **Plugin Preact pour Vite retiré** : il tirait une dépendance avec 5 alertes de sécurité modérées. La JSX est configurée directement dans Vite (zéro alerte `npm audit`).
+15. **Seule requête réseau possible à l'exécution : la vérification de mise à jour du service worker, vers le site d'origine uniquement** (aucune donnée personnelle). Safari la fait de toute façon pour toute appli web installée. Hors ligne, elle échoue silencieusement. Sans elle, impossible de recevoir les nouveaux mondes.
+16. **Service worker : `ignoreVary`** lors de la lecture du cache. Sans cela, l'appli ne démarrait pas hors ligne quand le serveur envoie un en-tête `Vary` (détecté par le test automatique).
+17. **Pas de rechargement au premier lancement** : la page ne se recharge que lors d'une vraie mise à jour (bandeau « Mettre à jour »).
+18. **Écrans de lancement non mis en cache** par le service worker (iOS garde le sien à l'installation) : 12 images de moins à télécharger.
+19. **Contenu chargé niveau par niveau** (petits fichiers séparés), tous mis en cache à l'installation.
+20. **Format d'exercice figé dès la phase 2** pour les 10 types (schéma + contrôle qualité). Les types « à choix » (QCM, vrai-faux, cas, diagnostic, comparaison, estimation) sont jouables ; ordre, relier, trous et repère l'erreur arrivent en phase 3.
+21. **Estimation** : les tranches restent affichées dans l'ordre croissant (exception assumée à la règle du mélange, sinon l'exercice perd son sens).
+22. **Test sur iPhone en phase 2 via le réseau local** (`npm run iphone`) : l'interface est testable, mais pas l'installation hors ligne, qui exige HTTPS. Le test complet de l'installation se fera sur GitHub Pages en phase 7, avec ton accord.

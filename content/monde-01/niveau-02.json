@@ -1,0 +1,230 @@
+{
+  "id": "m01-n02",
+  "world": 1,
+  "number": 2,
+  "title": "Tokens et tokenisation",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Un LLM ne lit ni des lettres ni des mots, mais des **tokens** : des morceaux de texte tirés d'un vocabulaire fixe, de plusieurs dizaines de milliers d'entrées en général.",
+      "Les mots fréquents tiennent souvent en un seul token ; les mots rares sont découpés en plusieurs **sous-mots** (algorithmes de type BPE).",
+      "En anglais, l'ordre de grandeur habituel est d'environ **4 caractères**, soit **0,75 mot**, par token.",
+      "Le français, les langues peu présentes dans les données d'entraînement, le code et les nombres donnent souvent **plus de tokens** pour le même contenu.",
+      "Les espaces, la ponctuation et les retours à la ligne comptent aussi.",
+      "Chaque famille de modèles a **son propre tokenizer** : un même texte ne donne pas le même nombre de tokens partout.",
+      "Les limites de contexte et la facturation s'expriment en tokens : savoir les estimer, c'est savoir estimer les coûts et les limites."
+    ],
+    "example": "« Bonjour » peut tenir en un seul token, alors que « anticonstitutionnellement » sera découpé en plusieurs morceaux, par exemple « anti / constitution / nellement ». Le découpage exact dépend du tokenizer."
+  },
+  "exercises": [
+    {
+      "id": "m01-n02-e01",
+      "type": "qcm",
+      "difficulty": 1,
+      "tags": ["tokens"],
+      "question": "Pour un LLM, qu'est-ce qu'un token ?",
+      "multiple": false,
+      "options": [
+        { "id": "a", "text": "Un morceau de texte (mot, partie de mot, ponctuation…) issu du vocabulaire du modèle", "correct": true },
+        { "id": "b", "text": "Toujours un mot complet", "correct": false, "feedback": "Les mots longs ou rares sont découpés en plusieurs tokens, et la ponctuation forme souvent ses propres tokens." },
+        { "id": "c", "text": "Toujours une seule lettre", "correct": false, "feedback": "Ce serait très inefficace : un token regroupe en général plusieurs caractères." },
+        { "id": "d", "text": "Une phrase entière résumée en un nombre", "correct": false, "feedback": "Ça ressemble plutôt à un embedding de phrase, une autre notion. Un token est une petite unité de texte." }
+      ],
+      "explanation": "Le **tokenizer** découpe le texte en unités appartenant à un vocabulaire fixé à l'avance. Chaque token correspond à un identifiant numérique, et c'est cette suite de nombres que le modèle traite. Un token peut être un mot entier, un morceau de mot, un espace suivi d'un mot, un signe de ponctuation…",
+      "trap": "« 1 token = 1 mot » est faux : c'est seulement un ordre de grandeur approximatif, et il varie selon la langue et le contenu.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n02-e02",
+      "type": "estimation",
+      "difficulty": 2,
+      "tags": ["tokens", "estimation"],
+      "question": "Un texte en anglais de 750 mots représente environ combien de tokens ?",
+      "options": [
+        { "id": "a", "text": "≈ 200", "correct": false },
+        { "id": "b", "text": "≈ 1 000", "correct": true },
+        { "id": "c", "text": "≈ 3 000", "correct": false },
+        { "id": "d", "text": "≈ 7 500", "correct": false }
+      ],
+      "explanation": "Avec la règle approximative de **0,75 mot par token** en anglais, 750 mots ≈ 750 ÷ 0,75 = 1 000 tokens. C'est un ordre de grandeur utile pour estimer vite un coût ou une limite. Pour un calcul précis, on utilise l'outil de comptage du fournisseur, car chaque tokenizer est différent.",
+      "trap": "Ce ratio est valable pour de l'anglais « normal » : du français, du code ou des tableaux de chiffres donnent en général davantage de tokens.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n02-e03",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": ["tokenizer"],
+      "statement": "Un même texte donne exactement le même nombre de tokens, quel que soit le modèle utilisé.",
+      "answer": false,
+      "justifications": [
+        { "id": "a", "text": "Chaque famille de modèles utilise son propre tokenizer, avec son propre vocabulaire.", "correct": true },
+        { "id": "b", "text": "Le nombre de tokens ne dépend que du nombre de mots, et celui-ci est fixe.", "correct": false, "feedback": "Le nombre de tokens dépend du découpage, donc du tokenizer, pas seulement du nombre de mots." },
+        { "id": "c", "text": "Les tokens obéissent à une norme internationale commune à tous les fournisseurs.", "correct": false, "feedback": "Une telle norme n'existe pas : chaque fournisseur construit son propre vocabulaire." }
+      ],
+      "explanation": "Le vocabulaire d'un tokenizer est construit à partir des données d'entraînement du modèle, avec ses propres choix. Deux modèles peuvent donc découper un même texte de façon très différente. Conséquence pratique : un budget calculé pour un modèle ne se transpose pas tel quel à un autre. Il faut recompter.",
+      "trap": "En changeant de modèle, le coût et la place prise dans le contexte peuvent changer, même si le texte reste identique.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n02-e04",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": ["tokenisation", "langues"],
+      "question": "Pourquoi un même message consomme-t-il souvent un peu plus de tokens en français qu'en anglais ?",
+      "multiple": false,
+      "options": [
+        { "id": "a", "text": "Les tokenizers sont souvent construits sur des données majoritairement anglaises : les mots français sont plus souvent découpés en plusieurs morceaux", "correct": true },
+        { "id": "b", "text": "Le texte français est d'abord traduit en anglais en interne, ce qui ajoute des tokens", "correct": false, "feedback": "Aucune traduction cachée n'a lieu : le modèle traite directement les tokens français." },
+        { "id": "c", "text": "Les fournisseurs facturent un supplément pour les langues autres que l'anglais", "correct": false, "feedback": "Le prix par token est le même : c'est le nombre de tokens qui change, pas le tarif." },
+        { "id": "d", "text": "Les phrases françaises sont plus longues parce que le modèle ajoute des mots de politesse", "correct": false, "feedback": "On parle ici du texte d'entrée : le modèle n'y ajoute rien." }
+      ],
+      "explanation": "Le vocabulaire d'un tokenizer est optimisé pour les textes les plus fréquents dans ses données. Quand l'anglais domine, beaucoup de mots anglais ont leur propre token, alors que des mots français sont découpés en plusieurs morceaux. Résultat : plus de tokens, donc un coût un peu plus élevé et moins de place dans le contexte. L'écart varie beaucoup selon le tokenizer.",
+      "trap": "Pour estimer un budget en français, ne réutilise pas tel quel le ratio de l'anglais : mesure sur un échantillon réel.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n02-e05",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": ["tokens", "formatage"],
+      "question": "Parmi ces éléments d'une requête, lesquels consomment des tokens ?",
+      "multiple": true,
+      "options": [
+        { "id": "a", "text": "Les espaces et les retours à la ligne", "correct": true },
+        { "id": "b", "text": "La ponctuation", "correct": true },
+        { "id": "c", "text": "Les blocs de code et le JSON", "correct": true },
+        { "id": "d", "text": "La couleur et la police du texte dans ton éditeur", "correct": false, "feedback": "La mise en forme visuelle n'est pas transmise : seul le texte brut est envoyé au modèle." }
+      ],
+      "explanation": "Tout ce qui est envoyé sous forme de texte est découpé en tokens : espaces, retours à la ligne, ponctuation, balises, accolades du JSON, indentation du code… Un document plein de mise en page brute (HTML, gros tableaux, indentations profondes) peut coûter bien plus de tokens que son contenu « utile ».",
+      "trap": "Les éléments invisibles comptent aussi : une indentation excessive ou du HTML brut gonflent la facture sans rien apporter au sens.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n02-e06",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": ["tokenisation", "nombres"],
+      "question": "Un modèle se trompe parfois dans les calculs sur de grands nombres. Que montre ce découpage en tokens ?",
+      "artifact": {
+        "label": "Découpage en tokens (illustration)",
+        "text": "Texte  : 7 482 931 + 1 655 204\nTokens : [7] [ 482] [ 93] [1] [ +] [ 1] [ 655] [ 20] [4]"
+      },
+      "options": [
+        { "id": "a", "text": "Les nombres sont découpés en morceaux irréguliers : le modèle ne voit pas les chiffres alignés par rang, comme dans une addition posée", "correct": true, "feedback": "Exact. Le découpage ne respecte pas les unités, dizaines et centaines, ce qui rend le calcul exact fragile." },
+        { "id": "b", "text": "Le modèle ne connaît pas les chiffres", "correct": false, "feedback": "Il les connaît très bien, mais il les voit regroupés de façon irrégulière, ce qui complique l'arithmétique exacte." },
+        { "id": "c", "text": "Le tokenizer est défectueux et doit être corrigé", "correct": false, "feedback": "Ce découpage est normal pour un tokenizer en sous-mots : il n'est pas conçu pour l'arithmétique." },
+        { "id": "d", "text": "Le symbole + est ignoré par le modèle", "correct": false, "feedback": "Le + est bien un token. Le problème vient du découpage des nombres." }
+      ],
+      "explanation": "Le tokenizer découpe les nombres selon les fragments fréquents de son vocabulaire, pas selon les règles de l'arithmétique. Le modèle doit donc deviner des retenues à travers des morceaux mal alignés. Pour un calcul exact, la bonne pratique est de faire faire le calcul par un **outil** (une calculatrice ou du code) et de laisser le modèle interpréter le résultat.",
+      "trap": "Ne confie pas un calcul exact au modèle seul : donne-lui un outil de calcul et vérifie les chiffres critiques.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n02-e07",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": ["contexte", "estimation"],
+      "scenario": "Tu dois envoyer un rapport de 70 000 mots en français à un modèle dont la limite d'entrée est de 100 000 tokens. Un collègue conclut : « 70 000 mots, c'est moins que 100 000, ça passe largement. »",
+      "question": "Que fais-tu ?",
+      "options": [
+        { "id": "a", "text": "Compter les tokens avec l'outil du fournisseur avant l'envoi : en français, 70 000 mots dépassent souvent 70 000 tokens, et il faut aussi garder de la place pour les consignes", "correct": true, "feedback": "Bonne réaction. En français, le ratio dépasse souvent 1 token par mot : on peut approcher, voire dépasser, la limite. Si c'est trop, on découpe ou on ne garde que les parties utiles." },
+        { "id": "b", "text": "Envoyer tel quel : 1 mot = 1 token, il reste donc 30 000 tokens de marge", "correct": false, "feedback": "C'est le piège classique. Le ratio mots/tokens n'est pas de 1 pour 1, surtout en français : la requête risque d'échouer ou d'être tronquée." },
+        { "id": "c", "text": "Supprimer tous les accents pour réduire le nombre de tokens", "correct": false, "feedback": "Le gain est incertain et faible, et le texte devient plus difficile à comprendre pour le modèle. Ce n'est pas un levier sérieux." },
+        { "id": "d", "text": "Mettre tout le texte en majuscules pour le compacter", "correct": false, "feedback": "C'est plutôt l'inverse : les mots en majuscules sont souvent découpés en plus de tokens, car moins fréquents." }
+      ],
+      "explanation": "Les limites s'expriment en tokens, jamais en mots. En français, on compte souvent nettement plus d'un token par mot, et la requête doit aussi contenir les instructions (sans compter la réponse, selon le fournisseur). La méthode fiable : **mesurer** avec l'outil de comptage du fournisseur, puis découper, résumer ou sélectionner les passages utiles si besoin.",
+      "trap": "Raisonner en mots au lieu de tokens fait échouer des requêtes qui semblaient « largement » sous la limite.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n02-e08",
+      "type": "comparaison",
+      "difficulty": 4,
+      "tags": ["formats", "couts"],
+      "question": "Tu dois envoyer 500 lignes de données tabulaires au modèle. Quel format consomme généralement le moins de tokens ?",
+      "a": { "label": "Format A : CSV", "text": "nom,ville,age\nAlice,Lyon,34\nBruno,Nantes,41\n…" },
+      "b": { "label": "Format B : JSON indenté", "text": "[\n  {\n    \"nom\": \"Alice\",\n    \"ville\": \"Lyon\",\n    \"age\": 34\n  },\n  …\n]" },
+      "options": [
+        { "id": "a", "text": "A : le CSV ne répète pas le nom des champs à chaque ligne et contient moins de ponctuation", "correct": true, "feedback": "Oui. En JSON, les clés « nom », « ville » et « age » sont répétées 500 fois, avec des guillemets, des accolades et de l'indentation." },
+        { "id": "b", "text": "B : le JSON est le format natif des LLM et il est donc compté à prix réduit", "correct": false, "feedback": "Aucun format ne bénéficie d'un tarif réduit : chaque token compte, quel que soit le format." },
+        { "id": "c", "text": "Aucune différence : seul le contenu compte, pas le format", "correct": false, "feedback": "Le format compte beaucoup : chaque guillemet, chaque accolade et chaque espace d'indentation devient du texte à tokeniser." },
+        { "id": "d", "text": "B, car l'indentation est ignorée par le tokenizer", "correct": false, "feedback": "Les espaces d'indentation sont bien tokenisés. C'est même une source fréquente de gaspillage." }
+      ],
+      "explanation": "Pour des données répétitives, la structure peut coûter plus cher que le contenu. Le JSON indenté répète les clés, ajoute guillemets, deux-points, accolades et espaces. Le CSV, lui, ne donne les noms de colonnes qu'une fois. Le JSON reste utile quand la structure est complexe ou quand on exige une sortie structurée, mais pour **envoyer** des tableaux, un format compact est souvent préférable.",
+      "trap": "Choisir un format n'est pas qu'une question de lisibilité : sur de gros volumes, ça change nettement le coût et la place dans le contexte.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n02-e09",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": ["tokenizer", "vocabulaire"],
+      "statement": "Le tokenizer d'un modèle apprend de nouveaux tokens au fil des conversations avec les utilisateurs.",
+      "answer": false,
+      "justifications": [
+        { "id": "a", "text": "Le vocabulaire est fixé avant l'entraînement du modèle et ne change pas à l'usage.", "correct": true },
+        { "id": "b", "text": "Il ajoute automatiquement un mot nouveau dès qu'il l'a rencontré plusieurs fois.", "correct": false, "feedback": "Aucun ajout automatique n'a lieu : un mot nouveau est simplement découpé en sous-mots existants." },
+        { "id": "c", "text": "Il crée un vocabulaire différent pour chaque utilisateur.", "correct": false, "feedback": "Tous les utilisateurs d'un même modèle partagent exactement le même tokenizer." }
+      ],
+      "explanation": "Le vocabulaire est construit une fois, avant l'entraînement, et le modèle est entraîné avec. Le changer demanderait de ré-entraîner le modèle. Un mot inconnu (un nouveau nom de produit, par exemple) n'est pas un problème : il est découpé en morceaux déjà connus, simplement en plus de tokens.",
+      "trap": "Un nom propre ou un jargon nouveau n'est pas « inconnu » du tokenizer : il coûte simplement plus de tokens.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n02-e10",
+      "type": "estimation",
+      "difficulty": 4,
+      "tags": ["contexte", "historique", "couts"],
+      "question": "Une conversation comporte un prompt système de 1 500 tokens, puis 10 échanges : chaque question fait 100 tokens et chaque réponse 400. Tu poses une 11e question de 100 tokens. Environ combien de tokens d'entrée le modèle reçoit-il pour cette requête ?",
+      "options": [
+        { "id": "a", "text": "≈ 100", "correct": false },
+        { "id": "b", "text": "≈ 1 600", "correct": false },
+        { "id": "c", "text": "≈ 6 600", "correct": true },
+        { "id": "d", "text": "≈ 66 000", "correct": false }
+      ],
+      "explanation": "L'application renvoie tout : prompt système (1 500) + 10 échanges × (100 + 400) = 5 000 + la nouvelle question (100), soit **6 600 tokens**. Chaque nouveau message coûte un peu plus cher que le précédent, parce que l'historique grossit. D'où l'intérêt de résumer les vieux échanges ou d'utiliser le cache de prompt sur la partie fixe.",
+      "trap": "Le coût d'une conversation ne croît pas comme le dernier message : il croît avec tout l'historique renvoyé à chaque tour.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    },
+    {
+      "id": "m01-n02-e11",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": ["couts", "optimisation"],
+      "scenario": "Ton application résume des fiches produits, et la facture est deux fois plus élevée que prévu. En regardant les requêtes, tu vois que chaque fiche est envoyée avec trois pages de règles de style, identiques à chaque appel, et que les fiches contiennent beaucoup de HTML brut.",
+      "question": "Quelle est la meilleure première action ?",
+      "options": [
+        { "id": "a", "text": "Nettoyer le HTML pour n'envoyer que le texte utile, et raccourcir les règles répétées ou les mettre en cache", "correct": true, "feedback": "C'est le bon levier : moins de tokens inutiles à chaque appel. La partie fixe et répétée est aussi la candidate idéale pour le cache de prompt (niveau 9)." },
+        { "id": "b", "text": "Passer à un modèle plus grand, qui comprendra plus vite", "correct": false, "feedback": "Un modèle plus grand coûte généralement plus cher par token, et le problème vient du volume de tokens envoyés." },
+        { "id": "c", "text": "Demander des résumés plus longs pour rentabiliser chaque appel", "correct": false, "feedback": "Les tokens de sortie se paient aussi, en général plus cher que ceux d'entrée : la facture augmenterait encore." },
+        { "id": "d", "text": "Faire traduire d'abord chaque fiche en anglais par le modèle, puis la résumer", "correct": false, "feedback": "La traduction est un appel supplémentaire, avec des tokens en entrée et en sortie : le coût augmente au lieu de baisser." }
+      ],
+      "explanation": "Avant de changer de modèle, regarde **ce que tu envoies**. Le HTML brut (balises, attributs, scripts) peut multiplier le nombre de tokens sans rien apporter au sens. Les instructions identiques à chaque appel sont à condenser, et elles se prêtent bien au cache de prompt proposé par certains fournisseurs. Mesure avant et après pour chiffrer le gain.",
+      "trap": "La première source d'économies est souvent le contenu inutile envoyé à chaque appel, pas le choix du modèle.",
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null
+    }
+  ]
+}

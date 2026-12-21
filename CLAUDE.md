@@ -32,11 +32,23 @@ Preact + TypeScript + Vite. Dev uniquement : Vitest, Ajv, Playwright. Aucune aut
 - Décisions dans `docs/decisions.md`. En cas d'ambiguïté : demander au propriétaire.
 - Ne jamais supprimer ou affaiblir un test pour le faire passer.
 
-## Commandes (à compléter en phase 2)
+## Commandes
 ```bash
-npm install          # installer
-npm run dev          # serveur local de développement
-npm test             # tests unitaires + validation du contenu
-npm run test:offline # vérification hors ligne (Playwright)
-npm run build        # build statique dans dist/
+npm install            # installer (puis une fois : npx playwright install chromium)
+npm run dev            # serveur de développement (http://localhost:5173)
+npm run validate       # vérifie tout le contenu (schéma + règles de qualité)
+npm test               # validation du contenu + tests unitaires (Vitest)
+npm run test:offline   # build + tests de bout en bout hors ligne et mise à jour (Playwright)
+npm run build          # build statique dans dist/ (génère aussi dist/sw.js)
+npm run iphone         # sert dist/ sur le réseau local pour tester l'interface sur iPhone
+npm run icons          # régénère icônes et écrans de lancement depuis public/favicon.svg
 ```
+Avant de déclarer une tâche terminée : `npm test`, `npm run test:offline` et `npx tsc --noEmit` doivent passer.
+
+## Organisation du code
+- `src/lib/` : logique pure et testée (sauvegarde, migrations, XP, Leitner, déblocages, correction, dates).
+- `src/screens/`, `src/components/` : interface Preact. `Tiger.tsx` = mascotte SVG (humeurs, tenues par monde, pelages, accessoires).
+- `src/sw-template.js` : service worker ; la liste des fichiers est injectée au build par `vite.config.ts`.
+- `content/` : `mondes.json` (plan des 110 niveaux), `monde-NN/niveau-NN.json`, `schema.json`.
+- `scripts/content-check.ts` : contrôle qualité du contenu (utilisé par `validate` et par les tests).
+- Toute modification du format de sauvegarde : incrémenter `SAVE_VERSION`, ajouter une migration dans `MIGRATIONS` et un test.

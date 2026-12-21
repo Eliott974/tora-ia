@@ -1,0 +1,24 @@
+{
+  "worlds": [
+    { "number": 1, "title": "Fondations des LLM", "subtitle": "Tokens, contexte, attention, échantillonnage", "color": "#FF7A00",
+      "levels": ["Ce qu'est un LLM", "Tokens et tokenisation", "La fenêtre de contexte", "Embeddings et attention", "Le transformer de bout en bout", "Paramètres d'échantillonnage", "Hallucinations et limites", "Entraînement et alignement", "Coûts et latence", "Choisir un modèle", "Boss : Fondations"] },
+    { "number": 2, "title": "Prompt engineering", "subtitle": "Rôles, exemples, formats, chaînage", "color": "#E8457C",
+      "levels": ["Anatomie d'un bon prompt", "Clarté et spécificité", "Rôles et prompt système", "Few-shot", "Structurer avec des balises", "Sorties structurées", "Raisonnement", "Chaînage de prompts", "Anti-patterns", "Itérer et versionner", "Boss : Prompts"] },
+    { "number": 3, "title": "Agents et skills", "subtitle": "Boucle agentique, outils, mémoire", "color": "#B91C1C",
+      "levels": ["Qu'est-ce qu'un agent", "La boucle agentique", "Planification", "Mémoire", "Outils pour agents", "Sous-agents et orchestration", "Gestion des erreurs", "Instructions système d'agent", "Concevoir une skill", "Limites et risques", "Boss : Agents"] },
+    { "number": 4, "title": "RAG", "subtitle": "Chunking, embeddings, reranking", "color": "#0E9F8E",
+      "levels": ["Pourquoi le RAG", "Ingestion et découpage", "Embeddings", "Bases vectorielles", "Recherche hybride", "Reranking", "Construire le prompt RAG", "Évaluer un RAG", "Échecs courants", "Mettre à jour et faire évoluer", "Boss : RAG"] },
+    { "number": 5, "title": "Outils, MCP et intégrations", "subtitle": "Tool calling, API, OAuth, webhooks", "color": "#2563EB",
+      "levels": ["Tool calling", "Schémas d'outils", "API REST", "Authentification", "MCP : les bases", "MCP en pratique", "Webhooks et événements", "Automatisation sans code", "Fiabilité des appels", "Concevoir une intégration", "Boss : Intégrations"] },
+    { "number": 6, "title": "Évaluation et qualité", "subtitle": "Tests, LLM-juge, traces, dérives", "color": "#7C3AED",
+      "levels": ["Pourquoi évaluer", "Construire un jeu de tests", "Métriques", "LLM-juge", "Évaluation humaine", "Tests de régression", "Observabilité et traces", "Coûts et latence en production", "Dérives", "Diagnostiquer un système", "Boss : Qualité"] },
+    { "number": 7, "title": "Sécurité et conformité", "subtitle": "Injection, données, RGPD, AI Act", "color": "#475569",
+      "levels": ["Panorama des risques", "Injection de prompt", "Défenses", "Fuites de données", "Droits d'accès et cloisonnement", "Clés et passerelles de modèles", "RGPD", "AI Act", "Journalisation et audit", "Cas de crise", "Boss : Sécurité"] },
+    { "number": 8, "title": "Claude Code", "subtitle": "CLAUDE.md, skills, hooks, vérification", "color": "#C2410C",
+      "levels": ["Ce qu'est Claude Code", "CLAUDE.md et mémoire", "Permissions et modes", "Mode plan et méthode", "Commandes et skills", "Sous-agents", "Hooks", "MCP dans Claude Code", "Vérifier sans savoir lire le code", "Workflows d'équipe", "Boss : Claude Code"] },
+    { "number": 9, "title": "Systèmes locaux et infra", "subtitle": "Ollama, vLLM, conteneurs, déploiement", "color": "#CA8A04",
+      "levels": ["Pourquoi du local", "Matériel", "Quantification en détail", "Ollama et poste de travail", "Servir à plusieurs : vLLM", "Conteneurs", "Secrets et environnements", "Bases de données", "Notions de déploiement", "Local contre cloud", "Boss : Infra"] },
+    { "number": 10, "title": "Former et accompagner", "subtitle": "Pédagogie, adoption, documentation", "color": "#15803D",
+      "levels": ["Apprentissage des adultes", "Concevoir une formation", "Cas pratiques", "Vulgariser", "Ateliers et démos", "Documentation", "Mesurer l'adoption", "Mesurer le gain de temps", "Résistance au changement", "Communauté de pratique", "Boss final : Architecte IA"] }
+  ]
+}

@@ -1,0 +1,224 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { useSave, update, replaceSave, getSave } from '../lib/store';
+import { buildExport, defaultSave, exportFileName, parseExport } from '../lib/save';
+import type { Save, Settings } from '../lib/types';
+import { Modal, Segmented, Toggle } from '../components/ui';
+import { Icon } from '../components/Icon';
+import { isIos, isStandalone } from '../lib/platform';
+import { WORLDS } from '../lib/content';
+
+const setSetting = <K extends keyof Settings>(k: K, v: Settings[K]) => update((s) => ({ ...s, settings: { ...s.settings, [k]: v } }));
+
+function formatDate(iso: string | null): string {
+  if (!iso) return 'jamais';
+  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+export function SettingsScreen() {
+  const save = useSave();
+  const st = save.settings;
+  const [persist, setPersist] = useState<string>('…');
+  const [pending, setPending] = useState<Save | null>(null);
+  const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const [resetStep, setResetStep] = useState(0);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        if (!navigator.storage?.persisted) return setPersist('inconnu');
+        setPersist((await navigator.storage.persisted()) ? 'persistant' : 'non garanti');
+      } catch {
+        setPersist('inconnu');
+      }
+    })();
+  }, []);
+
+  const doExport = async () => {
+    const text = buildExport(getSave());
+    const name = exportFileName();
+    const file = new File([text], name, { type: 'application/json' });
+    try {
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Sauvegarde Tora IA' });
+      } else {
+        const url = URL.createObjectURL(file);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      }
+      update((s) => ({ ...s, lastExportAt: new Date().toISOString() }));
+      setMessage({ kind: 'ok', text: 'Sauvegarde exportée. Range-la dans Fichiers ou iCloud Drive.' });
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return; // l'utilisateur a annulé le partage
+      setMessage({ kind: 'error', text: "L'export a échoué : " + (e as Error).message });
+    }
+  };
+
+  const onFile = async (e: Event) => {
+    const input = e.target as HTMLInputElement;
+    const f = input.files?.[0];
+    input.value = '';
+    if (!f) return;
+    try {
+      setPending(parseExport(await f.text()));
+    } catch (err) {
+      setMessage({ kind: 'error', text: (err as Error).message });
+    }
+  };
+
+  const confirmImport = async () => {
+    if (!pending) return;
+    await replaceSave(pending);
+    setPending(null);
+    setMessage({ kind: 'ok', text: 'Progression importée.' });
+  };
+
+  const doReset = async () => {
+    await replaceSave(defaultSave());
+    setResetStep(0);
+    setMessage({ kind: 'ok', text: 'Progression réinitialisée.' });
+  };
+
+  return (
+    <div class="settings">
+      <h1>Réglages</h1>
+      {message && (
+        <div class={`banner ${message.kind === 'ok' ? 'banner--ok' : 'banner--error'}`} role={message.kind === 'ok' ? 'status' : 'alert'}>
+          {message.text}
+          <button class="icon-btn" onClick={() => setMessage(null)} aria-label="Fermer le message"><Icon name="close" size={18} /></button>
+        </div>
+      )}
+
+      <section class="panel">
+        <h2><Icon name="target" /> Objectif quotidien</h2>
+        <Segmented
+          label="Temps d'entraînement par jour"
+          value={st.dailyGoalMin}
+          options={[{ value: 5, label: '5 min' }, { value: 10, label: '10 min' }, { value: 15, label: '15 min' }]}
+          onChange={(v) => setSetting('dailyGoalMin', v)}
+        />
+      </section>
+
+      <section class="panel">
+        <h2>Apparence</h2>
+        <Segmented
+          label="Thème"
+          value={st.theme}
+          options={[{ value: 'auto', label: 'Auto' }, { value: 'clair', label: 'Clair' }, { value: 'sombre', label: 'Sombre' }]}
+          onChange={(v) => setSetting('theme', v)}
+        />
+        <Segmented
+          label="Taille du texte"
+          value={st.textScale}
+          options={[{ value: 0, label: 'A−' }, { value: 1, label: 'A' }, { value: 2, label: 'A+' }, { value: 3, label: 'A++' }]}
+          onChange={(v) => setSetting('textScale', v)}
+        />
+        <Toggle label="Réduire les animations" checked={st.reducedMotion} onChange={(v) => setSetting('reducedMotion', v)} />
+      </section>
+
+      <section class="panel">
+        <h2>Sons et vibrations</h2>
+        <Toggle label="Effets sonores" checked={st.sound} onChange={(v) => setSetting('sound', v)} />
+        <Toggle
+          label="Retours haptiques"
+          checked={st.haptics}
+          onChange={(v) => setSetting('haptics', v)}
+          hint={isIos() ? "Sur iPhone, Safari ne permet qu'un retour haptique léger (iOS 18 et plus)." : undefined}
+        />
+      </section>
+
+      <section class="panel">
+        <h2><Icon name="download" /> Sauvegarde</h2>
+        <p class="muted">
+          Toute ta progression reste sur cet appareil, rien n'est envoyé en ligne. iOS peut effacer les données d'une appli web :
+          exporte régulièrement un fichier de sauvegarde.
+        </p>
+        <dl class="kv">
+          <dt>Dernier export</dt><dd>{formatDate(save.lastExportAt)}</dd>
+          <dt>Stockage</dt><dd>{persist}</dd>
+          <dt>Appli installée</dt><dd>{isStandalone() ? 'oui' : 'non (ouverte dans le navigateur)'}</dd>
+        </dl>
+        <button class="btn btn--primary btn--block" onClick={doExport}><Icon name="download" /> Exporter ma progression</button>
+        <button class="btn btn--block" onClick={() => fileRef.current?.click()}><Icon name="upload" /> Importer une sauvegarde</button>
+        <input ref={fileRef} type="file" accept=".json,application/json" class="sr-only" tabIndex={-1} aria-hidden="true" onChange={onFile} />
+      </section>
+
+      <section class="panel panel--danger">
+        <h2><Icon name="trash" /> Réinitialiser</h2>
+        <p class="muted">Efface toute ta progression sur cet appareil. Exporte d'abord une sauvegarde si tu veux pouvoir revenir en arrière.</p>
+        <button class="btn btn--danger btn--block" onClick={() => setResetStep(1)}>Tout effacer…</button>
+      </section>
+
+      <section class="panel">
+        <h2>À propos</h2>
+        <p class="muted">
+          Tora IA · version {__APP_VERSION__}. 100 % gratuite, 100 % locale : aucun compte, aucun traqueur, aucune publicité.
+          Après l'installation, tout fonctionne hors ligne.
+        </p>
+      </section>
+
+      {pending && (
+        <Modal
+          title="Importer cette sauvegarde ?"
+          onClose={() => setPending(null)}
+          actions={
+            <>
+              <button class="btn" onClick={() => setPending(null)}>Annuler</button>
+              <button class="btn btn--primary" onClick={confirmImport}>Remplacer ma progression</button>
+            </>
+          }
+        >
+          <p>Ta progression actuelle sur cet appareil sera remplacée par celle du fichier :</p>
+          <SaveSummary save={pending} />
+        </Modal>
+      )}
+      {resetStep === 1 && (
+        <Modal
+          title="Tout effacer ?"
+          onClose={() => setResetStep(0)}
+          actions={
+            <>
+              <button class="btn" onClick={() => setResetStep(0)}>Annuler</button>
+              <button class="btn btn--danger" onClick={() => setResetStep(2)}>Oui, continuer</button>
+            </>
+          }
+        >
+          <p>Ta progression actuelle sera supprimée :</p>
+          <SaveSummary save={save} />
+        </Modal>
+      )}
+      {resetStep === 2 && (
+        <Modal
+          title="Dernière confirmation"
+          onClose={() => setResetStep(0)}
+          actions={
+            <>
+              <button class="btn" onClick={() => setResetStep(0)}>Annuler</button>
+              <button class="btn btn--danger" onClick={doReset}>Effacer définitivement</button>
+            </>
+          }
+        >
+          <p><strong>Cette action est irréversible</strong>, sauf si tu as un fichier de sauvegarde.</p>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
+function SaveSummary({ save }: { save: Save }) {
+  const levels = Object.values(save.levels).filter((l) => l.completed).length;
+  const total = WORLDS.reduce((n, w) => n + w.levels.length, 0);
+  return (
+    <dl class="kv">
+      <dt>XP</dt><dd>{save.player.xp}</dd>
+      <dt>Niveaux terminés</dt><dd>{levels} / {total}</dd>
+      <dt>Série record</dt><dd>{save.player.streak.best} jours</dd>
+      <dt>Créée le</dt><dd>{formatDate(save.createdAt)}</dd>
+    </dl>
+  );
+}

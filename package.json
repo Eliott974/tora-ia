@@ -1,0 +1,28 @@
+{
+  "name": "tora-ia",
+  "private": true,
+  "version": "0.2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run validate && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "validate": "node scripts/validate-content.ts",
+    "test": "npm run validate && vitest run",
+    "test:offline": "npm run build && playwright test --trace off",
+    "icons": "node scripts/generate-icons.ts",
+    "iphone": "vite preview --host --port 4173 --strictPort"
+  },
+  "dependencies": {
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "ajv": "^8.20.0",
+    "fake-indexeddb": "^6.2.9",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^4.1.12"
+  }
+}
