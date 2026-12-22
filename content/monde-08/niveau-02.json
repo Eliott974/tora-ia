@@ -1,0 +1,481 @@
+{
+  "id": "m08-n02",
+  "world": 8,
+  "number": 2,
+  "title": "CLAUDE.md et mémoire",
+  "boss": false,
+  "card": {
+    "lines": [
+      "**CLAUDE.md** : un fichier de consignes lu au début de chaque session.",
+      "Il contient ce qui est vrai **à chaque fois** : but du projet, commandes, règles, interdits.",
+      "Projet : « CLAUDE.md » dans le dossier, partagé avec l'équipe. Personnel : « ~/.claude/CLAUDE.md ».",
+      "Court et précis : la documentation conseille de viser moins de 200 lignes.",
+      "C'est du **contexte**, pas un verrou : pour bloquer une action, il faut une permission ou un hook.",
+      "**Mémoire automatique** : l'agent peut noter lui-même certaines préférences et corrections. Relis ces notes ; les règles importantes vont dans CLAUDE.md.",
+      "Aucun secret dedans."
+    ],
+    "example": "« Interface en français. Avant de dire “terminé”, lance npm test. Ne publie jamais sans mon accord. »"
+  },
+  "exercises": [
+    {
+      "id": "m08-n02-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "claude-md",
+        "role"
+      ],
+      "multiple": false,
+      "volatile": true,
+      "source": "https://code.claude.com/docs/en/memory",
+      "verifiedAt": "2026-12-22",
+      "question": "À quoi sert surtout le fichier CLAUDE.md ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "À stocker les mots de passe du projet",
+          "correct": false,
+          "feedback": "Jamais : il est lu et souvent partagé."
+        },
+        {
+          "id": "b",
+          "text": "À donner les consignes valables à chaque session",
+          "correct": true,
+          "feedback": "Oui : on évite de les répéter."
+        },
+        {
+          "id": "c",
+          "text": "À enregistrer automatiquement toutes les conversations passées",
+          "correct": false,
+          "feedback": "Ce n'est pas un historique."
+        },
+        {
+          "id": "d",
+          "text": "À accélérer le modèle en lui évitant de lire les autres fichiers du projet",
+          "correct": false,
+          "feedback": "Il lit toujours les fichiers utiles."
+        }
+      ],
+      "explanation": "Une nouvelle session démarre avec un contexte neuf : ne compte pas sur elle pour se rappeler tout ce que tu as expliqué hier. CLAUDE.md joue le rôle de la fiche remise à un **nouveau collègue** : but, règles, commandes, pièges. Chaque ligne occupe du contexte à chaque session, alors chacune doit mériter sa place.",
+      "trap": "Si tu répètes la même remarque pour la troisième fois, elle a sa place dans CLAUDE.md."
+    },
+    {
+      "id": "m08-n02-e02",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "claude-md",
+        "emplacements"
+      ],
+      "volatile": true,
+      "source": "https://code.claude.com/docs/en/memory",
+      "verifiedAt": "2026-12-22",
+      "question": "Relie chaque information au bon endroit.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "« Les tests se lancent avec npm test »",
+          "right": "CLAUDE.md du projet"
+        },
+        {
+          "id": "b",
+          "left": "« Explique-moi toujours en français simple »",
+          "right": "CLAUDE.md personnel"
+        },
+        {
+          "id": "c",
+          "left": "« Aujourd'hui, change la couleur du titre »",
+          "right": "Message de la conversation"
+        },
+        {
+          "id": "d",
+          "left": "Clé d'accès à un service",
+          "right": "Coffre à secrets"
+        }
+      ],
+      "explanation": "Demande-toi : est-ce vrai pour **ce projet**, pour **moi** partout, ou seulement **maintenant** ? Une demande du jour écrite dans CLAUDE.md deviendra une consigne périmée qui gênera les prochaines sessions.",
+      "trap": "Un secret n'a sa place dans aucun fichier de consignes, même personnel."
+    },
+    {
+      "id": "m08-n02-e03",
+      "type": "erreur",
+      "difficulty": 2,
+      "tags": [
+        "claude-md",
+        "utile"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle ligne de ce CLAUDE.md apporte le moins ?",
+      "artifactKind": "systeme",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Lance npm test avant de déclarer une tâche terminée.",
+          "error": false,
+          "feedback": "Précis et vérifiable."
+        },
+        {
+          "id": "b",
+          "text": "Les prix sont en centimes dans la base de données.",
+          "error": false,
+          "feedback": "Un piège que l'agent ne peut pas deviner."
+        },
+        {
+          "id": "c",
+          "text": "Écris du code de bonne qualité et fais attention.",
+          "error": true,
+          "feedback": "Trop vague pour changer un comportement."
+        },
+        {
+          "id": "d",
+          "text": "Ne modifie jamais le dossier archives.",
+          "error": false,
+          "feedback": "Une limite claire."
+        }
+      ],
+      "explanation": "Une bonne ligne passe ce test : « Si je la retire, l'agent fera-t-il une erreur ? ». « Fais attention » ne change rien. « Les prix sont en **centimes** » évite un bug bien réel. On garde les faits surprenants et les règles vérifiables.",
+      "trap": "Les phrases que tout le monde approuve sont souvent celles qui ne servent à rien."
+    },
+    {
+      "id": "m08-n02-e04",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "claude-md",
+        "verrou"
+      ],
+      "volatile": true,
+      "source": "https://code.claude.com/docs/en/memory",
+      "verifiedAt": "2026-12-22",
+      "statement": "Écrire « ne supprime jamais de fichier » dans CLAUDE.md rend la suppression impossible.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "C'est une consigne : pour bloquer vraiment, il faut une permission ou un hook.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "C'est vrai dans le fichier du projet, mais pas dans le fichier personnel.",
+          "correct": false,
+          "feedback": "L'emplacement ne change pas la nature du texte."
+        },
+        {
+          "id": "c",
+          "text": "C'est vrai, à condition d'écrire la phrase en majuscules au début du fichier.",
+          "correct": false,
+          "feedback": "La forme n'en fait pas un verrou."
+        }
+      ],
+      "explanation": "Tu retrouves la leçon du monde 7 : une consigne **demande**, un contrôle **s'applique** sans l'avis du modèle. La consigne reste utile, car elle évite la plupart des tentatives. Pour une action grave, on ajoute une règle de refus ou un hook, qui s'exécutent hors du modèle.",
+      "trap": "Plus la conséquence est grave, moins une phrase suffit."
+    },
+    {
+      "id": "m08-n02-e05",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "claude-md",
+        "trop-long"
+      ],
+      "volatile": true,
+      "source": "https://code.claude.com/docs/en/memory",
+      "verifiedAt": "2026-12-22",
+      "question": "Pourquoi l'agent oublie-t-il une règle pourtant écrite ?",
+      "artifact": {
+        "label": "Situation",
+        "text": "CLAUDE.md : 900 lignes, dont l'historique du projet depuis 2023\nTrois règles se contredisent sur le format des dates\nL'agent oublie souvent la règle « interface en français »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Le modèle ne sait pas écrire en français",
+          "correct": false,
+          "feedback": "Il y parvient quand la consigne est claire."
+        },
+        {
+          "id": "b",
+          "text": "Il manque encore des détails dans le fichier",
+          "correct": false,
+          "feedback": "En ajouter aggraverait le problème."
+        },
+        {
+          "id": "c",
+          "text": "Le fichier est lu une seule fois par mois",
+          "correct": false,
+          "feedback": "Il est chargé à chaque session."
+        },
+        {
+          "id": "d",
+          "text": "Le fichier est trop long et se contredit",
+          "correct": true,
+          "feedback": "Oui : l'essentiel est noyé."
+        }
+      ],
+      "explanation": "On retire l'**historique** (il est ailleurs), on tranche entre les règles contradictoires, on garde l'essentiel en tête. Les procédures détaillées vont dans des skills, chargées seulement au besoin. Relire ce fichier une fois par mois évite l'accumulation.",
+      "trap": "Un CLAUDE.md grossit tout seul ; il ne maigrit que si tu t'en occupes."
+    },
+    {
+      "id": "m08-n02-e06",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "claude-md",
+        "correction"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "L'agent utilise toujours le mauvais dossier pour les images. Tu l'as corrigé quatre fois dans quatre conversations.",
+      "question": "Quelle est la meilleure suite ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le corriger une cinquième fois, avec plus d'insistance",
+          "correct": false,
+          "feedback": "Rien ne garantit que la prochaine session s'en souvienne."
+        },
+        {
+          "id": "b",
+          "text": "Ajouter dans CLAUDE.md une page entière sur l'histoire des images du projet",
+          "correct": false,
+          "feedback": "L'essentiel serait noyé."
+        },
+        {
+          "id": "c",
+          "text": "Écrire une ligne dans CLAUDE.md : « Images : dossier public/img »",
+          "correct": true,
+          "feedback": "Oui : court, précis, lu à chaque session."
+        },
+        {
+          "id": "d",
+          "text": "Renommer tous les dossiers pour s'adapter à l'agent",
+          "correct": false,
+          "feedback": "Le projet n'a pas à changer pour cela."
+        }
+      ],
+      "explanation": "Les erreurs répétées sont la meilleure **source** de consignes. On écrit la règle de façon positive (« utilise ce dossier ») plutôt que seulement négative. Puis on vérifie, dans une nouvelle session, que l'erreur a disparu.",
+      "trap": "Une correction donnée dans la conversation peut se perdre : écris celles qui comptent."
+    },
+    {
+      "id": "m08-n02-e07",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "claude-md",
+        "ecriture"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle consigne sera la mieux suivie ?",
+      "a": {
+        "label": "Consigne A",
+        "text": "« Fais des tests sérieux avant de finir. »"
+      },
+      "b": {
+        "label": "Consigne B",
+        "text": "« Avant de dire “terminé” : lance npm test et colle le nombre de tests réussis. »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car elle laisse l'agent juger de ce qui est sérieux",
+          "correct": false,
+          "feedback": "Chacun placera la limite ailleurs."
+        },
+        {
+          "id": "b",
+          "text": "B, car l'action et la preuve sont précises",
+          "correct": true,
+          "feedback": "Oui : on voit tout de suite si elle est respectée."
+        },
+        {
+          "id": "c",
+          "text": "A, car une consigne courte est toujours mieux comprise",
+          "correct": false,
+          "feedback": "Courte et vague reste vague."
+        },
+        {
+          "id": "d",
+          "text": "B, car elle garantit l'absence de tout défaut",
+          "correct": false,
+          "feedback": "Les tests ne couvrent que ce qu'ils vérifient."
+        }
+      ],
+      "explanation": "Une consigne solide nomme le **moment** (« avant de dire terminé »), l'**action** (« lance npm test ») et la **preuve** (« colle le nombre »). Tu peux contrôler son respect sans lire une ligne de code.",
+      "trap": "Demande-toi si un inconnu pourrait dire, en regardant le résultat : « respecté » ou « non respecté »."
+    },
+    {
+      "id": "m08-n02-e08",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "claude-md",
+        "memoire-auto"
+      ],
+      "volatile": true,
+      "source": "https://code.claude.com/docs/en/memory",
+      "verifiedAt": "2026-12-22",
+      "statement": "Claude Code peut noter lui-même des informations utiles pour les prochaines sessions.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui : c'est la mémoire automatique, que l'on peut relire et corriger.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Oui, et il enregistre ainsi chaque phrase de chaque conversation.",
+          "correct": false,
+          "feedback": "Il choisit ce qui lui semble utile."
+        },
+        {
+          "id": "c",
+          "text": "Oui, donc CLAUDE.md ne sert plus à rien.",
+          "correct": false,
+          "feedback": "Les règles importantes doivent être écrites par toi."
+        }
+      ],
+      "explanation": "L'agent peut retenir une préférence ou une correction, sans que tu l'écrives. Mais c'est **lui** qui choisit quoi noter, et il peut se tromper ou garder une information périmée. CLAUDE.md contient ce que tu as décidé ; la mémoire automatique, ce qu'il a cru comprendre. La commande « /memory » permet de la consulter ou de la désactiver.",
+      "trap": "Une note écrite par l'agent n'est pas une règle que tu as validée : relis-la de temps en temps."
+    },
+    {
+      "id": "m08-n02-e09",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "claude-md",
+        "cout"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un CLAUDE.md occupe 6 000 tokens. Tu ouvres 40 sessions par mois, avec en moyenne 25 appels au modèle par session. Combien de tokens d'entrée représente-t-il ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 240 000",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 600 000",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 6 millions",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 60 millions",
+          "correct": false
+        }
+      ],
+      "explanation": "40 × 25 = 1 000 appels, × 6 000 = **6 millions de tokens**. Le cache de prompt réduit fortement le prix de cette partie répétée, mais elle occupe toujours du contexte. Diviser le fichier par trois aide donc la qualité autant que le budget.",
+      "trap": "Une ligne ajoutée au fichier est relue à chaque appel, pas une seule fois."
+    },
+    {
+      "id": "m08-n02-e10",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "claude-md",
+        "import"
+      ],
+      "volatile": true,
+      "source": "https://code.claude.com/docs/en/memory",
+      "verifiedAt": "2026-12-22",
+      "scenario": "Pour raccourcir son CLAUDE.md, une collègue déplace 800 lignes dans un autre fichier et l'importe avec « @regles.md ». « Voilà, le contexte est plus léger. »",
+      "question": "Que lui réponds-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bravo, l'agent ne lira plus ces lignes que si nécessaire",
+          "correct": false,
+          "feedback": "Un import est chargé avec le fichier."
+        },
+        {
+          "id": "b",
+          "text": "Le contexte est divisé par deux, car un import est compressé",
+          "correct": false,
+          "feedback": "Il n'y a pas de compression."
+        },
+        {
+          "id": "c",
+          "text": "C'est une erreur, car un fichier ne peut jamais en importer un autre",
+          "correct": false,
+          "feedback": "C'est possible, et parfois pratique."
+        },
+        {
+          "id": "d",
+          "text": "C'est mieux rangé, mais les lignes importées sont chargées aussi",
+          "correct": true,
+          "feedback": "Oui : l'ordre s'améliore, pas la taille."
+        }
+      ],
+      "explanation": "L'import aide à **organiser**, pas à économiser. Pour qu'une procédure ne soit lue qu'au besoin, on en fait un **skill** : seule sa description est présente au départ, le détail arrive quand la tâche le demande.",
+      "trap": "Ranger n'est pas alléger : regarde ce qui est réellement chargé."
+    },
+    {
+      "id": "m08-n02-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "claude-md",
+        "memo"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète la règle.",
+      "text": "Je note dans CLAUDE.md ce qui est vrai à {{a}} session. J'écris des règles {{b}}. Je n'y mets aucun {{c}}. Pour bloquer une action, j'utilise une {{d}}.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "chaque",
+            "la première",
+            "la dernière"
+          ],
+          "answer": "chaque"
+        },
+        {
+          "id": "b",
+          "options": [
+            "vérifiables",
+            "poétiques",
+            "très longues"
+          ],
+          "answer": "vérifiables"
+        },
+        {
+          "id": "c",
+          "options": [
+            "secret",
+            "exemple",
+            "chiffre"
+          ],
+          "answer": "secret"
+        },
+        {
+          "id": "d",
+          "options": [
+            "règle de refus",
+            "phrase en majuscules",
+            "répétition"
+          ],
+          "answer": "règle de refus"
+        }
+      ],
+      "explanation": "Un bon fichier se lit en deux **minutes** et évite les erreurs déjà rencontrées. Il évolue avec le projet : on ajoute après une erreur répétée, on retire ce qui n'est plus vrai.",
+      "trap": "Date les règles temporaires, sinon elles deviennent permanentes par oubli."
+    }
+  ]
+}

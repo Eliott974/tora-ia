@@ -1,0 +1,480 @@
+{
+  "id": "m08-n10",
+  "world": 8,
+  "number": 10,
+  "title": "Workflows d'équipe",
+  "boss": false,
+  "card": {
+    "lines": [
+      "En équipe, on partage les **mêmes repères** : CLAUDE.md, skills, règles de permission, dans le projet.",
+      "Chaque changement passe par une **relecture** avant de rejoindre la version commune.",
+      "Une *branche* : une copie de travail séparée. Une *pull request* : une proposition de changement à relire.",
+      "Petits changements, une intention à la fois, avec la preuve que cela marche.",
+      "La personne qui propose reste **responsable**, même si l'agent a écrit le code.",
+      "L'automatisation reçoit des droits limités, et ne publie pas seule."
+    ],
+    "example": "« Ajoute le filtre par ville. Pourquoi : demande des bénévoles. Preuve : 3 captures, 12 tests réussis. Non testé : très longues listes. »"
+  },
+  "exercises": [
+    {
+      "id": "m08-n10-e01",
+      "type": "ordre",
+      "difficulty": 2,
+      "tags": [
+        "equipe-cc",
+        "parcours"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Remets dans l'ordre le parcours d'un changement en équipe.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Créer une branche pour ce changement"
+        },
+        {
+          "id": "b",
+          "text": "Réaliser et tester"
+        },
+        {
+          "id": "c",
+          "text": "Proposer le changement avec ses preuves"
+        },
+        {
+          "id": "d",
+          "text": "Relire et corriger"
+        },
+        {
+          "id": "e",
+          "text": "L'intégrer à la version commune"
+        }
+      ],
+      "explanation": "La **branche** protège les autres : si l'idée est mauvaise, on l'abandonne sans dégât. La relecture a lieu avant l'intégration, car réparer la version commune gêne tout le monde. Un agent peut aider à chaque étape, sans en supprimer aucune.",
+      "trap": "Sauter la relecture « parce que c'est petit » est la source habituelle des grosses pannes."
+    },
+    {
+      "id": "m08-n10-e02",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "equipe-cc",
+        "responsable"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un changement écrit par l'agent et proposé par Nadia provoque une panne. Qui en était responsable ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le fournisseur du modèle, puisqu'il a produit le texte",
+          "correct": false,
+          "feedback": "Il ne connaît ni le projet, ni la décision."
+        },
+        {
+          "id": "b",
+          "text": "Personne, car aucune personne n'a écrit le code",
+          "correct": false,
+          "feedback": "Quelqu'un a décidé de le proposer et de l'accepter."
+        },
+        {
+          "id": "c",
+          "text": "Nadia et l'équipe qui l'a accepté",
+          "correct": true,
+          "feedback": "Oui : proposer et valider engagent."
+        },
+        {
+          "id": "d",
+          "text": "La dernière personne à avoir utilisé l'application",
+          "correct": false,
+          "feedback": "Elle a seulement subi la panne."
+        }
+      ],
+      "explanation": "« Responsable » ne veut pas dire **coupable** : on cherche quelles conditions changer, comme au monde 7. Mais cette règle a un effet concret : on ne propose pas ce que l'on ne peut pas expliquer. « Je ne sais pas, c'est l'agent » n'est pas une réponse acceptable.",
+      "trap": "Avant de proposer un changement, explique-le en deux phrases ; sinon, il n'est pas prêt."
+    },
+    {
+      "id": "m08-n10-e03",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "equipe-cc",
+        "taille"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle proposition sera la mieux relue ?",
+      "a": {
+        "label": "Proposition A",
+        "text": "2 400 lignes modifiées : nouveau filtre, nouveau design, mise à jour des outils."
+      },
+      "b": {
+        "label": "Proposition B",
+        "text": "90 lignes : le filtre par ville, avec deux captures et ses tests."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car le relecteur voit tout le projet d'un seul coup",
+          "correct": false,
+          "feedback": "Il survolera, faute de temps."
+        },
+        {
+          "id": "b",
+          "text": "A, car trois sujets réunis demandent une seule validation",
+          "correct": false,
+          "feedback": "Et une seule panne à démêler ensuite."
+        },
+        {
+          "id": "c",
+          "text": "B, car une petite proposition ne peut contenir aucun défaut",
+          "correct": false,
+          "feedback": "Elle peut en contenir, mais on les verra mieux."
+        },
+        {
+          "id": "d",
+          "text": "B, car elle a une seule intention et ses preuves",
+          "correct": true,
+          "feedback": "Oui : on peut vraiment la comprendre."
+        }
+      ],
+      "explanation": "Un agent produit vite de **gros** changements ; l'attention humaine, elle, n'a pas grandi. On demande donc à l'agent de découper. Si le filtre pose problème, on le retire seul, sans perdre le design ni les mises à jour.",
+      "trap": "La vitesse d'écriture n'est plus la limite : c'est la capacité de relire."
+    },
+    {
+      "id": "m08-n10-e04",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "equipe-cc",
+        "regles"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle règle d'équipe est dangereuse ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Tout changement passe par une relecture",
+          "error": false,
+          "feedback": "Un deuxième regard."
+        },
+        {
+          "id": "b",
+          "text": "Les tests doivent réussir avant l'intégration",
+          "error": false,
+          "feedback": "Un filtre automatique."
+        },
+        {
+          "id": "c",
+          "text": "L'agent peut publier seul s'il juge que c'est urgent",
+          "error": true,
+          "feedback": "L'urgence supposée supprime tous les contrôles."
+        },
+        {
+          "id": "d",
+          "text": "Les secrets sont dans un coffre, pas dans le projet",
+          "error": false,
+          "feedback": "La bonne place."
+        }
+      ],
+      "explanation": "On prévoit une **procédure d'urgence**, mais elle est décidée par une personne : qui appeler, comment revenir à la version précédente, quoi vérifier après. Revenir en arrière est souvent plus sûr que publier une correction écrite dans la panique.",
+      "trap": "Toute exception formulée « si c'est urgent » finira par être utilisée chaque semaine."
+    },
+    {
+      "id": "m08-n10-e05",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "equipe-cc",
+        "versions"
+      ],
+      "volatile": true,
+      "source": "https://code.claude.com/docs/en/memory",
+      "verifiedAt": "2026-12-22",
+      "scenario": "Dans une équipe de cinq, chacun a son propre fichier de consignes. L'agent produit cinq styles différents, et les relectures deviennent des disputes de goût.",
+      "question": "Que proposes-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Choisir la personne la plus rapide et supprimer l'accès des autres",
+          "correct": false,
+          "feedback": "On perd quatre personnes pour un problème d'organisation."
+        },
+        {
+          "id": "b",
+          "text": "Un CLAUDE.md commun, court, amélioré par des propositions relues",
+          "correct": true,
+          "feedback": "Oui : les règles se discutent une fois, puis s'appliquent."
+        },
+        {
+          "id": "c",
+          "text": "Laisser chacun faire, puis tout réécrire à la fin du projet",
+          "correct": false,
+          "feedback": "Un énorme travail, au pire moment."
+        },
+        {
+          "id": "d",
+          "text": "Interdire toute consigne, pour que l'agent choisisse lui-même son style",
+          "correct": false,
+          "feedback": "Il en choisirait un différent à chaque fois."
+        }
+      ],
+      "explanation": "On y met les décisions **communes** : langue, organisation, tests, interdits. Les préférences personnelles restent dans le fichier de chacun. Un outil de mise en forme automatique règle définitivement les questions d'espaces et de virgules.",
+      "trap": "Une discussion répétée en relecture est une règle qui n'a pas encore été écrite."
+    },
+    {
+      "id": "m08-n10-e06",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "equipe-cc",
+        "relecture-auto"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Une relecture automatique par un agent peut compléter celle d'une personne.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, et elle rend la relecture humaine inutile dans tous les cas.",
+          "correct": false,
+          "feedback": "La décision et le sens du projet restent humains."
+        },
+        {
+          "id": "b",
+          "text": "Oui, car un agent ne signale jamais de faux problème.",
+          "correct": false,
+          "feedback": "Il en signale : il faut trier."
+        },
+        {
+          "id": "c",
+          "text": "Oui : elle repère des défauts courants, et la personne juge le reste.",
+          "correct": true
+        }
+      ],
+      "explanation": "L'agent relit **vite**, à toute heure, sans se lasser des détails. La personne sait si le changement est souhaitable, si le client a changé d'avis, si le risque est acceptable. On règle l'agent pour signaler peu de choses, mais importantes.",
+      "trap": "Vingt remarques mineures cachent la seule qui compte : demande un classement par gravité."
+    },
+    {
+      "id": "m08-n10-e07",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "equipe-cc",
+        "proposition"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Que demander avant d'accepter cette proposition ?",
+      "artifact": {
+        "label": "Proposition",
+        "text": "Titre : « Améliorations »\nDescription : « L'agent a amélioré plusieurs choses. »\nFichiers modifiés : 37\nTests : non lancés"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Rien : l'agent a sûrement eu de bonnes raisons",
+          "correct": false,
+          "feedback": "On ne les connaît pas."
+        },
+        {
+          "id": "b",
+          "text": "Un titre plus long, pour respecter la mise en forme",
+          "correct": false,
+          "feedback": "Le problème est bien plus profond."
+        },
+        {
+          "id": "c",
+          "text": "Que l'agent améliore encore quelques fichiers, pour arriver à 40",
+          "correct": false,
+          "feedback": "Le nombre n'est pas un objectif."
+        },
+        {
+          "id": "d",
+          "text": "Un but, un découpage et des résultats de tests",
+          "correct": true,
+          "feedback": "Oui : on ne sait ni pourquoi, ni si cela marche."
+        }
+      ],
+      "explanation": "Une bonne description répond à quatre questions : **quoi**, **pourquoi**, **comment vérifié**, **ce qui reste incertain**. Refuser cette proposition n'est pas sévère : c'est respecter le temps du relecteur, et les utilisateurs de la version commune.",
+      "trap": "« Améliorations » est le titre d'un changement que personne n'a compris."
+    },
+    {
+      "id": "m08-n10-e08",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "equipe-cc",
+        "automatisation"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "L'équipe veut qu'un agent traite automatiquement, chaque nuit, les demandes écrites par le public sur la page du projet.",
+      "question": "Quel réglage est le plus sûr ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Il prépare des propositions ; une personne les accepte le matin",
+          "correct": true,
+          "feedback": "Oui : le travail avance, la décision reste humaine."
+        },
+        {
+          "id": "b",
+          "text": "Il publie directement, pour que le public soit servi au réveil",
+          "correct": false,
+          "feedback": "Une demande piégée arriverait en ligne."
+        },
+        {
+          "id": "c",
+          "text": "Il publie seulement les demandes polies et bien écrites",
+          "correct": false,
+          "feedback": "La politesse n'est pas une preuve d'honnêteté."
+        },
+        {
+          "id": "d",
+          "text": "Il reçoit tous les secrets du projet, pour ne jamais être bloqué",
+          "correct": false,
+          "feedback": "Un texte du public pourrait les faire sortir."
+        }
+      ],
+      "explanation": "Les demandes viennent d'**inconnus** : ce sont des contenus non fiables. L'agent travaille donc sans secret, dans un espace isolé, avec une limite de dépense. Le matin, on relit les propositions comme celles d'un contributeur que l'on ne connaît pas.",
+      "trap": "Une automatisation lisible par le public est aussi écrivable par le public."
+    },
+    {
+      "id": "m08-n10-e09",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "equipe-cc",
+        "parallele"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Deux agents peuvent travailler en même temps sur le même projet sans se gêner.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, si chacun a sa copie de travail et une tâche distincte.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Oui, dans tous les cas, car les agents se parlent en secret.",
+          "correct": false,
+          "feedback": "Ils ne se coordonnent pas par magie."
+        },
+        {
+          "id": "c",
+          "text": "Oui, s'ils modifient le même fichier exactement à la même seconde.",
+          "correct": false,
+          "feedback": "C'est la situation à éviter."
+        }
+      ],
+      "explanation": "On donne à chacun une **branche** ou une copie séparée, puis on intègre les résultats l'un après l'autre. Deux tâches sur les mêmes fichiers produiront un conflit : mieux vaut les enchaîner. L'agent peut aider à résoudre un conflit, mais une personne vérifie que rien n'a été perdu.",
+      "trap": "Répartis les zones du projet avant de lancer, pas après le premier conflit."
+    },
+    {
+      "id": "m08-n10-e10",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "equipe-cc",
+        "relecture-temps"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un agent produit 8 propositions par jour. Une bonne relecture prend 25 minutes. Combien de temps de relecture par semaine de 5 jours ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 3 h",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 8 h",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 17 h",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 40 h",
+          "correct": false
+        }
+      ],
+      "explanation": "8 × 25 × 5 = 1 000 minutes, soit près de **17 heures**, presque la moitié d'une semaine de travail. Si personne n'a ce temps, les relectures deviendront des clics. On réduit donc le nombre de propositions, ou l'on réserve la relecture complète aux changements risqués.",
+      "trap": "Règle le débit de l'agent sur la capacité de relecture, pas l'inverse."
+    },
+    {
+      "id": "m08-n10-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "equipe-cc",
+        "memo"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète les règles d'équipe.",
+      "text": "Une proposition a une seule {{a}}. Elle montre des {{b}}. Une personne la {{c}} avant l'intégration. Les règles communes sont dans {{d}}.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "intention",
+            "couleur",
+            "ligne"
+          ],
+          "answer": "intention"
+        },
+        {
+          "id": "b",
+          "options": [
+            "preuves",
+            "promesses",
+            "intentions"
+          ],
+          "answer": "preuves"
+        },
+        {
+          "id": "c",
+          "options": [
+            "relit",
+            "imprime",
+            "renomme"
+          ],
+          "answer": "relit"
+        },
+        {
+          "id": "d",
+          "options": [
+            "le projet",
+            "un message privé",
+            "la mémoire de chacun"
+          ],
+          "answer": "le projet"
+        }
+      ],
+      "explanation": "Ces règles sont anciennes : elles existaient avant l'IA. Les agents les rendent plus **importantes**, car ils augmentent le nombre de changements. Une équipe qui relisait mal ira plus vite vers les mêmes problèmes.",
+      "trap": "Avant d'accélérer une équipe, vérifie que ses freins fonctionnent."
+    }
+  ]
+}

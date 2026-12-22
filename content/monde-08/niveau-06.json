@@ -1,0 +1,480 @@
+{
+  "id": "m08-n06",
+  "world": 8,
+  "number": 6,
+  "title": "Sous-agents",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Un **sous-agent** reçoit une mission, travaille dans son **propre contexte** et rend un résultat.",
+      "En général, il ne voit pas ta conversation : sa mission doit contenir l'essentiel.",
+      "Utile pour : explorer beaucoup de fichiers, relire avec un œil neuf, mener des travaux indépendants.",
+      "On peut limiter ses **outils** : un relecteur n'a pas besoin de modifier.",
+      "Il coûte des tokens et du temps : inutile pour une petite question.",
+      "Son rapport peut contenir des erreurs : on vérifie les points importants."
+    ],
+    "example": "« Relis ces trois pages sans les modifier. Pour chaque erreur : citation, raison, correction proposée. »"
+  },
+  "exercises": [
+    {
+      "id": "m08-n06-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "sous-agents",
+        "interet"
+      ],
+      "multiple": false,
+      "volatile": true,
+      "source": "https://code.claude.com/docs/en/sub-agents",
+      "verifiedAt": "2026-12-22",
+      "question": "Quel est l'intérêt principal d'un sous-agent pour explorer cent fichiers ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Il lit les fichiers sans consommer aucun token",
+          "correct": false,
+          "feedback": "Il en consomme, dans son propre contexte."
+        },
+        {
+          "id": "b",
+          "text": "Il a le droit de contourner les permissions du projet",
+          "correct": false,
+          "feedback": "Les limites restent en vigueur."
+        },
+        {
+          "id": "c",
+          "text": "Il garde les détails chez lui et rend une synthèse",
+          "correct": true,
+          "feedback": "Oui : ton contexte principal reste léger."
+        },
+        {
+          "id": "d",
+          "text": "Il est toujours plus intelligent que l'agent principal",
+          "correct": false,
+          "feedback": "Il peut utiliser le même modèle, ou un plus petit."
+        }
+      ],
+      "explanation": "C'est comme demander à un collègue de lire cent **dossiers** et de revenir avec une page. Tu ne vois pas tout ce qu'il a lu : demande-lui donc des références précises (fichier, passage) pour pouvoir vérifier.",
+      "trap": "Une synthèse sans référence est une opinion difficile à contrôler."
+    },
+    {
+      "id": "m08-n06-e02",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "sous-agents",
+        "contexte"
+      ],
+      "volatile": true,
+      "source": "https://code.claude.com/docs/en/sub-agents",
+      "verifiedAt": "2026-12-22",
+      "statement": "Un sous-agent lancé pour une mission connaît automatiquement toute ta conversation.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Il part de la consigne qu'il reçoit : ce qui n'y est pas lui manque.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Il la connaît, mais il l'oublie dès qu'il commence à travailler.",
+          "correct": false,
+          "feedback": "Il ne l'a pas reçue."
+        },
+        {
+          "id": "c",
+          "text": "Il la connaît seulement si la conversation contient moins de dix messages.",
+          "correct": false,
+          "feedback": "Sa longueur ne change pas ce principe."
+        }
+      ],
+      "explanation": "Un sous-agent classique a un contexte **séparé** : il reçoit une mission, pas l'historique. Si tu as dit « le public est débutant » il y a une heure, cette information doit figurer dans la mission. Il lit en général CLAUDE.md, et une variante, le *fork*, reçoit toute la conversation. Dans le doute, écris l'information.",
+      "trap": "Relis la mission en te demandant : « Un inconnu pourrait-il la réussir ? »"
+    },
+    {
+      "id": "m08-n06-e03",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "sous-agents",
+        "mission"
+      ],
+      "volatile": true,
+      "source": "https://code.claude.com/docs/en/sub-agents",
+      "verifiedAt": "2026-12-22",
+      "question": "Quelle ligne de cette mission doit être corrigée ?",
+      "artifactKind": "prompt",
+      "lines": [
+        {
+          "id": "a",
+          "text": "But : trouver les erreurs de fait dans le guide des plantes.",
+          "error": false,
+          "feedback": "Un objectif clair."
+        },
+        {
+          "id": "b",
+          "text": "Fichier : docs/guide-plantes.md, en lecture seule.",
+          "error": false,
+          "feedback": "Périmètre et droits précis."
+        },
+        {
+          "id": "c",
+          "text": "Tiens compte de ce que nous avons dit tout à l'heure.",
+          "error": true,
+          "feedback": "Le sous-agent n'a pas cette conversation."
+        },
+        {
+          "id": "d",
+          "text": "Rends une liste : citation, problème, source.",
+          "error": false,
+          "feedback": "Un format facile à vérifier."
+        }
+      ],
+      "explanation": "« Tout à l'heure » ne renvoie à rien pour lui. On **recopie** l'information : « Le public est débutant ; les noms latins ont été retirés volontairement. » Sans cela, il signalera comme erreur un choix que tu as déjà fait.",
+      "trap": "Les mots « comme avant », « l'autre » et « ce fichier » signalent une mission incomplète."
+    },
+    {
+      "id": "m08-n06-e04",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "sous-agents",
+        "relecture"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "L'agent vient d'écrire trente pages d'aide et affirme : « J'ai tout relu, c'est correct. »",
+      "question": "Quelle vérification apporte le plus ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lui demander s'il en est vraiment sûr",
+          "correct": false,
+          "feedback": "Il répondra probablement oui, ou changera d'avis sans raison."
+        },
+        {
+          "id": "b",
+          "text": "Compter les pages et vérifier qu'il y en a bien trente",
+          "correct": false,
+          "feedback": "Le nombre ne dit rien de l'exactitude."
+        },
+        {
+          "id": "c",
+          "text": "Lui demander de relire une seconde fois, dans la même conversation",
+          "correct": false,
+          "feedback": "Il garde les mêmes idées, donc les mêmes angles morts."
+        },
+        {
+          "id": "d",
+          "text": "Confier la relecture à un sous-agent, avec des critères et les sources",
+          "correct": true,
+          "feedback": "Oui : un regard neuf, et de quoi vérifier."
+        }
+      ],
+      "explanation": "Le relecteur n'a pas vu les **raisons** de l'auteur : il juge ce qui est écrit. On lui interdit de modifier, pour garder une trace des problèmes. Il peut aussi se tromper ; l'agent principal examine chaque remarque, et une personne contrôle les points sensibles.",
+      "trap": "Celui qui vient d'écrire est le moins bien placé pour voir ce qui manque."
+    },
+    {
+      "id": "m08-n06-e05",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "sous-agents",
+        "parallele"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Dans quel cas des sous-agents lancés en même temps sont-ils adaptés ?",
+      "a": {
+        "label": "Cas A",
+        "text": "Trois agents modifient ensemble la même page."
+      },
+      "b": {
+        "label": "Cas B",
+        "text": "Trois agents analysent chacun un document différent."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car trois avis simultanés améliorent forcément la page",
+          "correct": false,
+          "feedback": "Ils effaceraient les modifications les uns des autres."
+        },
+        {
+          "id": "b",
+          "text": "B, car les travaux sont indépendants",
+          "correct": true,
+          "feedback": "Oui : aucun n'attend ni ne gêne les autres."
+        },
+        {
+          "id": "c",
+          "text": "A, car le travail sera terminé trois fois plus vite qu'avec un seul",
+          "correct": false,
+          "feedback": "Il faudra démêler les conflits."
+        },
+        {
+          "id": "d",
+          "text": "B, car des agents en parallèle coûtent toujours moins cher qu'un seul",
+          "correct": false,
+          "feedback": "Ils peuvent même coûter davantage."
+        }
+      ],
+      "explanation": "Le parallèle convient quand les tâches ne se **croisent** pas : fichiers différents, questions différentes. Si l'étape 2 dépend du résultat de l'étape 1, on les enchaîne. À la fin, quelqu'un doit rassembler les résultats et repérer les contradictions.",
+      "trap": "Avant de paralléliser, demande : « Que se passe-t-il s'ils touchent au même endroit ? »"
+    },
+    {
+      "id": "m08-n06-e06",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "sous-agents",
+        "cout"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle amélioration proposer ?",
+      "artifact": {
+        "label": "Bilan",
+        "text": "Question : « Quelle est la couleur du bouton d'accueil ? »\nSous-agents lancés : 5\nDurée : 4 min\nTokens : 310 000\nRéponse : « bleu » (correcte)"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Lancer dix sous-agents, pour être encore plus sûr",
+          "correct": false,
+          "feedback": "On doublerait un coût déjà absurde."
+        },
+        {
+          "id": "b",
+          "text": "Lire directement le fichier concerné, sans sous-agent",
+          "correct": true,
+          "feedback": "Oui : une lecture suffisait."
+        },
+        {
+          "id": "c",
+          "text": "Garder cette méthode, puisque la réponse est correcte",
+          "correct": false,
+          "feedback": "Le même résultat était possible presque gratuitement."
+        },
+        {
+          "id": "d",
+          "text": "Interdire définitivement les sous-agents dans tous les projets",
+          "correct": false,
+          "feedback": "Ils restent utiles pour des tâches étendues."
+        }
+      ],
+      "explanation": "Chaque sous-agent repart de **zéro** : il relit les consignes et redécouvre le projet. Cet effort vaut la peine pour une exploration large ou une relecture indépendante, pas pour un détail. La bonne réponse ne justifie pas n'importe quel chemin.",
+      "trap": "Commence simple ; ajoute un sous-agent quand le contexte principal déborderait."
+    },
+    {
+      "id": "m08-n06-e07",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "sous-agents",
+        "droits"
+      ],
+      "volatile": true,
+      "source": "https://code.claude.com/docs/en/sub-agents",
+      "verifiedAt": "2026-12-22",
+      "question": "Relie chaque sous-agent aux outils qui lui suffisent.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Relecteur de textes",
+          "right": "Lecture seule"
+        },
+        {
+          "id": "b",
+          "left": "Auteur d'une page",
+          "right": "Lecture et écriture dans un dossier"
+        },
+        {
+          "id": "c",
+          "left": "Chercheur de documentation",
+          "right": "Lecture de pages web"
+        },
+        {
+          "id": "d",
+          "left": "Testeur",
+          "right": "Lecture et commande de test"
+        }
+      ],
+      "explanation": "Le **moindre privilège** s'applique à chaque sous-agent. Le chercheur est le plus exposé, car il lit des pages inconnues : on ne lui donne ni secrets, ni droit d'écriture. Des outils limités évitent aussi les initiatives : un relecteur ne « corrige » pas en cachette.",
+      "trap": "Donner tous les outils par défaut, c'est faire du plus distrait le plus dangereux."
+    },
+    {
+      "id": "m08-n06-e08",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "sous-agents",
+        "confiance"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Si deux sous-agents donnent la même réponse, elle est forcément exacte.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "C'est vrai, car deux agents ne peuvent pas inventer la même chose.",
+          "correct": false,
+          "feedback": "Ils partagent souvent les mêmes connaissances et les mêmes biais."
+        },
+        {
+          "id": "b",
+          "text": "C'est vrai, si les deux réponses sont très détaillées.",
+          "correct": false,
+          "feedback": "Le détail n'est pas une preuve."
+        },
+        {
+          "id": "c",
+          "text": "Le même modèle peut répéter la même erreur : une source reste nécessaire.",
+          "correct": true
+        }
+      ],
+      "explanation": "L'accord **augmente** un peu la confiance, surtout si les agents ont travaillé avec des sources différentes. Mais deux copies du même modèle ressemblent à deux élèves qui ont le même manuel : si le manuel se trompe, ils se trompent ensemble.",
+      "trap": "Compte les sources indépendantes, pas les voix."
+    },
+    {
+      "id": "m08-n06-e09",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "sous-agents",
+        "contradiction"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un sous-agent de relecture signale 14 erreurs dans un guide. En vérifiant les sources, tu constates que 3 de ces remarques sont fausses.",
+      "question": "Que fais-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rejeter tout le rapport, puisqu'il contient des erreurs",
+          "correct": false,
+          "feedback": "Onze remarques justes seraient perdues."
+        },
+        {
+          "id": "b",
+          "text": "Appliquer les 14 corrections, car le relecteur est indépendant",
+          "correct": false,
+          "feedback": "On ajouterait trois erreurs au guide."
+        },
+        {
+          "id": "c",
+          "text": "Demander un vote entre cinq autres sous-agents pour chaque remarque",
+          "correct": false,
+          "feedback": "Un vote ne remplace pas une source."
+        },
+        {
+          "id": "d",
+          "text": "Appliquer les 11 justes et noter pourquoi les 3 autres sont écartées",
+          "correct": true,
+          "feedback": "Oui : chaque remarque est jugée sur preuve."
+        }
+      ],
+      "explanation": "Un rapport est une liste de **pistes**. Noter les refus évite que la prochaine relecture les signale à nouveau. Si les fausses alertes se ressemblent, il manque sans doute une information dans la mission : on l'ajoute.",
+      "trap": "Un relecteur qui ne se trompe jamais n'existe pas ; un relecteur qui cite ses preuves se vérifie vite."
+    },
+    {
+      "id": "m08-n06-e10",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "sous-agents",
+        "temps"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quatre analyses indépendantes durent 6, 8, 5 et 9 minutes. La synthèse finale dure 3 minutes. Combien de temps en parallèle ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 12 min",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "≈ 17 min",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 28 min",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 31 min",
+          "correct": false
+        }
+      ],
+      "explanation": "En parallèle, on attend la plus longue : 9 minutes, puis 3 de synthèse, soit **12 minutes**. À la suite, il faudrait 28 + 3 = 31 minutes. Le coût en tokens reste à peu près le même : on gagne du temps, pas de l'argent.",
+      "trap": "La tâche la plus lente fixe la durée : c'est elle qu'il faut découper."
+    },
+    {
+      "id": "m08-n06-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "sous-agents",
+        "memo"
+      ],
+      "volatile": true,
+      "source": "https://code.claude.com/docs/en/sub-agents",
+      "verifiedAt": "2026-12-22",
+      "question": "Complète le résumé.",
+      "text": "Un sous-agent a son propre {{a}}. Je lui écris une mission {{b}}. Je limite ses {{c}}. Je vérifie son {{d}} avant de l'utiliser.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "contexte",
+            "modèle",
+            "projet"
+          ],
+          "answer": "contexte"
+        },
+        {
+          "id": "b",
+          "options": [
+            "complète",
+            "mystérieuse",
+            "très courte"
+          ],
+          "answer": "complète"
+        },
+        {
+          "id": "c",
+          "options": [
+            "outils",
+            "réponses",
+            "sources"
+          ],
+          "answer": "outils"
+        },
+        {
+          "id": "d",
+          "options": [
+            "rapport",
+            "vocabulaire",
+            "orthographe"
+          ],
+          "answer": "rapport"
+        }
+      ],
+      "explanation": "Tu délègues le **travail**, pas la responsabilité. Un bon usage : une exploration large, puis une synthèse avec références, puis ton contrôle sur deux ou trois points choisis au hasard.",
+      "trap": "Si vérifier le rapport prend plus de temps que faire la tâche, ne délègue pas."
+    }
+  ]
+}
