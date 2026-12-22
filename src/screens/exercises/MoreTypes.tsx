@@ -5,7 +5,7 @@ import { createPortal } from 'preact/compat';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Answer } from '../../lib/grade';
 import type { ErreurEx, OrdreEx, RelierEx, TrousEx } from '../../lib/types';
-import { shuffle, shuffleNotIdentity, type Rng } from '../../lib/random';
+import { seededRng, shuffle, shuffleNotIdentity, type Rng } from '../../lib/random';
 import type { PagerHandle } from '../../components/Pager';
 import { RichText } from '../../components/RichText';
 import { Icon } from '../../components/Icon';
@@ -91,15 +91,15 @@ export function OrdreDetails({ ex }: { ex: OrdreEx }) {
 
 const PAIR_COLORS = ['#2563EB', '#C2410C', '#7C3AED', '#0E9F8E', '#B91C1C', '#CA8A04'];
 
-export function RelierBody({ ex, answer, setAnswer, checked, pager }: BodyProps<RelierEx> & { pager: RefObject<PagerHandle | null> }) {
+export function RelierBody({ ex, answer, setAnswer, checked, seed, pager, dock }: BodyProps<RelierEx> & { seed: string; pager: RefObject<PagerHandle | null>; dock: HTMLElement | null }) {
   const pairs = answer.kind === 'match' ? answer.pairs : {};
-  const lefts = useMemo(() => shuffle(ex.pairs), [ex.id]);
-  const rights = useMemo(() => derangeAgainst(ex.pairs, lefts), [ex.id]);
+  const lefts = useMemo(() => shuffle(ex.pairs, seededRng(seed)), [ex.id]);
+  const rights = useMemo(() => derangeAgainst(ex.pairs, lefts, seededRng(`${seed}d`)), [ex.id]);
   const [active, setActive] = useState<string | null>(null);
   // Deux colonnes si tout tient sur l'écran ; sinon un terme à la fois, avec toutes les définitions dessous.
   const [oneByOne, setOneByOne] = useState(false);
   useLayoutEffect(() => {
-    if (!oneByOne && !checked && (pager.current?.pageCount() ?? 1) > 1) {
+    if (!oneByOne && (pager.current?.pageCount() ?? 1) > 1) {
       setOneByOne(true);
       setActive((a) => a ?? lefts[0].id);
     }
@@ -127,6 +127,7 @@ export function RelierBody({ ex, answer, setAnswer, checked, pager }: BodyProps<
         const next = { ...pairs };
         delete next[owner];
         setAnswer({ kind: 'match', pairs: next });
+        setActive(owner); // on corrige ce terme : il redevient celui à relier
       }
       return;
     }
@@ -156,29 +157,55 @@ export function RelierBody({ ex, answer, setAnswer, checked, pager }: BodyProps<
     );
   };
 
-  if (oneByOne && !checked) {
-    const current = lefts.find((p) => p.id === active);
+  if (oneByOne && checked) {
     return (
       <>
         <RichText class="question" text={ex.question} />
-        <div class="match-steps" role="group" aria-label="Termes">
-          {lefts.map((p, i) => (
-            <button
-              key={p.id}
-              class={`match-steps__n ${active === p.id ? 'is-active' : ''} ${pairs[p.id] !== undefined ? 'is-paired' : ''}`}
-              style={{ '--pair': PAIR_COLORS[i % PAIR_COLORS.length] }}
-              aria-pressed={active === p.id}
-              aria-label={`Terme ${i + 1} : ${p.left}${pairs[p.id] !== undefined ? ', déjà relié' : ''}`}
-              onClick={() => setActive(p.id)}
-            >
-              {i + 1}
-            </button>
-          ))}
-        </div>
-        <div class="match-term" aria-live="polite">
-          {current ? <RichText text={current.left} as="span" /> : 'Tout est relié. Touche un numéro pour corriger.'}
-        </div>
+        {lefts.map((p, i) => {
+          const ok = pairs[p.id] === p.id;
+          const mine = ex.pairs.find((x) => x.id === pairs[p.id]);
+          return (
+            <div key={p.id} class={`choice-note ${ok ? 'is-correct' : 'is-wrong'}`}>
+              <span class="opt-feedback__mark"><Icon name={ok ? 'check' : 'close'} size={16} /> Paire {i + 1} {ok ? '(juste)' : '(fausse)'}</span>
+              <strong><RichText text={p.left} as="span" /></strong>
+              {mine && <RichText text={mine.right} />}
+            </div>
+          );
+        })}
+      </>
+    );
+  }
+  if (oneByOne) {
+    const n = lefts.findIndex((p) => p.id === active) + 1;
+    return (
+      <>
+        <RichText class="question" text={ex.question} />
+        <p class="hint">Touche la définition du terme affiché en bas de l'écran.</p>
         <div class="match__col" role="group" aria-label="Définitions">{rights.map(rightItem)}</div>
+        {/* Dans la zone fixe : le terme reste visible même si les définitions prennent plusieurs pages. */}
+        {dock && createPortal(
+          <>
+            <div class="match-steps" role="group" aria-label="Termes">
+              {lefts.map((p, i) => (
+                <button
+                  key={p.id}
+                  class={`match-steps__n ${active === p.id ? 'is-active' : ''} ${pairs[p.id] !== undefined ? 'is-paired' : ''}`}
+                  style={{ '--pair': PAIR_COLORS[i % PAIR_COLORS.length] }}
+                  aria-pressed={active === p.id}
+                  aria-label={`Terme ${i + 1} : ${p.left}${pairs[p.id] !== undefined ? ', déjà relié' : ''}`}
+                  onClick={() => setActive(p.id)}
+                >
+                  {i + 1}
+                </button>
+              ))}
+            </div>
+            <div class="match-term" aria-live="polite">
+              {n > 0 ? <><span aria-hidden="true">{n}. </span><RichText text={lefts[n - 1].left} as="span" /></>
+                : 'Tout est relié. Touche un numéro pour corriger.'}
+            </div>
+          </>,
+          dock,
+        )}
       </>
     );
   }

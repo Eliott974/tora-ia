@@ -115,14 +115,19 @@ code { font-family: var(--mono); font-size: 0.9em; background: var(--bg-2); bord
 h1, h2, h3, .eyebrow, .question, .hint, figcaption { break-after: avoid; }
 .scenario, .statement, .artifact, .feedback__block, .feedback__trap, .choice-note { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .pager__dock:not(:empty) { flex: none; padding-top: 6px; border-top: 2px solid var(--line); }
-.pager__bar { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; min-height: 30px; gap: 8px; }
+.pager__bar { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; height: 30px; gap: 8px; }
+.pager__side { min-width: 0; white-space: nowrap; }
+@media (max-width: 350px) { .wide { display: none; } }
+:root[data-text='3'] .wide { display: none; }
 .pager__side--right { text-align: right; }
 .pager__dots { grid-column: 2; display: flex; gap: 7px; }
 .pager__dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); transition: background 150ms, transform 150ms; }
 .pager__dots i.is-on { background: var(--orange); transform: scale(1.25); }
-.pager__footer { flex: none; display: flex; gap: 10px; padding: 2px 0 calc(10px + var(--safe-bottom)); }
+/* Hauteur fixe, libellés sur une ligne : si elle dépendait de la page affichée, le découpage en pages oscillerait. */
+.pager__footer { flex: none; box-sizing: content-box; height: calc(1.6rem + 32px); display: flex; gap: 10px; padding: 2px 0 calc(10px + var(--safe-bottom)); }
+.pager__footer .btn { height: calc(1.6rem + 28px); min-height: 0; padding: 0 10px; white-space: nowrap; overflow: hidden; }
 .pager__footer .btn--block { flex: 1; min-width: 0; }
-.pager__back { flex: none; width: 58px; padding: 0; }
+.pager__footer .pager__back { flex: none; width: 58px; padding: 0; }
 .link-btn { min-height: 44px; margin: -7px 0; padding: 0 4px; font: inherit; font-size: 0.9rem; font-weight: 700; color: var(--muted); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .loading, .center-screen { min-height: 60dvh; display: grid; place-items: center; text-align: center; gap: 12px; padding: 24px; }
 
@@ -552,6 +557,10 @@ h1, h2, h3, .eyebrow, .question, .hint, figcaption { break-after: avoid; }
 @keyframes fade { from { opacity: 0; } }
 
 .rich p { margin: 0 0 0.6rem; }
+
+@media (max-height: 600px) { .app--level .center-screen .tiger { display: none; } }
+.exercise { outline: none; }
+.match-steps { padding-top: 4px; }
 
 /* ===== Confettis, arrivée d'une question, rappel ===== */
 .confetti { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }

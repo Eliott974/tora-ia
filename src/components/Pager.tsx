@@ -10,6 +10,8 @@ import { Icon } from './Icon';
 /** Espace entre deux pages (identique à `column-gap` dans la feuille de style). */
 export const PAGE_GAP = 32;
 const SWIPE_MIN = 45;
+/** Après un changement de page, une tape trop rapide sur le même bouton ne doit pas en déclencher un autre. */
+const TAP_GUARD = 350;
 const EDGE = 24; // le bord gauche est réservé au geste « retour » d'iOS
 
 export interface PagerState { page: number; pages: number; last: boolean; seenAll: boolean; next: () => void; prev: () => void }
@@ -37,11 +39,15 @@ export function Pager({ children, footer, left, right, dockRef, handle }: Props)
   const [seen, setSeen] = useState(0);
   const pageRef = useRef(0);
   const pagesRef = useRef(1);
+  const placedStep = useRef(0);
+  const turnedAt = useRef(Date.now());
+  const flips = useRef({ since: 0, n: 0 });
 
   const step = () => (track.current?.clientWidth ?? 0) + PAGE_GAP;
   const place = (dx = 0, live = false) => {
     const t = track.current;
     if (!t) return;
+    placedStep.current = step();
     t.style.transition = live ? 'none' : '';
     t.style.transform = `translate3d(${-pageRef.current * step() + dx}px,0,0)`;
   };
@@ -52,22 +58,35 @@ export function Pager({ children, footer, left, right, dockRef, handle }: Props)
     setPage(to);
     setSeen((s) => Math.max(s, to));
     place();
-    if (moved) playFx('page');
+    if (moved) {
+      turnedAt.current = Date.now();
+      playFx('page');
+    }
   };
   const measure = () => {
     const t = track.current;
     if (!t) return;
-    const n = pageCountFor(t.scrollWidth, t.clientWidth);
+    let n = pageCountFor(t.scrollWidth, t.clientWidth);
+    if (n !== pagesRef.current) {
+      // Garde-fou : si le nombre de pages oscille (mise en page qui dépendrait de la page affichée),
+      // on garde le plus grand au lieu de boucler sans fin.
+      const now = Date.now();
+      if (now - flips.current.since > 250) flips.current = { since: now, n: 0 };
+      if (++flips.current.n > 8) n = Math.max(n, pagesRef.current);
+    }
     pagesRef.current = n;
     setPages(n);
-    if (pageRef.current > n - 1) {
+    const clamped = pageRef.current > n - 1;
+    if (clamped) {
       pageRef.current = n - 1;
       setPage(n - 1);
     }
-    place(0, true);
+    // Ne replacer que si nécessaire, sinon l'animation de changement de page serait coupée.
+    if (clamped || placedStep.current !== step()) place(0, true);
   };
   const show = (el: Element | null | undefined) => {
     const t = track.current;
+    if (view.current) view.current.scrollLeft = 0;
     const r = el?.getClientRects()[0];
     if (!t || !r || !t.contains(el!)) return;
     measure();
@@ -92,6 +111,7 @@ export function Pager({ children, footer, left, right, dockRef, handle }: Props)
   const drag = useRef<{ x: number; y: number; dx: number; on: boolean } | null>(null);
   const swallowClickUntil = useRef(0);
   const start = (e: TouchEvent) => {
+    if (drag.current?.on) place(); // un second doigt annule le balayage en cours
     const p = e.touches[0];
     drag.current = e.touches.length === 1 && p.clientX > EDGE ? { x: p.clientX, y: p.clientY, dx: 0, on: false } : null;
   };
@@ -117,6 +137,11 @@ export function Pager({ children, footer, left, right, dockRef, handle }: Props)
     page, pages, last: page >= pages - 1, seenAll: seen >= pages - 1,
     next: () => go(pageRef.current + 1), prev: () => go(pageRef.current - 1),
   };
+  const guardTap = (e: MouseEvent) => {
+    if (!e.isTrusted || Date.now() - turnedAt.current >= TAP_GUARD) return;
+    e.stopPropagation();
+    e.preventDefault();
+  };
   return (
     <div class="pager">
       <div
@@ -134,14 +159,19 @@ export function Pager({ children, footer, left, right, dockRef, handle }: Props)
         }}
         onFocusCapture={(e) => show(e.target as Element)}
         onScroll={() => {
-          // Le navigateur fait parfois défiler la zone pour montrer un élément : seules les pages bougent ici.
-          if (view.current) view.current.scrollLeft = view.current.scrollTop = 0;
+          // Le navigateur (VoiceOver, par exemple) fait parfois défiler la zone pour montrer un texte :
+          // on tourne alors la page correspondante.
+          const v = view.current;
+          if (!v) return;
+          const jump = Math.round(v.scrollLeft / step());
+          v.scrollLeft = v.scrollTop = 0;
+          if (jump) go(pageRef.current + jump);
         }}
       >
         <div class="pager__track" ref={track}>{children}</div>
       </div>
       <div class="pager__dock" ref={dockRef} />
-      <div class="pager__bar">
+      <div class="pager__bar" onClickCapture={guardTap}>
         <span class="pager__side">{left?.(state)}</span>
         {pages > 1 && (
           <span class="pager__dots" role="status">
@@ -152,7 +182,7 @@ export function Pager({ children, footer, left, right, dockRef, handle }: Props)
         <span class="pager__side pager__side--right">{right?.(state)}</span>
       </div>
       {footer && (
-        <div class="pager__footer">
+        <div class="pager__footer" onClickCapture={guardTap}>
           {page > 0 && (
             <button class="btn pager__back" onClick={state.prev} aria-label="Page précédente"><Icon name="back" /></button>
           )}

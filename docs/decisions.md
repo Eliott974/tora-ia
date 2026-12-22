@@ -73,3 +73,14 @@ Format : date — décision — pourquoi — alternatives écartées.
 52. **Droit (monde 7)** : repères généraux seulement, avec renvoi vers la personne compétente ; l'appli ne donne pas de conseil juridique.
 53. **Formation et adoption (monde 10)** : principes prudents, aucun pourcentage ni étude citée sans source ; les idées reçues ne sont mentionnées que pour les corriger.
 54. **Vrai ou faux : le premier choix est définitif** (une consigne l'annonce). Les justifications, affichées ensuite, laissaient deviner la réponse alors qu'on pouvait encore la changer. Une erreur ne bloque toujours pas la progression.
+
+## 2026-12-22 — Phase 6 : lecture sans défilement, sons, rappel
+
+55. **Aucun défilement vertical dans un niveau** (demande du propriétaire après son premier test sur iPhone), sans réduire la police. Le cours, les questions, les explications, le rappel et la fin de partie passent sur des pages à balayer ou à faire avancer avec « Suite ». Le découpage dépend de l'écran et de la taille du texte. La carte, le profil, les badges, la garde-robe et les réglages restent des listes qui défilent.
+56. **Explications moins répétitives** : la bonne réponse n'est affichée qu'une fois ; une séquence, des paires ou un texte déjà justes ne sont pas répétés. Aucun texte de cours n'a été supprimé. « Passer » saute la fin de l'explication, « Revoir la question » montre la question corrigée.
+57. **Énoncé et réponses ensemble** : si tout ne tient pas, la situation passe sur une première page, et la question reste avec ses réponses.
+58. **Relier** : si les deux colonnes ne tiennent pas, un terme à la fois avec toutes les définitions dessous.
+59. **Sons synthétisés** (aucun fichier), en mode « ambiant » : le bouton silencieux de l'iPhone les coupe et la musique en cours continue.
+60. **Vibrations sur iPhone sans garantie** : elles reposent sur un interrupteur natif caché, qu'iOS peut ignorer selon la version.
+61. **Rappel quotidien par le Calendrier** (fichier `.ics`), et message sur la carte si la série du jour n'est pas encore assurée après l'heure choisie.
+62. **Outil de mesure `#/mesure`** (développement uniquement) : affiche chaque cours et chaque exercice dans tous ses états et signale tout texte coupé.

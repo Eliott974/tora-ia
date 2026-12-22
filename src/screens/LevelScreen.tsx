@@ -107,8 +107,12 @@ export function LevelScreen({ id }: { id: string }) {
         exercises={queue}
         mode={practice ? 'practice' : 'level'}
         label={practice ? 'Rejouer mes erreurs' : undefined}
-        reminder={level.boss ? undefined : (
-          <Pager footer={(p) => p.pages > 1 && <button class="btn btn--block" onClick={p.last ? p.prev : p.next}>{p.last ? 'Page précédente' : 'Suite'}</button>}>
+        reminder={level.boss ? undefined : (close) => (
+          <Pager
+            footer={(p) => p.last
+              ? <button class="btn btn--primary btn--block" onClick={close}>Fermer</button>
+              : <button class="btn btn--primary btn--block" onClick={p.next}>Suite <Icon name="arrow" /></button>}
+          >
             <CardContent level={level} />
           </Pager>
         )}
@@ -152,11 +156,11 @@ export function LessonPages({ level, onStart }: { level: Level; onStart: () => v
         <Icon name="close" />
       </button>
       <Pager
-        right={(p) => !p.last && <button class="link-btn" onClick={() => onStart()}>Passer le cours</button>}
+        right={(p) => !p.last && <button class="link-btn" onClick={() => onStart()} aria-label="Passer le cours">Passer<span class="wide"> le cours</span></button>}
         footer={(p) =>
           p.last ? (
             <button class="btn btn--primary btn--block" onClick={() => onStart()}>
-              C'est parti ({level.exercises.length} questions)
+              C'est parti
             </button>
           ) : (
             <button class="btn btn--primary btn--block" onClick={p.next}>Suite <Icon name="arrow" /></button>

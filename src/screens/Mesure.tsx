@@ -6,11 +6,14 @@ import type { Exercise, Level } from '../lib/types';
 import { emptyAnswer, type Answer } from '../lib/grade';
 import { BUILT_LEVELS, loadLevel } from '../lib/content';
 import { Pager, type PagerHandle } from '../components/Pager';
+import { Icon } from '../components/Icon';
 import { Body, Feedback } from './ExerciseView';
 import { LessonPages } from './LevelScreen';
 
 export interface MesureRow { id: string; kind: string; type: string; pages: number; clipped: string | null; split: boolean }
-type Job = { id: string; kind: 'cours'; level: Level } | { id: string; kind: 'question' | 'repondu' | 'juste' | 'faux'; ex: Exercise };
+const KINDS = ['question', 'repondu', 'juste', 'faux', 'revue-juste', 'revue-faux'] as const;
+type Kind = (typeof KINDS)[number];
+type Job = { id: string; kind: 'cours'; level: Level } | { id: string; kind: Kind; ex: Exercise };
 
 function answered(ex: Exercise, right: boolean): Answer {
   switch (ex.type) {
@@ -43,8 +46,11 @@ function clippedIn(root: Element): string | null {
   for (const el of track.querySelectorAll('p, li, button, h1, h2, h3, strong, code, pre, figcaption, span:not(.sr-only)')) {
     for (const r of el.getClientRects()) {
       if (!r.width || el.closest('.sr-only')) continue;
-      const x = (r.left - left) % (width + 32);
-      if (r.bottom > view.bottom + 2 || r.top < view.top - 2 || x + r.width > width + 2) return (el.textContent ?? '').slice(0, 60);
+      const x = ((r.left - left + 1) % (width + 32)) - 1; // tolère les arrondis (401,9999 au lieu de 402)
+      if (r.bottom > view.bottom + 2 || r.top < view.top - 2 || x + r.width > width + 2) {
+        const f = (n: number) => n.toFixed(3);
+        return `x=${f(r.left - left)} (page tous les ${width + 32}) largeur=${f(r.width)}/${width} haut=${f(r.top)} bas=${f(r.bottom)} zone=${f(view.top)}-${f(view.bottom)} ${(el.textContent ?? '').slice(0, 30)}`;
+      }
     }
   }
   return null;
@@ -65,6 +71,7 @@ export function Mesure() {
   const [i, setI] = useState(0);
   const rows = useRef<MesureRow[]>([]);
   const root = useRef<HTMLDivElement>(null);
+  const [done, setDone] = useState(false);
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     const only = params.get('mondes')?.split(',');
@@ -72,7 +79,7 @@ export function Mesure() {
       if (params.has('texte')) document.documentElement.dataset.text = params.get('texte')!;
       setJobs(ls.flatMap((level): Job[] => [
         { id: level!.id, kind: 'cours', level: level! },
-        ...level!.exercises.flatMap((ex): Job[] => (['question', 'repondu', 'juste', 'faux'] as const).map((kind) => ({ id: ex.id, kind, ex }))),
+        ...level!.exercises.flatMap((ex): Job[] => KINDS.map((kind) => ({ id: ex.id, kind, ex }))),
       ]));
     });
   }, []);
@@ -81,35 +88,78 @@ export function Mesure() {
     if (!job || !root.current) return;
     const t = setTimeout(() => {
       const track = root.current!.querySelector('.pager__track')!;
-      rows.current.push({
-        id: job.id, kind: job.kind, type: job.kind === 'cours' ? 'cours' : job.ex.type,
-        pages: Math.round((track.scrollWidth + 32) / (track.clientWidth + 32)),
-        clipped: clippedIn(root.current!), split: splitIn(root.current!),
-      });
+      const count = () => Math.round((track.scrollWidth + 32) / (track.clientWidth + 32));
+      const pages = count();
+      let clipped = clippedIn(root.current!);
+      const split = splitIn(root.current!);
+      const step = () => {
+        // Va jusqu'à la dernière page : le nombre de pages et la hauteur du pied ne doivent pas changer en route.
+        const next = [...root.current!.querySelectorAll<HTMLButtonElement>('.pager__footer .btn--block')].find((b) => b.textContent!.trim() === 'Suite');
+        const foot = root.current!.querySelector('.pager__footer')!.getBoundingClientRect().height;
+        for (const b of root.current!.querySelectorAll('.pager__footer .btn')) if (b.scrollWidth > b.clientWidth + 1) clipped ??= `bouton trop long : ${b.textContent}`;
+        if (next && turns++ < 12) {
+          next.click();
+          setTimeout(() => {
+            if (count() !== pages) clipped ??= `le nombre de pages change en route (${pages} puis ${count()})`;
+            if (root.current!.querySelector('.pager__footer')!.getBoundingClientRect().height !== foot) clipped ??= 'la hauteur du pied change';
+            step();
+          }, 0);
+          return;
+        }
+        if (turns !== pages - 1) clipped ??= `arrêt à la page ${turns + 1} sur ${pages}`;
+        clipped ??= clippedIn(root.current!);
+        rows.current.push({ id: job.id, kind: job.kind, type: job.kind === 'cours' ? 'cours' : job.ex.type, pages, clipped, split });
+        advance();
+      };
+      // Vrai ou faux déjà rempli : l'appli s'ouvre directement sur la page des justifications.
+      const dots = [...root.current!.querySelectorAll('.pager__dots i')];
+      let turns = Math.max(0, dots.findIndex((d) => d.classList.contains('is-on')));
+      const advance = () => {
       if (i + 1 < jobs.length) setI(i + 1);
-      else (window as unknown as { __mesure: MesureRow[] }).__mesure = rows.current;
+      else {
+        (window as unknown as { __mesure: MesureRow[] }).__mesure = rows.current;
+        setDone(true);
+      }
+      };
+      step();
     }, 0);
     return () => clearTimeout(t);
   }, [job]);
   if (!job) return <p>Préparation…</p>;
-  return <div ref={root} class="play" key={i}>{job.kind === 'cours' ? <LessonPages level={job.level} onStart={() => {}} /> : <OneExercise job={job} />}</div>;
+  if (done) {
+    // Résumé lisible à l'œil, pour l'iPhone simulé.
+    const r = rows.current;
+    const bad = r.filter((x) => x.clipped);
+    const n = (k: number) => r.filter((x) => x.pages === k).length;
+    return (
+      <div>
+        <h1>{r.length} écrans, {bad.length} coupés</h1>
+        <p>1 page : {n(1)} · 2 : {n(2)} · 3 : {n(3)} · 4 et plus : {r.filter((x) => x.pages > 3).length} · réponses séparées : {r.filter((x) => x.split).length}</p>
+        <p>Écran {innerWidth}×{innerHeight}</p>
+        {bad.slice(0, 8).map((x) => <p key={x.id + x.kind}>{x.id} {x.kind} : {x.clipped}</p>)}
+      </div>
+    );
+  }
+  // Sans animation : mesurer pendant un glissement donnerait des positions fausses.
+  return <div ref={root} class="play" key={i}><style>{'.pager__track, .pager__track * { transition: none !important; animation: none !important; }'}</style>{job.kind === 'cours' ? <LessonPages level={job.level} onStart={() => {}} /> : <OneExercise job={job} />}</div>;
 }
 
 function OneExercise({ job }: { job: Extract<Job, { ex: Exercise }> }) {
   const { ex, kind } = job;
-  const [answer, setAnswer] = useState<Answer>(() => (kind === 'question' ? emptyAnswer(ex) : answered(ex, kind !== 'faux')));
+  const [answer, setAnswer] = useState<Answer>(() => (kind === 'question' ? emptyAnswer(ex) : answered(ex, !kind.endsWith('faux'))));
   const [dock, setDock] = useState<HTMLDivElement | null>(null);
   const pager = useRef<PagerHandle>(null);
   const fb = kind === 'juste' || kind === 'faux';
+  const checked = kind.startsWith('revue');
   return (
     <>
       <div class="play__top"><button class="icon-btn" /></div>
       <div class="play__meta"><span>Question 1 / 11</span><span class="chip">{ex.type}</span></div>
       <div class={`exercise ${fb ? 'feedback' : ''} ${kind === 'faux' ? 'feedback--ko' : 'feedback--ok'}`}>
         {fb && <div class="feedback__head"><h2>{kind === 'faux' ? 'Pas tout à fait' : 'Bonne réponse !'}</h2></div>}
-        <Pager handle={pager} dockRef={setDock} footer={() => <button class="btn btn--block">Suite</button>}>
+        <Pager handle={pager} dockRef={setDock} footer={(p) => <button class="btn btn--block" onClick={p.next}>{p.last ? (checked ? "Voir l'explication" : fb ? 'Mon résultat' : 'Vérifier') : 'Suite'} {!p.last && <Icon name="arrow" />}</button>}>
           {fb ? <Feedback ex={ex} answer={answer} correct={kind === 'juste'} />
-            : <Body ex={ex} answer={answer} setAnswer={setAnswer} checked={false} pager={pager} dock={dock} />}
+            : <Body ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} pager={pager} dock={dock} seed={ex.id} />}
         </Pager>
       </div>
     </>

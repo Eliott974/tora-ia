@@ -31,7 +31,6 @@ function audio(): AudioContext | null {
       const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
       if (session) session.type = 'ambient';
     }
-    if (ctx.state !== 'running') void ctx.resume().catch(() => {});
     return ctx;
   } catch {
     return null;
@@ -41,9 +40,20 @@ function audio(): AudioContext | null {
 function sound(fx: Fx): void {
   const c = audio();
   if (!c) return;
-  const { wave, notes } = SOUNDS[fx];
+  if (c.state !== 'running') {
+    // Audio en pause (premier son, appel téléphonique) : on joue seulement si la reprise est rapide,
+    // sinon des sons en attente partiraient tous ensemble.
+    const asked = Date.now();
+    if (fx !== 'page') void c.resume().then(() => Date.now() - asked < 300 && notes(c, fx)).catch(() => {});
+    return;
+  }
+  notes(c, fx);
+}
+
+function notes(c: AudioContext, fx: Fx): void {
+  const { wave, notes: list } = SOUNDS[fx];
   const t0 = c.currentTime + 0.01;
-  for (const [freq, at, dur, vol] of notes) {
+  for (const [freq, at, dur, vol] of list) {
     const osc = c.createOscillator();
     const gain = c.createGain();
     osc.type = wave;

@@ -1,5 +1,5 @@
 // Lecteur de partie : enchaîne les exercices, compte le combo et le temps actif.
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { Exercise, Outcome } from '../lib/types';
 import { newTally, tallyAnswer, type PlayMode, type SessionTally } from '../lib/xp';
@@ -17,7 +17,7 @@ interface Props {
   exercises: Exercise[];
   mode: PlayMode;
   label?: string;
-  reminder?: ComponentChildren; // contenu du bouton « Rappel », s'il y en a un
+  reminder?: (close: () => void) => ComponentChildren; // contenu du bouton « Rappel », s'il y en a un
   reminderTitle?: string;
   onQuit: () => void;
   onFinish: (r: RunResult) => void;
@@ -65,6 +65,19 @@ export function Runner({ exercises, mode, label, reminder, reminderTitle, onQuit
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
+  // Geste « retour » d'iOS (balayage depuis le bord) : on demande confirmation au lieu de perdre la partie.
+  useLayoutEffect(() => {
+    const here = window.location.hash;
+    window.history.pushState(null, '', window.location.href);
+    const onPop = () => {
+      if (window.location.hash !== here || done.current) return; // vraie navigation
+      window.history.pushState(null, '', window.location.href);
+      setConfirmQuit(true);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   const onAnswered = (ex: Exercise, correct: boolean) => {
     addTime();
     const next = tallyAnswer(tally, correct, mode);
@@ -110,7 +123,7 @@ export function Runner({ exercises, mode, label, reminder, reminderTitle, onQuit
       <ExerciseView key={`${index}-${ex.id}`} exercise={ex} onAnswered={onAnswered} onNext={onNext} isLast={index + 1 === exercises.length} />
       {showCard && reminder && (
         <Modal title={reminderTitle ?? 'Rappel'} paged onClose={() => setShowCard(false)}>
-          {reminder}
+          {reminder(() => setShowCard(false))}
         </Modal>
       )}
       {confirmQuit && (

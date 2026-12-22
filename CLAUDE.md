@@ -9,6 +9,7 @@ Le propriétaire ne sait pas coder et ne relit pas le code : Claude est responsa
 - PWA installable sur iPhone (Safari) : manifest, service worker, icônes, écran de lancement. Mobile d'abord.
 - Pas de backend, pas de comptes, pas de classement, pas de partage en ligne.
 - **Pas de vies ni de cœurs** : une erreur ne bloque jamais la progression (seul le boss a un seuil de 80 % pour débloquer le monde suivant).
+- **Aucun défilement vertical dans un niveau** (cours, question, explication, fin) et police jamais réduite pour y arriver : le texte long passe sur des pages à balayer (`src/components/Pager.tsx`). Contrôlé sur tout le contenu par `tests/e2e/pages.spec.ts`.
 - Aucune donnée d'employeur, aucun nom d'entreprise interne, aucune donnée confidentielle dans le contenu.
 - Interface et questions en français ; termes techniques en anglais (prompt, token, embedding, RAG, MCP, tool calling…).
 - Aucun secret ni clé dans le dépôt.
