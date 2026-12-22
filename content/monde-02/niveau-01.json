@@ -1,0 +1,488 @@
+{
+  "id": "m02-n01",
+  "world": 2,
+  "number": 1,
+  "title": "Anatomie d'un bon prompt",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Un prompt est une **spécification** : il décrit un travail à quelqu'un de compétent, mais qui ne connaît rien de ta situation.",
+      "Cinq briques utiles : la **tâche**, le **contexte**, les **contraintes**, le **format** attendu et les **critères de réussite**.",
+      "La tâche tient en un verbe précis : classer, extraire, comparer, réécrire…",
+      "Le contexte dit pour qui, pourquoi et avec quelles informations de départ.",
+      "Toutes les briques ne sont pas toujours nécessaires : une demande simple peut tenir en une phrase.",
+      "Quand une réponse déçoit, cherche la **brique manquante** avant d'ajouter des mots.",
+      "Test rapide : un collègue nouveau dans l'équipe pourrait-il faire le travail avec ce seul texte ?"
+    ],
+    "example": "« Fais un résumé » devient : « Résume ce compte rendu (tâche) pour une directrice absente à la réunion (contexte), sous forme de liste à puces (format), sans citer de noms (contrainte). Le résumé est réussi si elle y retrouve chaque décision et la fonction du responsable (critère). »"
+  },
+  "exercises": [
+    {
+      "id": "m02-n01-e01",
+      "type": "relier",
+      "difficulty": 1,
+      "tags": [
+        "anatomie"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque extrait de prompt à la brique qu'il représente.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "« Compare ces deux devis »",
+          "right": "Tâche"
+        },
+        {
+          "id": "b",
+          "left": "« Le lecteur est un artisan sans service juridique »",
+          "right": "Contexte"
+        },
+        {
+          "id": "c",
+          "left": "« Présente le résultat dans un tableau à trois colonnes »",
+          "right": "Format"
+        },
+        {
+          "id": "d",
+          "left": "« Ne cite aucun nom de client »",
+          "right": "Contrainte"
+        },
+        {
+          "id": "e",
+          "left": "« La réponse est bonne si chaque écart de prix est expliqué »",
+          "right": "Critère de réussite"
+        }
+      ],
+      "explanation": "La **tâche** dit quoi faire, le **contexte** explique la situation, le **format** décrit la forme du résultat, la **contrainte** pose une limite et le **critère** dit à quoi on reconnaît un bon travail. Savoir nommer ces briques permet de relire un prompt méthodiquement et de voir tout de suite ce qui manque.",
+      "trap": "La brique la plus souvent oubliée est le critère de réussite : sans lui, « bien fait » reste à deviner."
+    },
+    {
+      "id": "m02-n01-e02",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "anatomie",
+        "contexte"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "« Écris un message pour annoncer le retard du projet. » Quelle information améliorerait le plus la réponse ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "La demande d'un message « professionnel et de grande qualité »",
+          "correct": false,
+          "feedback": "Ces mots ne disent rien de la situation."
+        },
+        {
+          "id": "b",
+          "text": "Le destinataire, la cause du retard et la nouvelle date",
+          "correct": true,
+          "feedback": "Oui : sans ces éléments, le modèle doit inventer ou rester vague."
+        },
+        {
+          "id": "c",
+          "text": "Un rappel que le modèle est un excellent rédacteur",
+          "correct": false,
+          "feedback": "Il sait déjà écrire ; ce qui manque, ce sont les faits."
+        },
+        {
+          "id": "d",
+          "text": "La même phrase répétée à la fin du prompt",
+          "correct": false,
+          "feedback": "La répétition n'ajoute aucune information."
+        }
+      ],
+      "explanation": "On n'écrit pas la même chose à un client important et à un collègue proche, ni pour deux jours ou deux mois de retard. Le modèle ne peut pas connaître ces éléments. S'ils manquent, il produit un message passe-partout, ou invente une cause plausible, ce qui est pire.",
+      "trap": "Devant une réponse banale, demande-toi quelle information précise tu n'as pas donnée."
+    },
+    {
+      "id": "m02-n01-e03",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "anatomie"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un bon prompt doit toujours contenir les cinq briques, même pour une demande simple.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Le modèle ne lit que la première phrase d'un prompt.",
+          "correct": false,
+          "feedback": "Il lit tout le texte fourni."
+        },
+        {
+          "id": "b",
+          "text": "On ajoute une brique quand son absence laisse un doute sur le résultat attendu.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Les briques sont réservées aux prompts écrits en anglais.",
+          "correct": false,
+          "feedback": "Elles décrivent une demande, quelle que soit la langue."
+        }
+      ],
+      "explanation": "« Traduis cette phrase en espagnol » se passe de critères détaillés. En revanche, « Traduis cette clause pour un contrat signé en Argentine » appelle un contexte et un niveau de langue. La liste des briques est un outil de **relecture**, pas un formulaire à remplir à chaque fois.",
+      "trap": "Remplir un modèle de prompt sans réfléchir produit un texte long où l'essentiel se perd."
+    },
+    {
+      "id": "m02-n01-e04",
+      "type": "comparaison",
+      "difficulty": 2,
+      "tags": [
+        "anatomie"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quel prompt donnera le résultat le plus utilisable pour préparer une réunion budgétaire ?",
+      "a": {
+        "label": "Prompt A",
+        "text": "Tu es le meilleur analyste du monde. Analyse ce tableau de dépenses de façon approfondie et donne des idées brillantes."
+      },
+      "b": {
+        "label": "Prompt B",
+        "text": "Voici les dépenses 2024 et 2025 par service. Repère les trois hausses les plus fortes d'une année à l'autre. Pour chacune, donne le montant, le pourcentage et une question à poser au responsable."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car un rôle prestigieux pousse le modèle à donner le meilleur de lui-même",
+          "correct": false,
+          "feedback": "Le rôle peut orienter le ton, mais « approfondie » et « brillantes » ne disent pas quoi produire."
+        },
+        {
+          "id": "b",
+          "text": "A, car il laisse au modèle la liberté de trouver ce qui compte vraiment",
+          "correct": false,
+          "feedback": "Cette liberté peut servir à explorer, mais ici le besoin est connu : préparer une réunion."
+        },
+        {
+          "id": "c",
+          "text": "B, car la tâche, le nombre d'éléments et le contenu de chacun sont définis",
+          "correct": true,
+          "feedback": "Oui : on sait exactement quoi attendre et comment le vérifier."
+        },
+        {
+          "id": "d",
+          "text": "B, car il est plus long que A",
+          "correct": false,
+          "feedback": "La longueur n'est pas l'explication : c'est l'information qu'il contient."
+        }
+      ],
+      "explanation": "Le prompt B transforme un vœu en résultat **vérifiable** : trois hausses, montant, pourcentage, question. On peut contrôler chaque point avec le tableau. Le prompt A obtiendra un texte peut-être agréable, mais différent à chaque essai et difficile à juger.",
+      "trap": "Des adjectifs élogieux ne remplacent pas une description du résultat."
+    },
+    {
+      "id": "m02-n01-e05",
+      "type": "erreur",
+      "difficulty": 2,
+      "tags": [
+        "anatomie"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Ce prompt doit produire une fiche produit pour un site. Quelle ligne est impossible à appliquer sans deviner ?",
+      "artifactKind": "prompt",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Rédige une fiche produit pour la lampe décrite ci-dessous.",
+          "error": false,
+          "feedback": "La tâche est claire."
+        },
+        {
+          "id": "b",
+          "text": "Public : étudiants qui aménagent une petite chambre.",
+          "error": false,
+          "feedback": "Un contexte utile pour choisir les arguments."
+        },
+        {
+          "id": "c",
+          "text": "Longueur : 80 à 100 mots.",
+          "error": false,
+          "feedback": "Une contrainte vérifiable."
+        },
+        {
+          "id": "d",
+          "text": "Utilise le même style que d'habitude.",
+          "error": true,
+          "feedback": "Le modèle ne connaît pas tes fiches précédentes : il doit deviner."
+        },
+        {
+          "id": "e",
+          "text": "Description : [caractéristiques de la lampe]",
+          "error": false,
+          "feedback": "Les faits nécessaires sont fournis."
+        }
+      ],
+      "explanation": "« Comme d'habitude » renvoie à une connaissance que tu possèdes, mais pas le modèle. Pour corriger, décris le style (phrases courtes, tutoiement, pas de superlatifs) ou joins une fiche existante en exemple. L'implicite est difficile à repérer, car il paraît évident à celui qui écrit.",
+      "trap": "Traque les mots « habituel », « comme avant », « normal » : ils cachent presque toujours une information manquante."
+    },
+    {
+      "id": "m02-n01-e06",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "anatomie",
+        "critere"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Tu demandes : « Trie ces candidatures et garde les meilleures. » Le modèle en garde 12 sur 40. Ton collègue relance le même prompt et en obtient 7, en partie différentes.",
+      "question": "Quelle correction traite la cause du problème ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Relancer dix fois et garder les candidatures qui sortent le plus souvent",
+          "correct": false,
+          "feedback": "On obtient une moyenne de critères inconnus, sans savoir lesquels."
+        },
+        {
+          "id": "b",
+          "text": "Demander au modèle d'être plus rigoureux dans sa sélection",
+          "correct": false,
+          "feedback": "« Rigoureux » ne dit toujours pas ce qu'est une bonne candidature."
+        },
+        {
+          "id": "c",
+          "text": "Écrire les critères du poste et demander une justification pour chacun",
+          "correct": true,
+          "feedback": "Oui : la décision devient explicable et discutable."
+        },
+        {
+          "id": "d",
+          "text": "Réduire la liste à 10 candidatures par prompt",
+          "correct": false,
+          "feedback": "Le tri serait plus facile à relire, mais « meilleures » resterait indéfini."
+        }
+      ],
+      "explanation": "Le mot « meilleures » cache tous les **critères** : diplôme, expérience, disponibilité ? Sans définition, chaque passage en applique d'autres. Des critères écrits et une justification rendent le tri cohérent. Et comme une candidature concerne une personne, la décision finale doit rester humaine et respecter les règles contre les discriminations.",
+      "trap": "Une instabilité des résultats révèle souvent une consigne ouverte à plusieurs interprétations."
+    },
+    {
+      "id": "m02-n01-e07",
+      "type": "ordre",
+      "difficulty": 2,
+      "tags": [
+        "anatomie",
+        "methode"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Remets dans l'ordre une méthode simple pour écrire un prompt.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Décrire en une phrase le résultat dont on a besoin"
+        },
+        {
+          "id": "b",
+          "text": "Rassembler les informations que le modèle ne peut pas connaître"
+        },
+        {
+          "id": "c",
+          "text": "Rédiger le prompt avec son format et ses contraintes"
+        },
+        {
+          "id": "d",
+          "text": "L'essayer sur un cas réel"
+        },
+        {
+          "id": "e",
+          "text": "Corriger la partie responsable de l'écart constaté"
+        }
+      ],
+      "explanation": "On part du **résultat**, car il détermine tout le reste. On cherche ensuite ce que le modèle ignore : public, données, règles maison. Après l'essai, on ne réécrit pas tout : on identifie la brique qui explique l'écart. Cette boucle courte est plus efficace qu'une heure passée à chercher la formulation parfaite.",
+      "trap": "Écrire un long prompt sans jamais l'essayer revient à régler un instrument sans l'écouter."
+    },
+    {
+      "id": "m02-n01-e08",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "anatomie",
+        "format"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle brique manque dans ce prompt, au vu du résultat ?",
+      "artifact": {
+        "label": "Prompt et réponse",
+        "text": "Prompt : « Voici 30 avis de clients sur notre hôtel. Dis-moi quels sont les problèmes principaux. Le directeur les lira avant sa réunion de 9 h. »\n\nRéponse : six paragraphes de texte continu, exacts et bien écrits, 900 mots."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "La tâche : le modèle n'a pas compris qu'il fallait trouver des problèmes",
+          "correct": false,
+          "feedback": "Il les a bien trouvés, et le contenu est exact."
+        },
+        {
+          "id": "b",
+          "text": "Le format : rien n'indique une synthèse courte et facile à parcourir",
+          "correct": true,
+          "feedback": "Oui : le contexte le suggérait, mais rien ne le demandait clairement."
+        },
+        {
+          "id": "c",
+          "text": "Le contexte : le modèle ne sait pas qui lira le texte",
+          "correct": false,
+          "feedback": "Le lecteur et le moment sont indiqués."
+        },
+        {
+          "id": "d",
+          "text": "Les données : trente avis ne suffisent pas pour conclure",
+          "correct": false,
+          "feedback": "Rien ne permet de le dire, et les problèmes trouvés sont exacts."
+        }
+      ],
+      "explanation": "Le contenu est bon, la **forme** ne convient pas. Une phrase suffit : « Trois problèmes maximum, classés par fréquence, une ligne chacun, avec le nombre d'avis concernés. » On remarque que donner le contexte ne garantit pas que le modèle en tire toutes les conséquences : si un point est essentiel, écris-le.",
+      "trap": "Juge séparément le fond et la forme : réécrire toute la consigne alors que seul le format manque peut abîmer ce qui marchait."
+    },
+    {
+      "id": "m02-n01-e09",
+      "type": "trous",
+      "difficulty": 1,
+      "tags": [
+        "anatomie"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète la règle de relecture.",
+      "text": "Avant d'envoyer un prompt, je vérifie que la {{a}} contient un verbe précis, que le {{b}} apporte ce que le modèle ignore, et que je saurai dire si la réponse est bonne grâce à des {{c}}.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "tâche",
+            "politesse",
+            "signature"
+          ],
+          "answer": "tâche"
+        },
+        {
+          "id": "b",
+          "options": [
+            "contexte",
+            "tokenizer",
+            "titre"
+          ],
+          "answer": "contexte"
+        },
+        {
+          "id": "c",
+          "options": [
+            "critères",
+            "superlatifs",
+            "synonymes"
+          ],
+          "answer": "critères"
+        }
+      ],
+      "explanation": "Ces trois vérifications prennent dix secondes et évitent la plupart des déceptions. Le **verbe** oriente le travail, le **contexte** remplace les suppositions, et les **critères** te permettent de juger la réponse autrement qu'à l'impression.",
+      "trap": "Si tu ne sais pas dire à quoi ressemble une bonne réponse, le modèle ne pourra pas le deviner."
+    },
+    {
+      "id": "m02-n01-e10",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "anatomie",
+        "questions"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Tu prépares un prompt pour un plan de formation, mais tu n'es pas sûr de toi : tu ignores quelles informations seraient utiles au modèle.",
+      "question": "Quelle approche est la plus productive ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Envoyer une demande courte et corriger la réponse à la main",
+          "correct": false,
+          "feedback": "Cela peut dépanner, mais tu corrigeras des suppositions que quelques questions auraient évitées."
+        },
+        {
+          "id": "b",
+          "text": "Coller tous les documents disponibles, au cas où",
+          "correct": false,
+          "feedback": "Tu noies l'essentiel, tu paies plus, et le but reste flou."
+        },
+        {
+          "id": "c",
+          "text": "Attendre d'avoir toutes les informations avant de commencer",
+          "correct": false,
+          "feedback": "Tu risques d'attendre longtemps des informations dont tu n'auras pas besoin."
+        },
+        {
+          "id": "d",
+          "text": "Demander au modèle de te poser les questions nécessaires avant de rédiger",
+          "correct": true,
+          "feedback": "Oui : il sait souvent quelles informations un tel plan exige, et tu gardes les décisions."
+        }
+      ],
+      "explanation": "« Avant de rédiger, pose-moi les cinq questions dont les réponses changeraient le plus ton plan. » Cette phrase inverse les rôles : le modèle aide à construire la **spécification**. Dans une application automatique, où personne ne peut répondre, il faut au contraire prévoir ces informations d'avance.",
+      "trap": "Les questions du modèle sont une aide, pas une liste complète : ajoute les contraintes que toi seul connais."
+    },
+    {
+      "id": "m02-n01-e11",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "anatomie",
+        "criteres"
+      ],
+      "multiple": true,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quels critères de réussite peut-on vérifier sans discussion ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "« Chaque recommandation cite une ligne du tableau »",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "« Le texte contient au plus 120 mots »",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "« Les trois dates du document apparaissent »",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "« Le ton est vraiment inspirant »",
+          "correct": false,
+          "feedback": "Deux lecteurs honnêtes peuvent être en désaccord."
+        },
+        {
+          "id": "e",
+          "text": "« La réponse est de bonne qualité »",
+          "correct": false,
+          "feedback": "C'est un souhait général, pas un critère."
+        }
+      ],
+      "explanation": "Un critère **observable** peut être contrôlé par une autre personne, ou même par un programme, avec le même verdict. Les qualités comme le ton restent importantes, mais il faut les traduire : « phrases de moins de vingt mots, un exemple concret par idée ». Ces critères serviront aussi de base à tes tests.",
+      "trap": "Si deux personnes ne notent pas la réponse de la même façon, le critère est à préciser."
+    }
+  ]
+}

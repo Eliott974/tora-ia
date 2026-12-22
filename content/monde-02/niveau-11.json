@@ -1,0 +1,659 @@
+{
+  "id": "m02-n11",
+  "world": 2,
+  "number": 11,
+  "title": "Boss : Prompts",
+  "boss": true,
+  "card": {
+    "lines": [
+      "Ce boss mélange tout le monde 2 : clarté, rôles, exemples, balises, formats, raisonnement, chaînes et tests.",
+      "Il faut **80 % de bonnes réponses** pour ouvrir le monde 3. Tu peux le retenter autant de fois que tu veux.",
+      "Réflexe 1 : quelle information manque au modèle pour réussir ?",
+      "Réflexe 2 : comment saurai-je que la réponse est bonne ?",
+      "Réflexe 3 : que se passe-t-il dans les cas limites ?",
+      "Réflexe 4 : quelle est la solution la plus simple qui suffit, d'après mes tests ?"
+    ],
+    "example": "« Le modèle oublie parfois la conclusion » : avant d'écrire « N'OUBLIE PAS », vérifie si le format demandé contient bien une place pour elle."
+  },
+  "exercises": [
+    {
+      "id": "m02-n11-e01",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "criteres"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Tu demandes : « Choisis les dix meilleures photos de ce catalogue pour la page d'accueil. » Les choix changent à chaque essai, et l'équipe n'est jamais d'accord avec le résultat.",
+      "question": "Quelle est la première chose à faire ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lancer l'analyse avec un modèle plus puissant, capable de mieux juger la beauté",
+          "correct": false,
+          "feedback": "Il ne connaîtra pas davantage les attentes de l'équipe."
+        },
+        {
+          "id": "b",
+          "text": "Retenir les photos qui reviennent le plus souvent sur vingt essais",
+          "correct": false,
+          "feedback": "Tu obtiens une préférence moyenne du modèle, pas celle dont la page a besoin."
+        },
+        {
+          "id": "c",
+          "text": "Faire préciser par l'équipe ce qu'est une bonne photo pour cette page",
+          "correct": true,
+          "feedback": "Oui : public, message, format, sujets à éviter. Le désaccord est d'abord humain."
+        },
+        {
+          "id": "d",
+          "text": "Demander seulement cinq photos, pour réduire les désaccords",
+          "correct": false,
+          "feedback": "Moins de choix, mais toujours aucun critère."
+        }
+      ],
+      "explanation": "Le modèle ne peut pas appliquer un critère que l'équipe n'a pas **formulé**. Les variations et les désaccords ont la même cause : « meilleures » n'est pas défini. Quelques critères et deux ou trois exemples acceptés et refusés, avec la raison, donneront plus que n'importe quel changement de modèle.",
+      "trap": "Quand personne n'est d'accord sur le résultat, le problème est dans la demande avant d'être dans le prompt."
+    },
+    {
+      "id": "m02-n11-e02",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "few-shot"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Les résumés demandés doivent faire « 3 phrases ». Pourquoi en font-ils toujours 6 ou 7 ?",
+      "artifact": {
+        "label": "Prompt (extrait)",
+        "text": "Résume chaque texte en 3 phrases.\n\nExemple 1 : [texte] → [résumé de 6 phrases]\nExemple 2 : [texte] → [résumé de 7 phrases]\n\nÀ toi : [texte]"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Le modèle ne sait pas compter les phrases",
+          "correct": false,
+          "feedback": "Trois phrases sont à sa portée ; il suit ici un autre signal."
+        },
+        {
+          "id": "b",
+          "text": "Les exemples contredisent la consigne, et il imite leur longueur",
+          "correct": true,
+          "feedback": "Oui : deux exemples concordants pèsent lourd."
+        },
+        {
+          "id": "c",
+          "text": "Le texte source est trop long pour tenir en 3 phrases",
+          "correct": false,
+          "feedback": "On peut toujours choisir l'essentiel, et la longueur obtenue est celle des exemples."
+        },
+        {
+          "id": "d",
+          "text": "La limite de sortie est réglée trop haut",
+          "correct": false,
+          "feedback": "Une limite haute autorise plus de texte, mais ne pousse pas à en écrire."
+        }
+      ],
+      "explanation": "Les exemples **montrent** ce que la consigne décrit. S'ils se contredisent, le modèle suit souvent ce qu'il voit. On corrige les exemples eux-mêmes : trois phrases chacun. C'est aussi un rappel utile : après avoir changé une consigne, il faut mettre à jour les exemples.",
+      "trap": "Quand une consigne claire n'est pas suivie, cherche dans le prompt ce qui montre le contraire."
+    },
+    {
+      "id": "m02-n11-e03",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "systeme"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle ligne de ce prompt système crée un risque que le prompt ne peut pas maîtriser ?",
+      "artifactKind": "systeme",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Tu aides les abonnés à comprendre leur facture.",
+          "error": false,
+          "feedback": "Une mission claire et limitée."
+        },
+        {
+          "id": "b",
+          "text": "Appuie-toi sur la facture fournie et cite la ligne concernée.",
+          "error": false,
+          "feedback": "La réponse est vérifiable."
+        },
+        {
+          "id": "c",
+          "text": "Tu peux accorder un geste commercial, sans jamais dépasser 20 €.",
+          "error": true,
+          "feedback": "Un plafond d'argent doit être imposé par l'application : un utilisateur habile peut faire céder une consigne."
+        },
+        {
+          "id": "d",
+          "text": "Si la question concerne un autre sujet, oriente vers l'accueil.",
+          "error": false,
+          "feedback": "Une limite avec une alternative."
+        }
+      ],
+      "explanation": "Tant que l'assistant **explique**, une consigne suffit souvent. Dès qu'il **agit** ou engage de l'argent, la limite doit être dans le code : plafond, nombre de gestes par client, validation au-delà. La phrase peut rester pour guider le modèle, mais elle ne doit pas être la seule protection.",
+      "trap": "Demande-toi ce que ferait la personne la plus maligne et la plus insistante face à cette règle."
+    },
+    {
+      "id": "m02-n11-e04",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "balises"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Pourquoi nommer une balise `<contrat_2023>` plutôt que `<a>` ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Les noms longs ont plus de poids dans le calcul d'attention",
+          "correct": false,
+          "feedback": "Ce n'est pas la longueur qui compte."
+        },
+        {
+          "id": "b",
+          "text": "Les balises d'une seule lettre sont interdites par les API",
+          "correct": false,
+          "feedback": "Elles sont acceptées, simplement moins claires."
+        },
+        {
+          "id": "c",
+          "text": "Le modèle vérifie grâce au nom que le contrat date bien de 2023",
+          "correct": false,
+          "feedback": "Un nom de balise ne vérifie rien : il décrit seulement."
+        },
+        {
+          "id": "d",
+          "text": "Le nom décrit le contenu et permet d'y faire référence sans ambiguïté",
+          "correct": true,
+          "feedback": "Oui, pour le modèle comme pour la personne qui relira le prompt."
+        }
+      ],
+      "explanation": "« Relève dans `<contrat_2023>` les clauses absentes de `<contrat_2025>` » se comprend immédiatement. Avec `<a>` et `<b>`, il faut mémoriser une correspondance, source d'erreur quand le prompt grandit. Un bon nom est une petite dose de **contexte** gratuite.",
+      "trap": "Un nom clair ne compense pas un contenu mal placé : vérifie que chaque balise contient bien ce qu'elle annonce."
+    },
+    {
+      "id": "m02-n11-e05",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "format"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un programme doit enregistrer automatiquement la gravité d'un incident. Quelle sortie choisir ?",
+      "a": {
+        "label": "Sortie A",
+        "text": "{ \"gravite\": \"faible\" | \"moyenne\" | \"haute\" | \"indeterminee\" }"
+      },
+      "b": {
+        "label": "Sortie B",
+        "text": "« Décris la gravité de l'incident avec tes propres mots, en une phrase nuancée. »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B, car une phrase nuancée contient plus d'informations",
+          "correct": false,
+          "feedback": "C'est utile pour une personne ; le programme, lui, ne saura pas quoi enregistrer."
+        },
+        {
+          "id": "b",
+          "text": "A, car les valeurs sont connues d'avance et l'incertitude a sa place",
+          "correct": true,
+          "feedback": "Oui : le programme peut trier, compter et alerter."
+        },
+        {
+          "id": "c",
+          "text": "B, car une liste fermée empêche le modèle de réfléchir",
+          "correct": false,
+          "feedback": "Il peut analyser avant de choisir ; la liste ne limite que la réponse finale."
+        },
+        {
+          "id": "d",
+          "text": "A, car la gravité choisie sera toujours exacte",
+          "correct": false,
+          "feedback": "Le format est sûr, mais le jugement doit encore être évalué."
+        }
+      ],
+      "explanation": "Quand le destinataire est un programme, on privilégie un petit nombre de valeurs **stables**, avec une issue (« indeterminee »). Si la nuance est utile à une personne, on ajoute un second champ « commentaire ». Chaque destinataire reçoit alors ce qui lui convient.",
+      "trap": "N'oblige pas un seul champ à servir deux lecteurs différents."
+    },
+    {
+      "id": "m02-n11-e06",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "raisonnement",
+        "json"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un assistant classe des réclamations complexes. Avec un JSON contenant seulement « categorie », il atteint 81 %. En ajoutant avant ce champ un champ « indices » de deux lignes, il atteint 90 %, pour un coût un peu plus élevé.",
+      "question": "Comment expliques-tu ce gain ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un JSON à deux champs est mieux compris par le modèle qu'un JSON à un seul champ",
+          "correct": false,
+          "feedback": "Le nombre de champs n'est pas en cause : c'est leur contenu et leur ordre."
+        },
+        {
+          "id": "b",
+          "text": "Le hasard, car un changement de format ne peut pas agir sur l'exactitude",
+          "correct": false,
+          "feedback": "Neuf points d'écart méritent une explication, et ce changement n'est pas qu'une mise en forme."
+        },
+        {
+          "id": "c",
+          "text": "Relever les indices d'abord donne au modèle de quoi choisir la catégorie",
+          "correct": true,
+          "feedback": "Oui : c'est un petit raisonnement placé avant la réponse."
+        },
+        {
+          "id": "d",
+          "text": "Le modèle a appris des premières réclamations traitées pendant le test",
+          "correct": false,
+          "feedback": "Aucun apprentissage n'a lieu entre les appels."
+        }
+      ],
+      "explanation": "Le champ « indices » joue le rôle d'un **brouillon** : il inscrit dans le contexte les éléments utiles avant la décision. Placé après, il n'aurait servi qu'à justifier. On vérifie que le gain se confirme sur de nouveaux cas, puis on décide si le surcoût en vaut la peine.",
+      "trap": "Avant d'activer un long raisonnement, essaie un court champ d'analyse : il suffit parfois."
+    },
+    {
+      "id": "m02-n11-e07",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "few-shot"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Dix exemples presque identiques sont plus utiles que quatre exemples très différents.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Le modèle ne retient que les quatre premiers exemples d'un prompt, quel que soit leur nombre total.",
+          "correct": false,
+          "feedback": "Il n'existe pas de limite de ce type."
+        },
+        {
+          "id": "b",
+          "text": "Des exemples variés couvrent plus de situations et montrent ce qui est vraiment commun.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Les exemples identiques sont automatiquement supprimés avant la lecture par le modèle.",
+          "correct": false,
+          "feedback": "Rien n'est supprimé : ils sont tous lus, et payés."
+        }
+      ],
+      "explanation": "La valeur d'un exemple vient de ce qu'il apporte de **nouveau**. Dix exemples semblables répètent la même leçon et peuvent faire croire que tout doit y ressembler. Quatre exemples bien choisis montrent les catégories, un cas limite et un cas sans réponse.",
+      "trap": "Avant d'ajouter un exemple, demande-toi quelle erreur observée il doit éviter."
+    },
+    {
+      "id": "m02-n11-e08",
+      "type": "ordre",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "demarche"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Ton prompt échoue sur certains cas. Remets dans l'ordre la démarche la plus efficace.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Lire une vingtaine d'échecs"
+        },
+        {
+          "id": "b",
+          "text": "Les regrouper par type d'erreur"
+        },
+        {
+          "id": "c",
+          "text": "Choisir le type le plus fréquent ou le plus grave"
+        },
+        {
+          "id": "d",
+          "text": "Tester une correction ciblée sur ce type"
+        },
+        {
+          "id": "e",
+          "text": "Vérifier l'absence de régression sur tous les autres cas"
+        }
+      ],
+      "explanation": "Lire les échecs **avant** de corriger évite de réparer un problème imaginaire. Les regrouper montre que vingt erreurs viennent souvent de deux ou trois causes. On traite la plus importante, puis on relance l'ensemble. Le cycle recommence avec le type suivant.",
+      "trap": "Corriger les échecs un par un, dans l'ordre où ils arrivent, mène tout droit à l'empilement de règles."
+    },
+    {
+      "id": "m02-n11-e09",
+      "type": "relier",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "remedes"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque problème au premier remède à essayer.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Le ton n'est jamais le bon malgré la description",
+          "right": "Ajouter des exemples variés"
+        },
+        {
+          "id": "b",
+          "left": "Le modèle répond au texte à traduire",
+          "right": "Délimiter le texte et préciser que c'est une donnée"
+        },
+        {
+          "id": "c",
+          "left": "Un champ est rempli alors que l'information manque",
+          "right": "Autoriser une valeur « absent »"
+        },
+        {
+          "id": "d",
+          "left": "Une longue tâche échoue sans qu'on sache où",
+          "right": "Découper en étapes contrôlables"
+        }
+      ],
+      "explanation": "Chaque technique répond à un **problème précis**. Les exemples montrent ce qui se décrit mal, les balises séparent, la valeur « absent » ouvre une issue et le chaînage rend l'erreur visible. Partir du problème, plutôt que de la technique à la mode, évite des prompts inutilement compliqués.",
+      "trap": "Une technique appliquée sans problème identifié ajoute de la complexité, pas de la qualité."
+    },
+    {
+      "id": "m02-n11-e10",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "chainage"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Une chaîne de 4 étapes réussit chacune à 95 %, et toutes sont nécessaires. Quel est le taux de réussite global, environ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 65 %",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 81 %",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "≈ 91 %",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 95 %",
+          "correct": false
+        }
+      ],
+      "explanation": "0,95 × 0,95 = 0,9025, et 0,9025 × 0,9025 ≈ **0,81**. Près d'un traitement sur cinq échoue donc, alors que chaque étape semble bonne. Un contrôle avec une relance sur l'étape la plus fragile peut faire remonter fortement ce taux.",
+      "trap": "« Chaque étape marche à 95 % » n'est pas une bonne nouvelle tant qu'on n'a pas multiplié."
+    },
+    {
+      "id": "m02-n11-e11",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "systeme"
+      ],
+      "multiple": true,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelles affirmations sur le prompt système sont exactes ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Il convient aux règles qui valent pour toutes les conversations",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Son contenu peut finir par être révélé à un utilisateur",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Il rend impossible tout contournement des règles",
+          "correct": false,
+          "feedback": "Il les renforce, sans constituer un verrou."
+        },
+        {
+          "id": "d",
+          "text": "Il ajoute au modèle des connaissances durables",
+          "correct": false,
+          "feedback": "Il agit seulement dans le contexte de chaque appel."
+        }
+      ],
+      "explanation": "Le prompt système est l'endroit naturel des règles **durables** et bénéficie d'une priorité dans l'interprétation. Mais il reste du texte dans le contexte : il peut fuiter, être contourné, et n'enseigne rien durablement. On n'y place donc ni secret, ni seule protection d'une action sensible.",
+      "trap": "Priorité n'est pas synonyme de garantie."
+    },
+    {
+      "id": "m02-n11-e12",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "versions"
+      ],
+      "volatile": true,
+      "source": "https://platform.claude.com/docs/en/about-claude/models/model-ids-and-versions",
+      "verifiedAt": "2026-12-22",
+      "scenario": "Depuis hier, un assistant répond par des textes deux fois plus longs. Personne n'a modifié le prompt. Le journal montre que le nom du modèle utilisé, « dernière version », n'a pas changé non plus.",
+      "question": "Quelle est la piste la plus probable ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le prompt s'est dégradé à force d'être utilisé",
+          "correct": false,
+          "feedback": "Un texte ne s'use pas."
+        },
+        {
+          "id": "b",
+          "text": "Les utilisateurs posent tous des questions plus complexes depuis hier",
+          "correct": false,
+          "feedback": "Possible en partie, mais peu probable du jour au lendemain sur tout le trafic."
+        },
+        {
+          "id": "c",
+          "text": "« Dernière version » désigne maintenant un autre modèle",
+          "correct": true,
+          "feedback": "Oui : le nom est resté le même, mais ce qu'il désigne a pu changer."
+        },
+        {
+          "id": "d",
+          "text": "Le cache de prompt renvoie d'anciennes réponses plus longues",
+          "correct": false,
+          "feedback": "Il réutilise des calculs d'entrée, pas des réponses."
+        }
+      ],
+      "explanation": "Un nom général peut pointer vers un **nouveau modèle** sans prévenir ton équipe. On compare en rejouant le jeu de tests avec la version précise d'avant et celle d'aujourd'hui. Ensuite, on fixe en production un identifiant qui désigne une version **figée** (la documentation du fournisseur dit lesquels le sont) et on ne change qu'après un test réussi.",
+      "trap": "« Nous n'avons rien changé » ne suffit pas : cherche ce qui a pu changer autour de toi."
+    },
+    {
+      "id": "m02-n11-e13",
+      "type": "trous",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "synthese"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète la synthèse du monde 2.",
+      "text": "Un prompt est une {{a}} que l'on teste. Les {{b}} montrent ce qui se décrit mal. Un {{c}} contrôle la forme d'une sortie, jamais sa vérité. Après chaque changement, on cherche les {{d}}.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "spécification",
+            "formule magique",
+            "garantie"
+          ],
+          "answer": "spécification"
+        },
+        {
+          "id": "b",
+          "options": [
+            "exemples",
+            "majuscules",
+            "promesses"
+          ],
+          "answer": "exemples"
+        },
+        {
+          "id": "c",
+          "options": [
+            "schéma",
+            "rôle",
+            "titre"
+          ],
+          "answer": "schéma"
+        },
+        {
+          "id": "d",
+          "options": [
+            "régressions",
+            "synonymes",
+            "compliments"
+          ],
+          "answer": "régressions"
+        }
+      ],
+      "explanation": "Tout le monde 2 tient dans cette idée : on **décrit** un travail, on **montre** ce qu'on attend, on **contrôle** ce qui peut l'être et on **mesure** avant de décider. Les techniques passeront, cette méthode restera valable avec les prochains modèles.",
+      "trap": "Un bon ingénieur de prompts ne se reconnaît pas à ses formules, mais à ses tests."
+    },
+    {
+      "id": "m02-n11-e14",
+      "type": "comparaison",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "strategie"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Il faut produire 2 000 fiches à partir de documents hétérogènes. Quelle stratégie est la plus solide ?",
+      "a": {
+        "label": "Stratégie A",
+        "text": "Écrire un long prompt détaillé, lancer les 2 000 fiches, puis corriger celles que les lecteurs signalent."
+      },
+      "b": {
+        "label": "Stratégie B",
+        "text": "Tester sur 40 documents variés, corriger, vérifier sur 20 nouveaux, puis lancer par lots en contrôlant un échantillon."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car un prompt assez détaillé rend les tests inutiles",
+          "correct": false,
+          "feedback": "Même un bon prompt rencontre des documents imprévus."
+        },
+        {
+          "id": "b",
+          "text": "A, car les lecteurs sont les mieux placés pour repérer les erreurs",
+          "correct": false,
+          "feedback": "Ils en verront certaines, trop tard, et d'autres passeront inaperçues."
+        },
+        {
+          "id": "c",
+          "text": "B, car 60 tests garantissent l'exactitude des 2 000 fiches",
+          "correct": false,
+          "feedback": "Ils réduisent le risque ; c'est pourquoi un échantillon est encore contrôlé ensuite."
+        },
+        {
+          "id": "d",
+          "text": "B, car les défauts sont trouvés avant de se répéter 2 000 fois",
+          "correct": true,
+          "feedback": "Oui : l'erreur coûte moins cher sur 40 documents que sur l'ensemble."
+        }
+      ],
+      "explanation": "Le coût d'une erreur grandit avec le **volume**. On apprend donc sur peu de documents variés, on confirme sur des documents nouveaux, puis on augmente progressivement. Le contrôle d'un échantillon pendant la production détecte les surprises, comme un type de document jamais vu.",
+      "trap": "Lancer tout d'un coup est tentant quand la démonstration est réussie : une démonstration n'est pas un test."
+    },
+    {
+      "id": "m02-n11-e15",
+      "type": "diagnostic",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "chaine"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Cette chaîne donne parfois un mauvais conseil. Quelle correction est la mieux ciblée ?",
+      "artifact": {
+        "label": "Trace d'un cas en échec",
+        "text": "Message client : « Mon colis n'est PAS arrivé cassé, il n'est pas arrivé du tout. »\n\n1. Classement : « colis endommagé »\n2. Règle trouvée : « colis endommagé : demander une photo »\n3. Réponse : « Pouvez-vous nous envoyer une photo du colis ? »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Réécrire le ton de l'étape 3, qui paraît peu attentive au client",
+          "correct": false,
+          "feedback": "Elle applique correctement la règle reçue."
+        },
+        {
+          "id": "b",
+          "text": "Supprimer la règle « demander une photo » de la base",
+          "correct": false,
+          "feedback": "Elle est utile pour les colis réellement endommagés."
+        },
+        {
+          "id": "c",
+          "text": "Ajouter une quatrième étape qui présente des excuses au client",
+          "correct": false,
+          "feedback": "Le conseil resterait mauvais, avec des excuses en plus."
+        },
+        {
+          "id": "d",
+          "text": "Améliorer l'étape 1 avec des exemples de ce type et ajouter ce cas aux tests",
+          "correct": true,
+          "feedback": "Oui : c'est la première sortie fausse, et tout le reste en découle."
+        }
+      ],
+      "explanation": "La trace se lit de haut en bas : la première erreur est le **classement**, trompé par la négation et le mot « cassé ». On ajoute des exemples proches (« pas cassé », « jamais reçu ») et on conserve ce message dans le jeu de tests. Les étapes 2 et 3 n'ont rien à se reprocher.",
+      "trap": "Dans une chaîne, corrige la cause à la source : les étapes suivantes redeviendront justes d'elles-mêmes."
+    }
+  ]
+}

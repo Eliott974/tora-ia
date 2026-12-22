@@ -1,0 +1,468 @@
+{
+  "id": "m02-n10",
+  "world": 2,
+  "number": 10,
+  "title": "Itérer et versionner",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Un prompt en production se gère comme un **logiciel** : versions, tests, retour en arrière.",
+      "Constitue un **jeu de tests** : cas courants, cas difficiles, erreurs passées, avec ce qu'on attend de chacun.",
+      "Change **une seule chose à la fois**, sinon tu ne sauras pas ce qui a agi.",
+      "Compare l'ancienne et la nouvelle version sur les **mêmes cas**, plusieurs fois si les réponses varient.",
+      "Une **régression** est un cas qui marchait et ne marche plus : cherche-la après chaque changement.",
+      "Note pour chaque version : la date, l'auteur, la raison, le modèle utilisé et les résultats.",
+      "Garde quelques cas de côté, jamais utilisés pour régler le prompt : ils disent s'il marche vraiment ailleurs."
+    ],
+    "example": "v12, 4 mars : « ajout de la valeur ABSENTE pour les dates manquantes ». Résultat : 46/50 → 49/50, aucune régression. Modèle inchangé."
+  },
+  "exercises": [
+    {
+      "id": "m02-n10-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "iteration"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Tu modifies un prompt et la réponse que tu regardes est meilleure. Que peux-tu en conclure ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "La nouvelle version est meilleure et peut être mise en service",
+          "correct": false,
+          "feedback": "Un seul cas ne dit rien des autres, ni des régressions possibles."
+        },
+        {
+          "id": "b",
+          "text": "L'ancienne version était mauvaise, puisqu'elle a été améliorée",
+          "correct": false,
+          "feedback": "Elle était peut-être meilleure sur la majorité des cas."
+        },
+        {
+          "id": "c",
+          "text": "Presque rien : il faut comparer les versions sur un ensemble de cas",
+          "correct": true,
+          "feedback": "Oui : le hasard et le choix de l'exemple peuvent expliquer la différence."
+        },
+        {
+          "id": "d",
+          "text": "Le modèle a appris de la première réponse",
+          "correct": false,
+          "feedback": "Rien n'est appris d'un appel à l'autre."
+        }
+      ],
+      "explanation": "On a tendance à tester sur le cas qui nous agaçait : il progresse, et on s'arrête là. Mais la même modification a pu casser trois autres cas. Un **jeu de tests**, même de vingt exemples, change la conversation : on passe de « je trouve ça mieux » à « 18 sur 20 au lieu de 15 ».",
+      "trap": "Le dernier exemple regardé pèse trop dans notre jugement : c'est humain, et c'est à cela que servent les tests."
+    },
+    {
+      "id": "m02-n10-e02",
+      "type": "ordre",
+      "difficulty": 2,
+      "tags": [
+        "iteration",
+        "methode"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Remets dans l'ordre un cycle d'amélioration d'un prompt.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Mesurer la version actuelle sur le jeu de tests"
+        },
+        {
+          "id": "b",
+          "text": "Choisir un type d'erreur à corriger"
+        },
+        {
+          "id": "c",
+          "text": "Modifier un seul élément du prompt"
+        },
+        {
+          "id": "d",
+          "text": "Relancer tout le jeu de tests"
+        },
+        {
+          "id": "e",
+          "text": "Adopter la version si elle progresse sans régression importante"
+        }
+      ],
+      "explanation": "Sans mesure de **départ**, impossible de parler de progrès. On vise ensuite une famille d'erreurs, on fait une modification ciblée et on relance **tout** le jeu, pas seulement les cas corrigés. La décision finale s'appuie sur le bilan complet, régressions comprises.",
+      "trap": "Relancer uniquement les cas en échec est rapide, et c'est exactement comme cela qu'on rate les régressions."
+    },
+    {
+      "id": "m02-n10-e03",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "iteration",
+        "regression"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Que décides-tu d'après ce tableau ?",
+      "artifact": {
+        "label": "Résultats par version",
+        "text": "Cas testés           v7        v8\nQuestions simples   28/30     30/30\nQuestions pièges     9/10      4/10\nTotal               37/40     34/40"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Adopter v8, car elle réussit toutes les questions simples",
+          "correct": false,
+          "feedback": "Elle perd cinq questions pièges, et le total recule."
+        },
+        {
+          "id": "b",
+          "text": "Rejeter v8 et abandonner l'idée qui la motivait",
+          "correct": false,
+          "feedback": "L'idée a un effet positif sur les cas simples : elle mérite d'être comprise."
+        },
+        {
+          "id": "c",
+          "text": "Retirer les questions pièges du test, car elles faussent la comparaison",
+          "correct": false,
+          "feedback": "Elles révèlent justement un problème réel."
+        },
+        {
+          "id": "d",
+          "text": "Garder v7 et étudier les cinq cas pièges que v8 a fait échouer",
+          "correct": true,
+          "feedback": "Oui : on évite la régression et on cherche à conserver le gain."
+        }
+      ],
+      "explanation": "Le détail par **catégorie** raconte l'histoire : v8 est plus à l'aise dans le cas normal et moins prudente ailleurs. Peut-être que la nouvelle consigne pousse à répondre trop vite. En lisant les cinq échecs, on peut souvent trouver une version 9 qui réunit les deux avantages.",
+      "trap": "Ne supprime jamais un test parce qu'il gêne : corrige-le s'il est faux, sinon écoute-le."
+    },
+    {
+      "id": "m02-n10-e04",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "iteration",
+        "version"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Quand le fournisseur change de modèle, un prompt déjà testé n'a pas besoin de l'être à nouveau.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Le prompt doit être entièrement réécrit à chaque nouvelle version du modèle.",
+          "correct": false,
+          "feedback": "Souvent, il fonctionne encore ou demande peu de retouches : le test le dira."
+        },
+        {
+          "id": "b",
+          "text": "Un autre modèle peut interpréter différemment les mêmes consignes.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Les anciens prompts sont automatiquement refusés par les nouveaux modèles.",
+          "correct": false,
+          "feedback": "Ils sont acceptés, et c'est bien le piège : tout semble marcher."
+        }
+      ],
+      "explanation": "Un prompt est réglé **pour** un comportement donné. Un nouveau modèle peut suivre les consignes plus à la lettre, changer de longueur ou de format. On note donc toujours le modèle à côté de la version du prompt, et on relance le jeu de tests avant de basculer.",
+      "trap": "Si tu peux choisir une version précise du modèle, fais-le en production : tu décideras du moment du changement."
+    },
+    {
+      "id": "m02-n10-e05",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "iteration",
+        "retour-arriere"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Vendredi à 17 h, une nouvelle version du prompt est en service. À 17 h 20, plusieurs clients reçoivent des réponses dans la mauvaise langue. L'ancienne version est archivée.",
+      "question": "Que fais-tu en premier ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chercher la cause dans le prompt et corriger directement en production",
+          "correct": false,
+          "feedback": "Pendant ce temps, d'autres clients sont touchés, et une correction pressée peut aggraver la situation."
+        },
+        {
+          "id": "b",
+          "text": "Attendre lundi pour en parler avec toute l'équipe",
+          "correct": false,
+          "feedback": "Le problème touche des clients maintenant, et une solution existe déjà."
+        },
+        {
+          "id": "c",
+          "text": "Ajouter « Réponds toujours en français » à la première ligne",
+          "correct": false,
+          "feedback": "Et les clients qui écrivent dans une autre langue ?"
+        },
+        {
+          "id": "d",
+          "text": "Remettre l'ancienne version, puis étudier le problème au calme",
+          "correct": true,
+          "feedback": "Oui : on protège d'abord les utilisateurs, on comprend ensuite."
+        }
+      ],
+      "explanation": "Le **retour en arrière** est la réponse la plus rapide et la plus sûre, à condition d'avoir gardé la version précédente et de savoir la réactiver. Ensuite, les conversations concernées deviennent de nouveaux cas de test. Et on évite les mises en service juste avant une absence de l'équipe.",
+      "trap": "Une version archivée que personne ne sait remettre en place n'est pas un vrai filet de sécurité."
+    },
+    {
+      "id": "m02-n10-e06",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "iteration",
+        "surapprentissage"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle équipe peut avoir le plus confiance dans son prompt ?",
+      "a": {
+        "label": "Équipe A",
+        "text": "50 cas de test. Après trois semaines de réglages sur ces 50 cas : 50/50."
+      },
+      "b": {
+        "label": "Équipe B",
+        "text": "50 cas pour régler le prompt : 47/50. Puis 30 nouveaux cas jamais vus : 28/30."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car un score parfait prouve que toutes les erreurs sont corrigées",
+          "correct": false,
+          "feedback": "Toutes celles de ces 50 cas, peut-être ; les autres restent inconnues."
+        },
+        {
+          "id": "b",
+          "text": "B, car le résultat est confirmé sur des cas non utilisés pour les réglages",
+          "correct": true,
+          "feedback": "Oui : c'est l'indication la plus proche de l'usage réel."
+        },
+        {
+          "id": "c",
+          "text": "A, car trois semaines de travail valent mieux qu'un test rapide",
+          "correct": false,
+          "feedback": "Le temps passé ne dit rien du résultat sur de nouveaux cas."
+        },
+        {
+          "id": "d",
+          "text": "Aucune, car 80 cas ne suffisent jamais à juger un prompt",
+          "correct": false,
+          "feedback": "Un plus grand nombre serait plus précis, mais ces résultats sont déjà instructifs."
+        }
+      ],
+      "explanation": "À force de corriger pour cinquante cas, on finit par écrire des règles qui ne servent qu'à eux. On appelle cela le **surajustement**. Des cas mis de côté jouent le rôle d'un examen avec un sujet inconnu. S'ils servent à leur tour aux réglages, il faut en trouver de nouveaux.",
+      "trap": "Un score parfait doit éveiller ta curiosité : les tests sont peut-être trop faciles, ou trop connus."
+    },
+    {
+      "id": "m02-n10-e07",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "iteration",
+        "journal"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Voici la fiche d'une nouvelle version de prompt. Quelle ligne empêchera de comprendre plus tard ce qui a changé ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Version : 14, le 12 mai, par l'équipe support",
+          "error": false,
+          "feedback": "Quand et qui : utile pour poser une question."
+        },
+        {
+          "id": "b",
+          "text": "Modèle : celui utilisé en production, version exacte notée",
+          "error": false,
+          "feedback": "Indispensable pour comparer."
+        },
+        {
+          "id": "c",
+          "text": "Changement : « diverses améliorations »",
+          "error": true,
+          "feedback": "Impossible de savoir ce qui a été modifié, ni pourquoi."
+        },
+        {
+          "id": "d",
+          "text": "Résultats : 44/50 → 47/50, un cas en recul (n° 31)",
+          "error": false,
+          "feedback": "Le bilan complet, avec la régression."
+        }
+      ],
+      "explanation": "Dans trois mois, quelqu'un demandera pourquoi une consigne existe. « Diverses améliorations » ne répondra pas. Une bonne note tient en une phrase : « Ajout d'une limite de 120 mots, car les réponses étaient coupées sur mobile. » La **raison** est plus précieuse que le changement lui-même, visible en comparant les versions.",
+      "trap": "Une modification sans raison notée deviendra une règle que personne n'osera supprimer."
+    },
+    {
+      "id": "m02-n10-e08",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "iteration",
+        "hasard"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un prompt réussit 90 % du temps, avec une part de hasard. Tu le testes sur 20 cas. Combien d'échecs attends-tu en moyenne ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "0 échec",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 2 échecs",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "≈ 5 échecs",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 9 échecs",
+          "correct": false
+        }
+      ],
+      "explanation": "10 % de 20 = **2 échecs** en moyenne. D'un essai à l'autre, on peut facilement en observer 1 ou 4, sans que rien n'ait changé. Passer de 18 à 19 réussites sur 20 ne prouve donc pas un progrès. Pour départager deux versions proches, il faut plus de cas, ou plusieurs passages par cas.",
+      "trap": "Une différence d'un ou deux cas sur vingt est souvent du bruit : ne célèbre pas trop vite."
+    },
+    {
+      "id": "m02-n10-e09",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "iteration",
+        "jeu-de-tests"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle est la meilleure source pour enrichir un jeu de tests ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Des questions inventées par le modèle, car elles sont variées et rapides à produire",
+          "correct": false,
+          "feedback": "Elles complètent utilement, mais manquent souvent des maladresses réelles."
+        },
+        {
+          "id": "b",
+          "text": "Les cas que le prompt réussit déjà, pour garder un score élevé",
+          "correct": false,
+          "feedback": "Ils protègent contre les régressions, mais n'apprennent rien de nouveau."
+        },
+        {
+          "id": "c",
+          "text": "Les échecs observés en usage réel, une fois rendus anonymes",
+          "correct": true,
+          "feedback": "Oui : ils représentent exactement ce qui pose problème."
+        },
+        {
+          "id": "d",
+          "text": "Les exemples déjà présents dans le prompt",
+          "correct": false,
+          "feedback": "Le modèle a la réponse sous les yeux : le test ne mesurerait rien."
+        }
+      ],
+      "explanation": "Chaque échec réel est un cadeau : il montre une situation que personne n'avait prévue. On retire les données personnelles, on écrit la **réponse attendue** et on l'ajoute au jeu. On garde aussi une base de cas courants, pour surveiller les régressions et respecter la répartition réelle des demandes.",
+      "trap": "Ne mets jamais un exemple du prompt dans le jeu de tests : c'est donner le sujet avec le corrigé."
+    },
+    {
+      "id": "m02-n10-e10",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "iteration",
+        "changements"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Modifier trois consignes en même temps fait gagner du temps, puisqu'un seul test suffit.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Si le score change, on ne saura pas laquelle a aidé ou nui.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Un prompt ne peut techniquement recevoir qu'une seule modification par version enregistrée.",
+          "correct": false,
+          "feedback": "Rien ne l'empêche ; c'est l'interprétation des résultats qui en souffre."
+        },
+        {
+          "id": "c",
+          "text": "Trois modifications s'annulent toujours, et le score reste donc identique.",
+          "correct": false,
+          "feedback": "Elles peuvent se renforcer, se gêner ou n'avoir aucun effet."
+        }
+      ],
+      "explanation": "Imagine un score stable : une consigne a peut-être fait gagner cinq cas et une autre en a fait perdre cinq. Tu rejetterais les trois, dont la bonne. Des changements **séparés** donnent des réponses nettes. On peut regrouper des modifications sans risque, comme des fautes d'orthographe, mais pas des changements de fond.",
+      "trap": "Quand le temps presse, commence par le changement le plus prometteur, seul, sur le jeu complet."
+    },
+    {
+      "id": "m02-n10-e11",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "iteration",
+        "avis"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Le directeur préfère la version B d'un prompt, « plus chaleureuse ». Le jeu de tests donne A : 48/50 et B : 41/50. Les échecs de B sont des informations fausses sur les tarifs.",
+      "question": "Que proposes-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Adopter B, car le directeur connaît mieux les attentes des clients",
+          "correct": false,
+          "feedback": "Son avis sur le ton compte, mais des tarifs faux auraient un coût réel."
+        },
+        {
+          "id": "b",
+          "text": "Garder A sans discuter, puisque les chiffres ont tranché",
+          "correct": false,
+          "feedback": "Tu ignores une vraie demande sur le ton, que ces tests ne mesurent pas."
+        },
+        {
+          "id": "c",
+          "text": "Partir de A, y ajouter le ton de B, et refaire le test avec un critère de chaleur",
+          "correct": true,
+          "feedback": "Oui : on garde l'exactitude et on mesure aussi ce qui compte pour lui."
+        },
+        {
+          "id": "d",
+          "text": "Faire voter l'équipe entre A et B",
+          "correct": false,
+          "feedback": "Un vote n'améliore ni les tarifs de B ni le ton de A."
+        }
+      ],
+      "explanation": "Le désaccord vient de deux **critères** différents, dont un seul était mesuré. Au lieu de choisir un camp, on l'ajoute à la grille : ton noté par plusieurs personnes, exactitude contrôlée. Puis on cherche une version qui satisfait les deux, en donnant la priorité à l'exactitude des tarifs.",
+      "trap": "Un jeu de tests ne voit que ce qu'il mesure : une critique répétée signale peut-être un critère manquant."
+    }
+  ]
+}

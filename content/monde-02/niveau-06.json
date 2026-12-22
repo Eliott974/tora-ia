@@ -1,0 +1,466 @@
+{
+  "id": "m02-n06",
+  "world": 2,
+  "number": 6,
+  "title": "Sorties structurées",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Une sortie structurée est destinée à un **programme** : JSON, étiquettes, tableau. La moindre variation peut le faire échouer.",
+      "Trois niveaux de fermeté : décrire le format, montrer un exemple, ou utiliser une **sortie contrainte** par un schéma quand l'API le permet.",
+      "Un schéma précise les champs, leur type, les valeurs permises et ce qui est obligatoire.",
+      "Format valide ne veut pas dire contenu juste : un JSON parfait peut contenir une date inventée.",
+      "Prévois l'absence : un champ peut valoir `null` ou « inconnu ». Sinon, tu obliges le modèle à remplir.",
+      "Côté programme : **valider**, relancer un nombre limité de fois en indiquant l'erreur, puis signaler l'échec."
+    ],
+    "example": "Au lieu de « Donne le nom et l'âge », on demande : { \"nom\": texte, \"age\": nombre ou null }. Si l'âge n'est pas dans le texte, la réponse attendue est null, pas une estimation."
+  },
+  "exercises": [
+    {
+      "id": "m02-n06-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "json"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Pourquoi demander du JSON plutôt qu'une phrase pour alimenter un logiciel de facturation ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le JSON coûte toujours moins de tokens qu'une phrase équivalente",
+          "correct": false,
+          "feedback": "Ses guillemets et accolades peuvent au contraire en ajouter."
+        },
+        {
+          "id": "b",
+          "text": "Le JSON garantit que les montants extraits sont exacts",
+          "correct": false,
+          "feedback": "Il garantit au mieux la forme, pas la justesse."
+        },
+        {
+          "id": "c",
+          "text": "Un programme peut retrouver chaque champ sans interpréter du texte",
+          "correct": true,
+          "feedback": "Oui : le montant est toujours au même endroit, sous le même nom."
+        },
+        {
+          "id": "d",
+          "text": "Le modèle réfléchit davantage lorsqu'il écrit du code ou un format technique",
+          "correct": false,
+          "feedback": "Le format ne crée pas de réflexion supplémentaire."
+        }
+      ],
+      "explanation": "« Le client Alba doit 120 € » et « 120 euros sont dus par Alba » disent la même chose à une personne, mais pas à un programme simple. Avec { \"client\": \"Alba\", \"montant\": 120 }, chaque valeur a une **place fixe**. On sépare ainsi la compréhension, confiée au modèle, du traitement, confié au logiciel.",
+      "trap": "Si une personne est la seule destinataire, une phrase bien écrite vaut mieux qu'un JSON."
+    },
+    {
+      "id": "m02-n06-e02",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "json",
+        "validite"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un JSON conforme au schéma peut contenir une information fausse.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Le schéma vérifie les valeurs en les comparant au document d'origine.",
+          "correct": false,
+          "feedback": "Il ne connaît pas le document : il contrôle seulement la forme."
+        },
+        {
+          "id": "b",
+          "text": "Le schéma contrôle les champs et les types, pas la vérité des valeurs.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Une valeur fausse rend automatiquement le JSON illisible pour le programme.",
+          "correct": false,
+          "feedback": "Une valeur fausse mais bien formée se lit exactement comme une vraie."
+        }
+      ],
+      "explanation": "{ \"montant\": 1200 } est aussi valide que { \"montant\": 120 }. Il faut donc une seconde couche de contrôles : la valeur figure-t-elle dans le document ? le total correspond-il à la somme des lignes ? la date est-elle plausible ? Ces règles **métier** attrapent des erreurs que le schéma ne verra jamais.",
+      "trap": "Une sortie bien rangée inspire confiance : c'est justement là qu'une erreur passe inaperçue."
+    },
+    {
+      "id": "m02-n06-e03",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "schema"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Ce schéma extrait des informations d'annonces immobilières, parfois incomplètes. Quelle ligne pousse à inventer ?",
+      "artifactKind": "schema",
+      "lines": [
+        {
+          "id": "a",
+          "text": "\"titre\": texte, obligatoire",
+          "error": false,
+          "feedback": "Toute annonce a un titre : ce champ peut toujours être rempli."
+        },
+        {
+          "id": "b",
+          "text": "\"type\": \"maison\" | \"appartement\" | \"autre\"",
+          "error": false,
+          "feedback": "Une liste fermée avec une issue pour les cas imprévus."
+        },
+        {
+          "id": "c",
+          "text": "\"surface_m2\": nombre ou null",
+          "error": false,
+          "feedback": "L'absence est prévue."
+        },
+        {
+          "id": "d",
+          "text": "\"annee_construction\": nombre, obligatoire",
+          "error": true,
+          "feedback": "Beaucoup d'annonces ne la donnent pas : le modèle devra produire une année plausible."
+        }
+      ],
+      "explanation": "Quand un champ est **obligatoire** et ne peut pas être vide, le modèle le remplit, même sans information. Le résultat semble propre et il est faux. On autorise `null`, et on ajoute la consigne : « null si l'année n'est pas écrite dans l'annonce ». Le programme sait alors distinguer « absent » et « connu ».",
+      "trap": "Pour chaque champ obligatoire, demande-toi : que répondra le modèle si l'information n'existe pas ?"
+    },
+    {
+      "id": "m02-n06-e04",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "json",
+        "parsing"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Le programme refuse cette réponse. Pourquoi ?",
+      "artifact": {
+        "label": "Réponse du modèle",
+        "text": "Bien sûr ! Voici le résultat :\n\n{ \"ville\": \"Dijon\", \"prix\": 210000 }\n\nN'hésitez pas si vous souhaitez d'autres champs."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "La valeur 210000 doit être écrite entre guillemets",
+          "correct": false,
+          "feedback": "En JSON, un nombre s'écrit sans guillemets."
+        },
+        {
+          "id": "b",
+          "text": "Le champ « ville » contient un nom propre, ce qui est interdit",
+          "correct": false,
+          "feedback": "N'importe quel texte est accepté."
+        },
+        {
+          "id": "c",
+          "text": "La limite de sortie a coupé la fin du JSON, qui est donc devenu illisible pour le programme",
+          "correct": false,
+          "feedback": "L'accolade est bien fermée, et le texte se poursuit même après."
+        },
+        {
+          "id": "d",
+          "text": "Du texte entoure le JSON, et l'ensemble n'est donc pas un JSON valide",
+          "correct": true,
+          "feedback": "Oui : le programme lit la réponse depuis « Bien sûr ! »."
+        }
+      ],
+      "explanation": "Le JSON est correct, mais il est **emballé** dans une politesse. La meilleure solution est une sortie contrainte par l'API, qui empêche ce texte. À défaut : « Réponds uniquement avec l'objet JSON », et un programme qui signale clairement l'échec au lieu de continuer avec des données vides.",
+      "trap": "Ce défaut est souvent rare, donc absent des essais : prévois-le avant la mise en service."
+    },
+    {
+      "id": "m02-n06-e05",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "sorties",
+        "contraintes"
+      ],
+      "volatile": true,
+      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+      "verifiedAt": "2026-12-22",
+      "question": "50 000 réponses par jour doivent toutes respecter un format précis. Quelle solution choisir, si l'API propose les deux ?",
+      "a": {
+        "label": "Solution A",
+        "text": "Écrire dans le prompt : « Respecte STRICTEMENT ce format JSON, c'est essentiel. »"
+      },
+      "b": {
+        "label": "Solution B",
+        "text": "Fournir un schéma à la fonction de sortie structurée de l'API, puis contrôler les valeurs."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car une consigne insistante suffit avec un modèle récent",
+          "correct": false,
+          "feedback": "Même 0,5 % d'échecs représenteraient 250 réponses par jour."
+        },
+        {
+          "id": "b",
+          "text": "B, car la forme est imposée par l'API",
+          "correct": true,
+          "feedback": "Oui : l'API impose la forme bien plus sûrement qu'une consigne, et tu gardes un contrôle du contenu."
+        },
+        {
+          "id": "c",
+          "text": "A, car un schéma empêche le modèle de comprendre le texte source",
+          "correct": false,
+          "feedback": "Il comprend le même texte ; c'est la forme de sa réponse qui est limitée."
+        },
+        {
+          "id": "d",
+          "text": "B, car les valeurs extraites sont alors toujours exactes",
+          "correct": false,
+          "feedback": "C'est la forme qui est garantie, d'où le contrôle supplémentaire."
+        }
+      ],
+      "explanation": "Une consigne rend le bon format **très probable** ; une contrainte technique le rend quasi certain. Restent des cas à traiter : réponse coupée par la limite de sortie, refus de répondre, schéma trop complexe, ou jamais respecté, ce que l'API signale. Le programme doit donc toujours vérifier avant d'utiliser.",
+      "trap": "Raisonne en volume : un défaut « rare » devient quotidien à grande échelle."
+    },
+    {
+      "id": "m02-n06-e06",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "json",
+        "relance"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Quand le JSON est invalide, ton programme relance le même prompt jusqu'à obtenir un résultat correct. Cette nuit, un document illisible a provoqué 9 000 appels.",
+      "question": "Quelle correction est la plus complète ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Relancer avec une pause d'une minute entre deux essais",
+          "correct": false,
+          "feedback": "Le coût s'étale, mais la boucle reste infinie."
+        },
+        {
+          "id": "b",
+          "text": "Augmenter la temperature à chaque nouvel essai",
+          "correct": false,
+          "feedback": "Cela varie les réponses, sans rendre le document lisible ni arrêter la boucle."
+        },
+        {
+          "id": "c",
+          "text": "Limiter à deux relances avec le détail de l'erreur, puis mettre le cas de côté",
+          "correct": true,
+          "feedback": "Oui : on aide le modèle à corriger, et on s'arrête quand c'est inutile."
+        },
+        {
+          "id": "d",
+          "text": "Accepter le JSON invalide après dix essais pour ne pas bloquer la suite",
+          "correct": false,
+          "feedback": "Des données cassées iraient plus loin, avec des effets difficiles à retrouver."
+        }
+      ],
+      "explanation": "Une relance est utile si elle apporte une **information nouvelle**, comme le message d'erreur du validateur. Répéter le même appel l'est rarement. Après une ou deux tentatives, on place le document dans une file à examiner et on déclenche une alerte si cette file grossit.",
+      "trap": "Toute boucle automatique qui appelle un modèle doit avoir une limite de tentatives et de budget."
+    },
+    {
+      "id": "m02-n06-e07",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "schema",
+        "enum"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Tu veux classer des demandes en « facture », « livraison » ou « compte ». Quelle définition de champ est la plus sûre ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un texte libre, avec la consigne de choisir un mot court et clair",
+          "correct": false,
+          "feedback": "Tu obtiendras « Facturation », « factures », « problème de facture »…"
+        },
+        {
+          "id": "b",
+          "text": "Une liste limitée à ces trois valeurs exactes",
+          "correct": false,
+          "feedback": "Et une demande qui n'entre dans aucune ? Elle serait classée de force."
+        },
+        {
+          "id": "c",
+          "text": "Une liste fermée de ces trois valeurs, plus « autre »",
+          "correct": true,
+          "feedback": "Oui : les valeurs sont stables et l'imprévu a une place."
+        },
+        {
+          "id": "d",
+          "text": "Un nombre de 1 à 3, expliqué dans une documentation séparée",
+          "correct": false,
+          "feedback": "Le modèle n'a pas ce document sous les yeux, et une erreur est difficile à repérer."
+        }
+      ],
+      "explanation": "Une **énumération** supprime les variantes d'écriture. La valeur « autre » évite les faux classements et te renseigne : si elle dépasse quelques pour cent, une catégorie manque. Ajoute une courte description de chaque valeur, surtout quand deux catégories se touchent, comme une facture envoyée à la mauvaise adresse.",
+      "trap": "Sans issue de secours, une liste fermée ne supprime pas les erreurs : elle les cache."
+    },
+    {
+      "id": "m02-n06-e08",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "json",
+        "controles"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque problème au contrôle qui le détecte.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Une accolade manque",
+          "right": "Lecture du JSON par le programme"
+        },
+        {
+          "id": "b",
+          "left": "Un nombre est écrit en toutes lettres",
+          "right": "Contrôle des types par le schéma"
+        },
+        {
+          "id": "c",
+          "left": "Le total ne correspond pas aux lignes",
+          "right": "Règle de calcul dans le programme"
+        },
+        {
+          "id": "d",
+          "left": "Le nom extrait n'existe pas dans le document",
+          "right": "Recherche de la valeur dans le texte source"
+        }
+      ],
+      "explanation": "Ces contrôles forment des **couches** : la lecture vérifie la syntaxe, le schéma vérifie la structure, les règles vérifient la cohérence, et la comparaison à la source vérifie la fidélité. Chacune attrape ce que la précédente laisse passer. Elles sont rapides, peu coûteuses et ne demandent aucun second modèle.",
+      "trap": "S'arrêter après « le JSON est valide » revient à ne vérifier que l'enveloppe."
+    },
+    {
+      "id": "m02-n06-e09",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "schema",
+        "descriptions"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Dans un schéma, le nom et la description des champs influencent la qualité de l'extraction.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Le modèle s'en sert pour comprendre ce qu'il doit chercher.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Le modèle ne lit pas le schéma : seul le programme l'utilise après la réponse.",
+          "correct": false,
+          "feedback": "Le schéma est en général transmis au modèle ou utilisé pour guider sa sortie."
+        },
+        {
+          "id": "c",
+          "text": "Les noms doivent être très courts, car chaque lettre supplémentaire réduit la précision.",
+          "correct": false,
+          "feedback": "Un nom clair aide davantage qu'un nom raccourci comme « d1 »."
+        }
+      ],
+      "explanation": "« date » est ambigu dans une facture qui contient une date d'émission, d'échéance et de livraison. « date_echeance », avec la description « date limite de paiement, au format AAAA-MM-JJ », lève le doute. Le schéma est donc aussi un morceau de **prompt** : soigne-le de la même façon.",
+      "trap": "Quand un champ est souvent mal rempli, relis sa description avant de changer de modèle."
+    },
+    {
+      "id": "m02-n06-e10",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "json",
+        "fiabilite"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Sans contrainte, 1 % des réponses ont un format invalide. Ta chaîne enchaîne 5 appels, tous nécessaires. Quelle part des traitements échoue, environ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 0,2 %",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 1 %",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 5 %",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 20 %",
+          "correct": false
+        }
+      ],
+      "explanation": "Chaque appel réussit à 99 %. Pour que tout réussisse : 0,99 × 0,99 × 0,99 × 0,99 × 0,99 ≈ 0,951. Il y a donc environ **4,9 % d'échecs**, soit presque 5 fois plus que pour un seul appel. C'est pourquoi la fiabilité de chaque maillon compte autant dans les chaînes et les agents.",
+      "trap": "Les petits taux d'erreur s'additionnent presque : une étape de plus est toujours un risque de plus."
+    },
+    {
+      "id": "m02-n06-e11",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "json",
+        "raisonnement"
+      ],
+      "volatile": true,
+      "source": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules",
+      "verifiedAt": "2026-12-22",
+      "scenario": "Un schéma impose { \"decision\": …, \"justification\": … } pour des demandes complexes. La qualité est décevante. En lisant les réponses, tu vois que la justification défend parfois une décision manifestement mauvaise.",
+      "question": "Quel changement a le plus de chances d'aider ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rendre le champ « justification » deux fois plus long",
+          "correct": false,
+          "feedback": "Elle serait plus détaillée, mais toujours écrite après la décision."
+        },
+        {
+          "id": "b",
+          "text": "Supprimer la justification, puisqu'elle est inutile",
+          "correct": false,
+          "feedback": "Tu perds un moyen de contrôle, sans améliorer la décision."
+        },
+        {
+          "id": "c",
+          "text": "Demander la même chose en texte libre, sans aucun schéma",
+          "correct": false,
+          "feedback": "Tu perds la structure sans traiter l'ordre des étapes."
+        },
+        {
+          "id": "d",
+          "text": "Placer les éléments relevés avant la décision, ou activer un raisonnement préalable",
+          "correct": true,
+          "feedback": "Oui : la décision peut alors s'appuyer sur l'analyse."
+        }
+      ],
+      "explanation": "Le modèle remplit les champs **dans l'ordre**. Si la décision vient en premier, l'analyse ne peut que la défendre. En inversant l'ordre, on laisse la réflexion influencer le choix. Vérifie que ton API respecte bien l'ordre du schéma, et mesure l'effet sur tes cas.",
+      "trap": "L'ordre des champs d'un schéma n'est pas qu'une affaire de présentation : c'est l'ordre dans lequel le modèle écrit, et ce qui est écrit influence la suite."
+    }
+  ]
+}
