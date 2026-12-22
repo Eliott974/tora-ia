@@ -222,6 +222,7 @@ h1, h2, h3, .eyebrow, .question, .hint, figcaption { break-after: avoid; }
 .world__sub { display: block; font-size: 0.85rem; }
 .world__count { display: inline-block; margin-top: 6px; font-size: 0.8rem; font-weight: 800; border: 2px solid currentColor; padding: 1px 10px; border-radius: 99px; }
 .world__lock { position: absolute; left: 18px; bottom: -14px; display: inline-flex; gap: 6px; align-items: center; background: var(--ink); color: #fff; font-size: 0.8rem; font-weight: 800; padding: 4px 10px; border-radius: 99px; }
+.world--locked .world__count { margin-bottom: 10px; }
 .world--locked .tiger { filter: grayscale(0.75) brightness(0.9); }
 .path { list-style: none; padding: 26px 0 8px; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .path__item { position: relative; display: flex; flex-direction: column; align-items: center; width: 140px; }
