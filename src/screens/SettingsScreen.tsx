@@ -7,6 +7,7 @@ import { Icon } from '../components/Icon';
 import { isIos, isStandalone } from '../lib/platform';
 import { WORLDS } from '../lib/content';
 import { unlockBadges } from '../lib/badges';
+import { plural } from '../lib/typo';
 
 const setSetting = <K extends keyof Settings>(k: K, v: Settings[K]) => update((s) => ({ ...s, settings: { ...s.settings, [k]: v } }));
 
@@ -47,12 +48,15 @@ export function SettingsScreen() {
   };
 
   const exportNow = async () => {
-    const text = buildExport(getSave());
+    const now = new Date();
+    // La date d'export est aussi écrite dans le fichier : après un import, l'appli sait qu'une sauvegarde existe.
+    const text = buildExport({ ...getSave(), lastExportAt: now.toISOString() }, now);
     const name = exportFileName();
     const file = new File([text], name, { type: 'application/json' });
     try {
       if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: 'Sauvegarde Tora IA' });
+        // Pas de `title` : iOS l'enregistrerait comme un second fichier (« text.txt ») à côté de la sauvegarde.
+        await navigator.share({ files: [file] });
       } else {
         const url = URL.createObjectURL(file);
         const a = document.createElement('a');
@@ -63,7 +67,7 @@ export function SettingsScreen() {
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 10_000);
       }
-      update((s) => unlockBadges({ ...s, lastExportAt: new Date().toISOString() }, new Date()).save);
+      update((s) => unlockBadges({ ...s, lastExportAt: now.toISOString() }, now).save);
       setMessage({ kind: 'ok', text: 'Sauvegarde exportée. Range-la dans Fichiers ou iCloud Drive.' });
     } catch (e) {
       if ((e as Error).name === 'AbortError') return; // l'utilisateur a annulé le partage
@@ -112,7 +116,7 @@ export function SettingsScreen() {
     <div class="settings">
       <h1>Réglages</h1>
       {message && (
-        <div class={`banner ${message.kind === 'ok' ? 'banner--ok' : 'banner--error'}`} role={message.kind === 'ok' ? 'status' : 'alert'}>
+        <div class={`banner settings__msg ${message.kind === 'ok' ? 'banner--ok' : 'banner--error'}`} role={message.kind === 'ok' ? 'status' : 'alert'}>
           {message.text}
           <button class="icon-btn" onClick={() => setMessage(null)} aria-label="Fermer le message"><Icon name="close" size={18} /></button>
         </div>
@@ -241,7 +245,7 @@ function SaveSummary({ save }: { save: Save }) {
     <dl class="kv">
       <dt>XP</dt><dd>{save.player.xp}</dd>
       <dt>Niveaux terminés</dt><dd>{levels} / {total}</dd>
-      <dt>Série record</dt><dd>{save.player.streak.best} jours</dd>
+      <dt>Série record</dt><dd>{save.player.streak.best} {plural(save.player.streak.best, 'jour', 'jours')}</dd>
       <dt>Créée le</dt><dd>{formatDate(save.createdAt)}</dd>
     </dl>
   );

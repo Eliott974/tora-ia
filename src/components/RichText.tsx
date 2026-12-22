@@ -1,6 +1,7 @@
 // Affiche du texte du contenu en toute sécurité : jamais d'HTML interprété.
 // Mise en forme minimale reconnue : **gras**, `code`, et paragraphes séparés par une ligne vide.
 import { Fragment, type JSX } from 'preact';
+import { typo } from '../lib/typo';
 
 function inline(text: string): (string | JSX.Element)[] {
   const out: (string | JSX.Element)[] = [];
@@ -9,12 +10,12 @@ function inline(text: string): (string | JSX.Element)[] {
   let m: RegExpExecArray | null;
   let k = 0;
   while ((m = re.exec(text))) {
-    if (m.index > last) out.push(text.slice(last, m.index));
+    if (m.index > last) out.push(typo(text.slice(last, m.index)));
     const t = m[0];
-    out.push(t.startsWith('**') ? <strong key={k++}>{t.slice(2, -2)}</strong> : <code key={k++}>{t.slice(1, -1)}</code>);
+    out.push(t.startsWith('**') ? <strong key={k++}>{typo(t.slice(2, -2))}</strong> : <code key={k++}>{t.slice(1, -1)}</code>);
     last = m.index + t.length;
   }
-  if (last < text.length) out.push(text.slice(last));
+  if (last < text.length) out.push(typo(text.slice(last)));
   return out;
 }
 

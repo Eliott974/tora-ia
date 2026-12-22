@@ -70,6 +70,8 @@ async function answerCurrent(page: Page) {
 /** Joue toute la partie en cours jusqu'à l'écran de fin. `tick` est appelé avant chaque réponse. */
 async function playToEnd(page: Page, tick?: () => Promise<void>, answer: (p: Page) => Promise<void> = answerCurrent) {
   for (let i = 0; i < 20; i++) {
+    // `count()` n'attend pas : on s'assure d'abord que la question (chargée en différé) ou la fin est affichée.
+    await expect(page.locator('.exercise, .end').first()).toBeVisible();
     if (await page.locator('.end').count()) return;
     await tick?.();
     await answer(page);
@@ -118,7 +120,7 @@ test("fonctionne entièrement hors ligne après le premier chargement, sans requ
   await page.getByRole('link', { name: 'Réglages' }).click();
   await expect(page.getByRole('heading', { name: 'Réglages' })).toBeVisible();
   await page.getByRole('link', { name: 'Profil' }).click();
-  await expect(page.getByText('niveaux terminés', { exact: true })).toBeVisible();
+  await expect(page.getByText('niveau terminé', { exact: true })).toBeVisible();
 
   expect(external, 'requêtes vers un autre site').toEqual([]);
 });
@@ -171,8 +173,9 @@ test('mise à jour publiée sous un sous-dossier, avec cache serveur : proposée
     const sw = join(dir, 'sw.js');
     writeFileSync(sw, readFileSync(sw, 'utf8').replace(/const VERSION = '[^']+'/, "const VERSION = 'nouvelle-version'"));
 
+    await page.evaluate(() => window.scrollTo(0, 100_000)); // la carte défile : le bandeau doit rester à l'écran
     await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())!.update());
-    await expect(page.getByText('Une nouvelle version de Tora est prête.')).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText('Une nouvelle version de Tora est prête.')).toBeInViewport({ ratio: 1, timeout: 15_000 });
     await Promise.all([
       page.waitForEvent('framenavigated'),
       page.getByRole('button', { name: 'Mettre à jour', exact: true }).click(),
@@ -292,13 +295,14 @@ test('les 4 types interactifs se jouent jusqu\'au bout (niveaux 1 à 3)', async 
 // ---------- Bonnes réponses, d'après le contenu lui-même ----------
 const LEVELS = [1, 2, 3].map((n) => JSON.parse(readFileSync(join(process.cwd(), `content/monde-01/niveau-0${n}.json`), 'utf8')));
 const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const exact = (page: Page, text: string) => page.locator('span', { hasText: new RegExp(`^${esc(text)}$`) });
+// `\s` accepte aussi les espaces insécables ajoutés à l'affichage.
+const exact = (page: Page, text: string) => page.locator('span', { hasText: new RegExp(`^${esc(text).replaceAll(' ', '\\s')}$`) });
 
 async function answerRight(page: Page) {
   const cls = (await page.locator('.exercise').getAttribute('class')) ?? '';
   const type = /exercise--(ordre|relier|trous|erreur)/.exec(cls)?.[1];
   if (!type) return answerCurrent(page);
-  const q = (await page.locator('.question').first().innerText()).trim();
+  const q = (await page.locator('.question').first().innerText()).replaceAll('\u00a0', ' ').trim(); // espaces insécables à l'affichage
   const ex = LEVELS.flatMap((l) => l.exercises).find((e: any) => e.type === type && e.question.replace(/\*\*|`/g, '').trim() === q);
   expect(ex, `exercice introuvable : ${q}`).toBeTruthy();
   if (type === 'ordre') {
@@ -362,4 +366,33 @@ test("aucun débordement horizontal sur le plus petit iPhone, texte en A++", asy
     await noOverflow(path);
   }
   await context.close();
+});
+
+test("réglages : le message de confirmation reste visible en bas de page, et l'export est un seul fichier", async ({ page }) => {
+  // Imite le partage d'iOS et garde ce que l'appli lui transmet.
+  await page.addInitScript(() => {
+    Object.assign(navigator, {
+      canShare: () => true,
+      share: async (d: ShareData) => { (window as any).__shared = { keys: Object.keys(d), files: d.files?.length, text: await d.files![0].text() }; },
+    });
+  });
+  await page.goto('/#/reglages');
+  await page.getByRole('button', { name: 'Exporter ma progression' }).click();
+  await expect(page.getByText(/Sauvegarde exportée/)).toBeInViewport({ ratio: 1 });
+  // Même si une mise à jour attend, son bandeau (collé au même endroit) ne doit pas recouvrir le message.
+  const onTop = await page.evaluate(() => {
+    const notice = document.createElement('div');
+    notice.className = 'notices';
+    notice.innerHTML = '<div class="banner banner--info" style="height:80px">Mise à jour</div>';
+    document.querySelector('.app')!.prepend(notice);
+    window.scrollTo(0, 100_000);
+    const msg = document.querySelector('.settings__msg')!;
+    const r = msg.getBoundingClientRect();
+    return msg.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+  });
+  expect(onTop).toBe(true);
+  const shared = await page.evaluate(() => (window as any).__shared);
+  expect(shared.keys, 'un titre ou un texte devient un second fichier sur iOS').toEqual(['files']);
+  expect(shared.files).toBe(1);
+  expect(JSON.parse(shared.text).save.lastExportAt).toBeTruthy();
 });

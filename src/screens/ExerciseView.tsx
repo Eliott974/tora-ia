@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Choice, Exercise, VraiFauxEx } from '../lib/types';
 import { emptyAnswer, grade, isComplete, type Answer } from '../lib/grade';
 import { shuffle } from '../lib/random';
+import { typo } from '../lib/typo';
 import { RichText } from '../components/RichText';
 import { Icon } from '../components/Icon';
 import { prefersReducedMotion } from '../lib/platform';
@@ -13,6 +14,7 @@ export const TYPE_LABEL: Record<Exercise['type'], string> = {
 };
 
 const LETTERS = 'ABCDEF';
+const DIGITS = '123456';
 
 interface Props {
   exercise: Exercise;
@@ -162,6 +164,8 @@ function ChoiceList({ ex, options, answer, setAnswer, checked, keepOrder = false
 }) {
   const order = useMemo(() => (keepOrder ? options : shuffle(options)), [ex.id]);
   const multiple = ex.type === 'qcm' && ex.multiple;
+  // Dans une comparaison, A et B désignent déjà les deux versions : les réponses sont numérotées.
+  const keys = ex.type === 'comparaison' ? DIGITS : LETTERS;
   const selected = answer.kind === 'choice' ? answer.selected : [];
   const toggle = (id: string) => {
     if (checked) return;
@@ -184,7 +188,7 @@ function ChoiceList({ ex, options, answer, setAnswer, checked, keepOrder = false
             onClick={() => toggle(o.id)}
           >
             <span class="choice__key" aria-hidden="true">
-              {checked && o.correct ? <Icon name="check" size={18} /> : checked && isSel ? <Icon name="close" size={18} /> : LETTERS[i]}
+              {checked && o.correct ? <Icon name="check" size={18} /> : checked && isSel ? <Icon name="close" size={18} /> : keys[i]}
             </span>
             <RichText text={o.text} as="span" class="choice__text" />
             {checked && o.correct && <span class="sr-only"> (bonne réponse)</span>}
@@ -257,8 +261,13 @@ function Details({ ex, answer }: { ex: Exercise; answer: Answer }) {
     const good = ex.justifications.find((j) => j.correct)!;
     return (
       <div class="feedback__block">
-        <p><strong>L'affirmation est {ex.answer ? 'vraie' : 'fausse'}.</strong> La bonne justification : {good.text}</p>
-        {chosen && !chosen.correct && chosen.feedback && <p class="feedback__opt">Ta justification : {chosen.feedback}</p>}
+        <p><strong>L'affirmation est {ex.answer ? 'vraie' : 'fausse'}.</strong> La bonne justification : {typo(good.text)}</p>
+        {chosen && !chosen.correct && chosen.feedback && (
+          <div class="feedback__opt">
+            <p><strong>Tu as choisi :</strong> {typo(chosen.text)}</p>
+            <p>{typo(chosen.feedback)}</p>
+          </div>
+        )}
       </div>
     );
   }
@@ -271,7 +280,7 @@ function Details({ ex, answer }: { ex: Exercise; answer: Answer }) {
     <div class="feedback__block">
       <p class="feedback__answer">
         <strong>{goods.length > 1 ? 'Les bonnes réponses : ' : 'La bonne réponse : '}</strong>
-        {goods.map((o) => o.text).join(' · ')}
+        {typo(goods.map((o) => o.text).join(' · '))}
       </p>
       {shown.length > 0 && <h3>{showAll ? 'Conséquences de chaque choix' : 'Détail'}</h3>}
       <ul class="opt-feedback">
@@ -281,7 +290,7 @@ function Details({ ex, answer }: { ex: Exercise; answer: Answer }) {
               <Icon name={o.correct ? 'check' : 'close'} size={16} />
               {o.correct ? 'Bon choix' : selected.includes(o.id) ? 'Ton choix' : 'Autre choix'}
             </span>
-            <strong>{o.text}</strong>
+            <strong>{typo(o.text)}</strong>
             <RichText text={o.feedback!} />
           </li>
         ))}

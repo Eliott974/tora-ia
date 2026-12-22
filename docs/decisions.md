@@ -50,3 +50,11 @@ Format : date — décision — pourquoi — alternatives écartées.
 38. **Défi du jour : seule la première tentative du jour compte** (score, XP, badge). Rejouer reste possible pour s'entraîner, sans XP. Le défi pioche uniquement dans les niveaux terminés.
 39. **Une partie appartient au jour où elle a commencé** (pas d'effet de bord à minuit).
 40. **Mise en page : aucune grille ne peut déborder** (`minmax(0, …)`) ; passage en une colonne sous 380 px ou en texte A++. Test automatique à 320 px en A++ sur tous les écrans.
+
+## 2026-12-22 — Premier test dans le simulateur iPhone (iPhone 18 Pro)
+
+41. **Test de l'installation possible en local** : le simulateur iOS traite `localhost` comme sûr. Installation, hors ligne et mise à jour s'y vérifient sans publier l'appli (complète la décision 22).
+42. **Partage iOS sans `title`** : sinon « Enregistrer dans Fichiers » crée un second fichier `text.txt` à côté de la sauvegarde.
+43. **Bandeaux importants collés en haut de l'écran** (mise à jour, erreur de stockage, messages des réglages) : la carte défile toute seule et les cachait.
+44. **Espaces insécables ajoutés à l'affichage** (`src/lib/typo.ts`), jamais dans le contenu ni dans les extraits de code.
+45. **Comparaisons : réponses numérotées 1, 2, 3**, car A et B désignent déjà les deux versions comparées.

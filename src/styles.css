@@ -155,6 +155,10 @@ code { font-family: var(--mono); font-size: 0.9em; background: var(--bg-2); bord
   background: var(--info-bg); border: 2px solid var(--line);
 }
 .screen .banner { margin: 10px 0; }
+/* Reste visible même en bas des réglages, et passe devant le bandeau de mise à jour (z-index 25). */
+.settings__msg { position: sticky; top: calc(var(--safe-top) + 8px); z-index: 30; box-shadow: 0 4px 16px rgb(0 0 0 / 0.18); }
+.notices { position: sticky; top: calc(var(--safe-top) + 4px); z-index: 25; }
+.notices .banner { margin-top: 0; box-shadow: 0 4px 16px rgb(0 0 0 / 0.18); }
 .banner--warn { background: var(--warn-bg); }
 .banner--error { background: var(--ko-bg); color: var(--ko); border-color: var(--ko-line); }
 .banner--ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-line); }

@@ -53,25 +53,33 @@ export function App({ updateReady }: { updateReady: (() => Promise<void>) | null
   const inLevel = route.name === 'level' || route.name === 'review' || route.name === 'challenge';
   const profileTab = route.name === 'profile' || route.name === 'badges' || route.name === 'wardrobe';
 
+  const showUpdate = !!updateReady && !inLevel;
+  const notice = showUpdate || !!storageError;
+
   return (
     <div class={`app ${inLevel ? 'app--level' : ''}`}>
-      {updateReady && !inLevel && (
-        <div class="banner banner--info" role="status">
-          <span>Une nouvelle version de Tora est prête.</span>
-          <button class="btn btn--small" onClick={() => void updateReady()}>Mettre à jour</button>
-        </div>
-      )}
-      {storageError && (
-        <div class="banner banner--error" role="alert">
-          <span>{storageError}</span>
-          <button class="btn btn--small" onClick={() => window.location.reload()}>Relancer</button>
+      {/* Épinglés à l'écran : la carte défile toute seule, un bandeau en haut de page passerait inaperçu. */}
+      {notice && (
+        <div class="notices">
+          {storageError && (
+            <div class="banner banner--error" role="alert">
+              <span>{storageError}</span>
+              <button class="btn btn--small" onClick={() => window.location.reload()}>Relancer</button>
+            </div>
+          )}
+          {showUpdate && (
+            <div class="banner banner--info" role="status">
+              <span>Une nouvelle version de Tora est prête.</span>
+              <button class="btn btn--small" onClick={() => void updateReady!()}>Mettre à jour</button>
+            </div>
+          )}
         </div>
       )}
       {route.name === 'map' && isIos() && !isStandalone() && (
         <div class="banner banner--warn">
           <span>
-            Installe Tora sur ton écran d'accueil (Partager → « Sur l'écran d'accueil »). Attention : la progression faite dans Safari
-            n'est pas reprise par l'appli installée.
+            Installe Tora sur ton écran d'accueil (menu de la barre d'adresse → Partager → « Sur l'écran d'accueil », parfois caché sous la flèche
+            du bas). Attention : la progression faite dans Safari n'est pas reprise par l'appli installée.
           </span>
         </div>
       )}

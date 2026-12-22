@@ -10,6 +10,7 @@ import { accuracyByWorld, activityCalendar, totalMinutes, weakestExercises } fro
 import { displayedStreak } from '../lib/streak';
 import { localDay } from '../lib/dates';
 import { go } from '../lib/route';
+import { plural } from '../lib/typo';
 import type { Exercise } from '../lib/types';
 
 function exerciseLabel(ex: Exercise): string {
@@ -29,6 +30,7 @@ export function ProfileScreen() {
   const seen = stats.reduce((n, s) => n + s.seen, 0);
   const badgeCount = BADGES.filter((b) => save.badges[b.id]).length;
   const weak = weakestExercises(save);
+  const streakDays = displayedStreak(save, today);
   const [weakText, setWeakText] = useState<Record<string, string>>({});
   const calendar = activityCalendar(save, today);
 
@@ -68,10 +70,10 @@ export function ProfileScreen() {
       </div>
 
       <div class="grid-stats">
-        <Stat icon="flame" value={displayedStreak(save, today)} label="jours de série" />
+        <Stat icon="flame" value={streakDays} label={plural(streakDays, 'jour de série', 'jours de série')} />
         <Stat icon="star" value={streak.best} label="record de série" />
-        <Stat icon="snow" value={save.player.freezes} label="gels en réserve" />
-        <Stat icon="check" value={completed} label="niveaux terminés" />
+        <Stat icon="snow" value={save.player.freezes} label={plural(save.player.freezes, 'gel en réserve', 'gels en réserve')} />
+        <Stat icon="check" value={completed} label={plural(completed, 'niveau terminé', 'niveaux terminés')} />
         <Stat icon="target" value={seen ? `${Math.round((correct / seen) * 100)} %` : '—'} label="précision" />
         <Stat icon="calendar" value={`${totalMinutes(save)} min`} label="temps d'entraînement" />
       </div>

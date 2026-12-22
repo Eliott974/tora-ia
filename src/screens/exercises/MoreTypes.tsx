@@ -46,6 +46,8 @@ export function OrdreBody({ ex, answer, setAnswer, checked }: BodyProps<OrdreEx>
       <ol class="order-seq" aria-label="Ta séquence">
         {ex.items.map((_, i) => {
           const id = seq[i];
+          // Une seule case vide à la fois : les éléments à placer restent visibles à l'écran.
+          if (!checked && i > seq.length) return null;
           const item = id ? byId.get(id) : undefined;
           const ok = checked && id === ex.items[i].id;
           return (
@@ -56,7 +58,7 @@ export function OrdreBody({ ex, answer, setAnswer, checked }: BodyProps<OrdreEx>
                   <RichText text={item.text} as="span" />
                 </button>
               ) : (
-                <span class="order-slot__empty">Position {i + 1}</span>
+                <span class="order-slot__empty">Position {i + 1} sur {ex.items.length}</span>
               )}
               {checked && <span class="sr-only">{ok ? ' (bien placé)' : ' (mal placé)'}</span>}
             </li>
