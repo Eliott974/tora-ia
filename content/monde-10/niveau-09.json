@@ -1,0 +1,480 @@
+{
+  "id": "m10-n09",
+  "world": 10,
+  "number": 9,
+  "title": "Résistance au changement",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Une résistance contient presque toujours une **information** : peur, expérience, vrai défaut.",
+      "Écoute d'abord, reformule, puis réponds à ce qui a été dit, pas à ce que tu supposes.",
+      "Ne promets pas ce que tu ne décides pas, surtout sur l'emploi.",
+      "Fais participer tôt ceux que le changement touche.",
+      "Commence par une gêne réelle, avec des volontaires, et un droit de revenir en arrière.",
+      "Le respect n'exige pas l'accord : on peut décider, en expliquant."
+    ],
+    "example": "« Ça va nous prendre notre travail. » Réponse honnête : « Je comprends la question. Voici ce qui est décidé, voici ce qui ne l'est pas, et voici qui peut répondre. »"
+  },
+  "exercises": [
+    {
+      "id": "m10-n09-e01",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "resistance",
+        "causes"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque phrase à la préoccupation probable qu'elle exprime.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "« On a déjà eu un outil miracle, abandonné en six mois »",
+          "right": "Déception passée"
+        },
+        {
+          "id": "b",
+          "left": "« Et si je fais une erreur devant tout le monde ? »",
+          "right": "Peur d'être jugé"
+        },
+        {
+          "id": "c",
+          "left": "« À quoi je vais servir ? »",
+          "right": "Inquiétude pour son rôle"
+        },
+        {
+          "id": "d",
+          "left": "« Il s'est trompé deux fois hier »",
+          "right": "Défaut réel à examiner"
+        }
+      ],
+      "explanation": "Quatre **préoccupations**, quatre réponses : montrer un engagement dans la durée, offrir un espace d'essai, parler franchement du rôle, réparer le défaut. Le mot « résistance » les mélange toutes. « Probable » compte aussi : vérifie en demandant.",
+      "trap": "Répondre par un argument technique à une inquiétude humaine donne l'impression de ne pas avoir écouté."
+    },
+    {
+      "id": "m10-n09-e02",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "resistance",
+        "ecoute"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un collègue dit : « Votre IA, je n'y crois pas. » Quelle est la meilleure première réponse ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "« Les chiffres montrent pourtant que vous avez tort »",
+          "correct": false,
+          "feedback": "La discussion devient un duel."
+        },
+        {
+          "id": "b",
+          "text": "« Vous n'avez pas vraiment le choix, la décision est prise »",
+          "correct": false,
+          "feedback": "Il se taira, sans changer d'avis."
+        },
+        {
+          "id": "c",
+          "text": "« Qu'est-ce qui vous fait dire cela ? »",
+          "correct": true,
+          "feedback": "Oui : on apprend sur quoi porte le doute."
+        },
+        {
+          "id": "d",
+          "text": "« Tout le monde dit cela au début, puis change d'avis »",
+          "correct": false,
+          "feedback": "Tu lui dis que son avis ne compte pas."
+        }
+      ],
+      "explanation": "La question ouverte t'apprend si le doute vient d'un **essai raté**, d'un article, d'une crainte. Ensuite, reformule : « Si je comprends bien, vous craignez des erreurs dans les dossiers. » Une personne qui se sent comprise accepte plus facilement d'essayer, et peut aussi avoir raison.",
+      "trap": "Pose la question pour apprendre, pas pour préparer ta réplique."
+    },
+    {
+      "id": "m10-n09-e03",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "resistance",
+        "lancement"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle erreur explique le mieux ce rejet ?",
+      "artifact": {
+        "label": "Chronologie",
+        "text": "Janvier : outil choisi par la direction\nFévrier à mai : silence\nJuin : « À partir de lundi, tout le monde l'utilise »\nJuillet : 70 % des employés reprennent l'ancienne méthode"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Les personnes concernées ont découvert la décision à la fin",
+          "correct": true,
+          "feedback": "Oui : ni leurs besoins, ni leurs doutes n'ont été entendus."
+        },
+        {
+          "id": "b",
+          "text": "L'outil était forcément de mauvaise qualité",
+          "correct": false,
+          "feedback": "Rien ne le montre dans cette chronologie."
+        },
+        {
+          "id": "c",
+          "text": "La direction a consacré trop de temps à expliquer le projet",
+          "correct": false,
+          "feedback": "Le problème est au contraire le silence."
+        },
+        {
+          "id": "d",
+          "text": "Les employés refusent toujours tout changement, quel qu'il soit",
+          "correct": false,
+          "feedback": "Cette explication évite de chercher ce qui a manqué."
+        }
+      ],
+      "explanation": "Pendant les quatre mois de **silence**, les rumeurs ont pu prendre la place. On peut encore corriger : reconnaître l'erreur, former un petit groupe de métiers variés, rendre l'usage volontaire un temps, et montrer les modifications faites grâce à leurs remarques.",
+      "trap": "Demander un avis quand tout est décidé vexe plus que de ne rien demander."
+    },
+    {
+      "id": "m10-n09-e04",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "resistance",
+        "emploi"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Pendant ton atelier, une personne demande : « Est-ce que mon poste sera supprimé ? » Tu n'en sais rien.",
+      "question": "Que réponds-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "« Non, bien sûr, ne vous inquiétez pas »",
+          "correct": false,
+          "feedback": "Tu promets ce que tu ne peux pas garantir."
+        },
+        {
+          "id": "b",
+          "text": "« Ceux qui apprennent vite n'ont rien à craindre »",
+          "correct": false,
+          "feedback": "C'est une menace pour les autres."
+        },
+        {
+          "id": "c",
+          "text": "« Ce n'est pas le sujet de l'atelier, reprenons l'exercice »",
+          "correct": false,
+          "feedback": "Personne n'écoutera plus la suite."
+        },
+        {
+          "id": "d",
+          "text": "« Je ne le sais pas ; je transmets la question et vous dis quand j'aurai une réponse »",
+          "correct": true,
+          "feedback": "Oui : honnête, avec un engagement tenable."
+        }
+      ],
+      "explanation": "Puis **fais-le** : transmets, fixe une date, reviens même si la réponse est « pas encore décidé ». Avant l'atelier, demande à la direction ce que tu peux dire : la question viendra. Une incertitude avouée abîme moins la confiance qu'une assurance démentie plus tard.",
+      "trap": "Rassurer sans savoir, c'est emprunter de la confiance que d'autres devront rembourser."
+    },
+    {
+      "id": "m10-n09-e05",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "resistance",
+        "utile"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Une personne critique peut améliorer un projet d'IA.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, à condition qu'elle finisse toujours par changer d'avis.",
+          "correct": false,
+          "feedback": "Sa critique peut rester valable jusqu'au bout."
+        },
+        {
+          "id": "b",
+          "text": "Oui, car ses remarques retardent le projet, ce qui est bon en soi.",
+          "correct": false,
+          "feedback": "Le retard n'est pas un but."
+        },
+        {
+          "id": "c",
+          "text": "Oui : elle voit souvent des risques que les enthousiastes oublient.",
+          "correct": true
+        }
+      ],
+      "explanation": "Invite-la à **tester** : « Aidez-nous à trouver ce qui ne marche pas. » Ses exemples deviennent des cas de test (monde 6). Si elle voit ses remarques prises en compte, elle peut devenir une alliée exigeante, parfois plus crédible que toi auprès de ses collègues.",
+      "trap": "N'entoure pas ton projet uniquement de gens qui l'aiment déjà."
+    },
+    {
+      "id": "m10-n09-e06",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "resistance",
+        "pilote"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quel premier groupe choisir pour essayer un nouvel assistant ?",
+      "a": {
+        "label": "Groupe A",
+        "text": "Huit volontaires, dont deux sceptiques, de trois métiers différents."
+      },
+      "b": {
+        "label": "Groupe B",
+        "text": "Les huit personnes les plus enthousiastes du service informatique."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B, car l'essai sera plus facile et le résultat meilleur",
+          "correct": false,
+          "feedback": "Plus facile, mais peu représentatif."
+        },
+        {
+          "id": "b",
+          "text": "B, car les informaticiens expliqueront l'outil à tous les autres",
+          "correct": false,
+          "feedback": "Ils ne connaissent pas les tâches des autres métiers."
+        },
+        {
+          "id": "c",
+          "text": "A, car on découvre des usages et des obstacles variés",
+          "correct": true,
+          "feedback": "Oui : l'essai ressemble au futur public."
+        },
+        {
+          "id": "d",
+          "text": "A, car les deux sceptiques seront obligés de changer d'avis",
+          "correct": false,
+          "feedback": "Le but est d'apprendre d'eux, pas de les convertir."
+        }
+      ],
+      "explanation": "Des volontaires, car un essai demande de l'**énergie**. Des sceptiques parmi eux, car ils posent les questions que tout le monde se posera. Un essai réussi avec un groupe varié convainc mieux que des diapositives.",
+      "trap": "Un pilote choisi pour réussir n'apprend rien sur la suite."
+    },
+    {
+      "id": "m10-n09-e07",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "resistance",
+        "message"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle phrase de ce message d'annonce risque de créer un rejet ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Pourquoi : les comptes rendus prennent 6 h par semaine",
+          "error": false,
+          "feedback": "Une gêne que chacun connaît."
+        },
+        {
+          "id": "b",
+          "text": "Pendant deux mois, l'essai est volontaire",
+          "error": false,
+          "feedback": "Un cadre sans menace."
+        },
+        {
+          "id": "c",
+          "text": "Ceux qui refusent montrent qu'ils n'aiment pas le progrès",
+          "error": true,
+          "feedback": "On attaque des personnes au lieu d'écouter des raisons."
+        },
+        {
+          "id": "d",
+          "text": "Vos remarques seront lues chaque vendredi",
+          "error": false,
+          "feedback": "Un moyen concret d'agir."
+        }
+      ],
+      "explanation": "Cette phrase transforme un doute en **faute**. Les inquiets se tairont, et tu perdras leurs informations. Écris plutôt : « Vous avez des doutes ? Venez les partager jeudi : nous en avons aussi. » Et respecte la promesse du vendredi, sinon elle se retournera contre toi.",
+      "trap": "Relis ton annonce en te mettant à la place de la personne la plus inquiète."
+    },
+    {
+      "id": "m10-n09-e08",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "resistance",
+        "contournement"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Officiellement, l'équipe utilise l'assistant. En réalité, elle garde son ancien tableau, « au cas où », et recopie tout à la main.",
+      "question": "Comment réagis-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Supprimer l'ancien tableau pendant le week-end",
+          "correct": false,
+          "feedback": "On retire leur filet, et l'on confirme leurs craintes."
+        },
+        {
+          "id": "b",
+          "text": "Féliciter l'équipe pour son excellent taux d'utilisation",
+          "correct": false,
+          "feedback": "Le chiffre est faux, et tu le sais maintenant."
+        },
+        {
+          "id": "c",
+          "text": "Signaler l'équipe à la direction, pour l'exemple",
+          "correct": false,
+          "feedback": "Plus personne ne te parlera franchement."
+        },
+        {
+          "id": "d",
+          "text": "Demander ce que le tableau leur apporte, que l'outil ne donne pas",
+          "correct": true,
+          "feedback": "Oui : il répond sans doute à un besoin réel."
+        }
+      ],
+      "explanation": "Peut-être que le tableau permet de **retrouver** un dossier en deux secondes, ou qu'une panne passée les a échaudés. On corrige ce manque, on fixe ensemble une date de fin pour la double saisie, et l'on garde une copie de l'ancien tableau pendant quelque temps.",
+      "trap": "Une solution parallèle est un cahier des charges que personne n'a écrit."
+    },
+    {
+      "id": "m10-n09-e09",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "resistance",
+        "unanimite"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Il faut attendre que tout le monde soit d'accord avant de commencer un changement.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "On peut décider après avoir écouté, expliqué ses raisons et prévu des ajustements.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "L'accord des responsables suffit : inutile de consulter les autres.",
+          "correct": false,
+          "feedback": "On se prive de leurs informations."
+        },
+        {
+          "id": "c",
+          "text": "Il suffit que la moitié du groupe soit d'accord.",
+          "correct": false,
+          "feedback": "Ce n'est pas un vote : on écoute les raisons, puis on décide."
+        }
+      ],
+      "explanation": "Dis clairement ce qui est **décidé**, ce qui reste ouvert, et ce qui ferait changer d'avis : « Nous arrêtons si les erreurs augmentent. » Une personne en désaccord accepte mieux une décision dont elle comprend les raisons, et qu'elle a pu influencer.",
+      "trap": "Faire semblant de consulter détruit plus de confiance que décider franchement."
+    },
+    {
+      "id": "m10-n09-e10",
+      "type": "estimation",
+      "difficulty": 2,
+      "tags": [
+        "resistance",
+        "soutien"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Dans un service de 60 personnes, 9 sont enthousiastes, 12 opposées. Combien sont, pour l'instant, entre les deux ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 21",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 30",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 39",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 48",
+          "correct": false
+        }
+      ],
+      "explanation": "60 − 9 − 12 = **39 personnes**, soit près des deux tiers. Les voix les plus fortes viennent des deux extrêmes, mais beaucoup attendent peut-être de voir. Pour elle, le plus utile est un exemple concret chez un collègue, et une aide facile à trouver.",
+      "trap": "Ne consacre pas toute ton énergie à convaincre les plus opposés : beaucoup d'autres attendent un signe."
+    },
+    {
+      "id": "m10-n09-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "resistance",
+        "memo"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète le résumé.",
+      "text": "J'{{a}} avant de répondre. Je ne {{b}} pas ce que je ne décide pas. J'invite aussi des {{c}}, pas seulement des convaincus. J'explique mes {{d}}.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "écoute",
+            "insiste",
+            "objecte"
+          ],
+          "answer": "écoute"
+        },
+        {
+          "id": "b",
+          "options": [
+            "promets",
+            "demande",
+            "note"
+          ],
+          "answer": "promets"
+        },
+        {
+          "id": "c",
+          "options": [
+            "sceptiques",
+            "enthousiastes",
+            "passionnés"
+          ],
+          "answer": "sceptiques"
+        },
+        {
+          "id": "d",
+          "options": [
+            "raisons",
+            "ordres",
+            "sources"
+          ],
+          "answer": "raisons"
+        }
+      ],
+      "explanation": "Accompagner un changement, c'est accepter que le projet **change aussi**. Si aucune remarque n'a jamais modifié ton plan, tu n'as sans doute pas accompagné : tu as annoncé.",
+      "trap": "Garde la trace de ce qui a été modifié grâce aux remarques, et montre-la : c'est ta meilleure preuve d'écoute."
+    }
+  ]
+}

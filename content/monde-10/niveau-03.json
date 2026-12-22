@@ -1,0 +1,480 @@
+{
+  "id": "m10-n03",
+  "world": 10,
+  "number": 3,
+  "title": "Cas pratiques",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Un bon cas ressemble au **vrai travail** : un contexte, un but, une contrainte, un piège réaliste.",
+      "Données **inventées** : aucun client, collègue ou dossier réel, même « un peu modifié ».",
+      "Une seule difficulté nouvelle à la fois.",
+      "Plusieurs solutions peuvent être bonnes : prépare des **critères**, pas seulement un corrigé.",
+      "Teste le cas avant la séance : l'IA peut répondre autrement que prévu.",
+      "Le débat après l'exercice apprend autant que l'exercice."
+    ],
+    "example": "« Une cliente fictive réclame un remboursement hors délai. Rédige une réponse ferme et aimable. Piège : l'IA promet un geste commercial qui n'existe pas. »"
+  },
+  "exercises": [
+    {
+      "id": "m10-n03-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "cas-pratiques",
+        "choix"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quel cas convient le mieux à des agents d'accueil d'une piscine ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rédiger le discours du maire pour l'inauguration",
+          "correct": false,
+          "feedback": "Ce n'est pas leur tâche."
+        },
+        {
+          "id": "b",
+          "text": "Comparer trois modèles sur un test de culture générale",
+          "correct": false,
+          "feedback": "Loin de leur journée."
+        },
+        {
+          "id": "c",
+          "text": "Préparer le budget annuel de la piscine",
+          "correct": false,
+          "feedback": "C'est le travail de la direction."
+        },
+        {
+          "id": "d",
+          "text": "Répondre à un parent mécontent des horaires",
+          "correct": true,
+          "feedback": "Oui : une situation qu'ils connaissent."
+        }
+      ],
+      "explanation": "Quand la situation est **familière**, toute l'attention va à la nouveauté : l'outil. Ils savent aussi juger la réponse : « On n'écrirait jamais cela à un parent. » Une activité ludique peut servir de premier contact, mais pas de seul exercice.",
+      "trap": "Demande à une personne du métier : « Est-ce que cela pourrait arriver chez vous ? »"
+    },
+    {
+      "id": "m10-n03-e02",
+      "type": "erreur",
+      "difficulty": 2,
+      "tags": [
+        "cas-pratiques",
+        "donnees"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle ligne de ce cas pratique doit être changée avant la séance ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Contexte : un garage fictif, « Garage des Tilleuls »",
+          "error": false,
+          "feedback": "Un nom inventé."
+        },
+        {
+          "id": "b",
+          "text": "Client : le vrai dossier de M. Benali, prénom modifié",
+          "error": true,
+          "feedback": "La personne peut encore être reconnue."
+        },
+        {
+          "id": "c",
+          "text": "But : expliquer un retard de réparation",
+          "error": false,
+          "feedback": "Une tâche précise."
+        },
+        {
+          "id": "d",
+          "text": "Contrainte : 120 mots, sans jargon",
+          "error": false,
+          "feedback": "Un critère vérifiable."
+        }
+      ],
+      "explanation": "Changer un **prénom** ne suffit pas : la voiture, la date et la panne peuvent désigner la personne. On invente un dossier entier, ce que l'IA fait très bien. On obtient même un meilleur exercice, car on y place exactement la difficulté voulue.",
+      "trap": "« Inspiré d'un vrai dossier » peut être le début d'une fuite involontaire."
+    },
+    {
+      "id": "m10-n03-e03",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "cas-pratiques",
+        "trop-dur"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Comment améliorer cet exercice ?",
+      "artifact": {
+        "label": "Observation",
+        "text": "Consigne : « Créez un assistant complet pour votre service »\nAprès 30 min : 2 groupes sur 6 ont commencé\nQuestions : « Par où on commence ? », « Un assistant de quoi ? »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Donner dix minutes de plus à tous les groupes",
+          "correct": false,
+          "feedback": "Le blocage vient de la consigne."
+        },
+        {
+          "id": "b",
+          "text": "Choisir des participants plus motivés la prochaine fois",
+          "correct": false,
+          "feedback": "Ils posent des questions : ils essaient."
+        },
+        {
+          "id": "c",
+          "text": "Découper : un seul besoin, puis une demande, puis un test",
+          "correct": true,
+          "feedback": "Oui : chaque étape donne une première réussite."
+        },
+        {
+          "id": "d",
+          "text": "Fournir la solution complète, à recopier",
+          "correct": false,
+          "feedback": "Ils obtiendraient un résultat sans apprendre à le construire."
+        }
+      ],
+      "explanation": "« Complet » cache dix **difficultés** : choisir, décrire, structurer, vérifier. On propose : « Voici un besoin. Écrivez une demande en quatre lignes. Essayez-la sur ces trois messages. » Ceux qui terminent choisissent ensuite leur propre besoin.",
+      "trap": "Quand plusieurs groupes posent la même question, c'est la consigne qui a un problème."
+    },
+    {
+      "id": "m10-n03-e04",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "cas-pratiques",
+        "solution"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un bon cas pratique n'a qu'une seule bonne réponse.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Toutes les réponses se valent, il n'y a donc rien à corriger.",
+          "correct": false,
+          "feedback": "Certaines ne respectent pas les critères."
+        },
+        {
+          "id": "b",
+          "text": "Seul le débat compte ; la réponse n'a pas d'importance.",
+          "correct": false,
+          "feedback": "Une réponse inexacte reste un problème."
+        },
+        {
+          "id": "c",
+          "text": "Plusieurs peuvent convenir, si on les compare avec des critères.",
+          "correct": true
+        }
+      ],
+      "explanation": "Pour une lettre à un client : l'information est-elle **exacte** ? la demande est-elle traitée ? le ton convient-il ? la longueur est-elle respectée ? Deux lettres très différentes peuvent réussir les quatre points. Le groupe apprend alors à juger, pas à deviner ta préférence.",
+      "trap": "Si tu ne peux pas expliquer pourquoi une réponse est moins bonne, ton critère est un goût."
+    },
+    {
+      "id": "m10-n03-e05",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "cas-pratiques",
+        "imprevu"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Ton exercice repose sur une erreur que l'IA faisait hier. Devant le groupe, elle répond parfaitement.",
+      "question": "Que fais-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Insister jusqu'à ce qu'elle se trompe enfin",
+          "correct": false,
+          "feedback": "Le groupe perd le fil, et toi aussi."
+        },
+        {
+          "id": "b",
+          "text": "Affirmer que la réponse est fausse, pour garder le plan prévu et l'exercice",
+          "correct": false,
+          "feedback": "Tu enseignerais une erreur."
+        },
+        {
+          "id": "c",
+          "text": "Arrêter la séance, car l'exercice est inutilisable",
+          "correct": false,
+          "feedback": "Une solution simple existe."
+        },
+        {
+          "id": "d",
+          "text": "Montrer la copie de l'erreur d'hier, et parler de cette variation",
+          "correct": true,
+          "feedback": "Oui : un modèle ne répond pas toujours pareil."
+        }
+      ],
+      "explanation": "Garde toujours une **capture** de l'essai préparé. L'imprévu devient une leçon : même demande, réponses différentes, donc on vérifie chaque fois. Dire simplement « Je ne m'y attendais pas » montre aussi comment réagir face à cet outil.",
+      "trap": "Une démonstration d'IA sans plan B est un pari devant témoins."
+    },
+    {
+      "id": "m10-n03-e06",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "cas-pratiques",
+        "consigne"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle consigne lancera le mieux un exercice de vérification ?",
+      "a": {
+        "label": "Consigne A",
+        "text": "« Regardez ce texte de l'IA et dites ce que vous en pensez. »"
+      },
+      "b": {
+        "label": "Consigne B",
+        "text": "« Ce texte contient trois erreurs. Trouvez-les avec la brochure, en dix minutes, à deux. »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car une consigne ouverte respecte la liberté de chacun",
+          "correct": false,
+          "feedback": "Beaucoup ne sauront pas quoi chercher."
+        },
+        {
+          "id": "b",
+          "text": "B, car le but, la source et la durée sont clairs",
+          "correct": true,
+          "feedback": "Oui : tout le monde peut commencer."
+        },
+        {
+          "id": "c",
+          "text": "A, car annoncer les erreurs rend l'exercice trop facile",
+          "correct": false,
+          "feedback": "Les trouver demande encore un vrai travail."
+        },
+        {
+          "id": "d",
+          "text": "B, car dans la vraie vie le nombre d'erreurs est toujours annoncé",
+          "correct": false,
+          "feedback": "Non : c'est une aide pour débuter."
+        }
+      ],
+      "explanation": "On retire les **aides** progressivement : d'abord « trois erreurs », puis « des erreurs », enfin « ce texte est-il fiable ? ». La dernière version ressemble au vrai travail, mais elle décourage si l'on commence par elle.",
+      "trap": "Pense à un exercice où le texte est correct : sinon, le groupe apprend à toujours soupçonner."
+    },
+    {
+      "id": "m10-n03-e07",
+      "type": "relier",
+      "difficulty": 3,
+      "tags": [
+        "cas-pratiques",
+        "competences"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque compétence au cas qui la fait travailler.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Vérifier un fait",
+          "right": "Un texte avec une date fausse et une source fournie"
+        },
+        {
+          "id": "b",
+          "left": "Protéger des données",
+          "right": "Un e-mail à faire résumer, rempli d'informations privées"
+        },
+        {
+          "id": "c",
+          "left": "Préciser une demande",
+          "right": "Une demande vague, à réécrire jusqu'au bon résultat"
+        },
+        {
+          "id": "d",
+          "left": "Savoir s'abstenir",
+          "right": "Une question à laquelle le document ne répond pas"
+        }
+      ],
+      "explanation": "Chaque cas vise **une** compétence principale, et tu sais ce que tu observes. Plus tard, on les mélange dans un cas de synthèse. Le dernier est souvent oublié : apprendre à dire « la réponse n'est pas dans le document » évite beaucoup d'inventions.",
+      "trap": "Avant d'écrire un cas, termine cette phrase : « Il aura réussi s'il a pensé à… »"
+    },
+    {
+      "id": "m10-n03-e08",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "cas-pratiques",
+        "metier"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Tu ne connais rien au métier de fleuriste, et tu dois former douze fleuristes.",
+      "question": "Comment préparer tes cas ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Demander à l'IA dix cas et les utiliser sans les relire",
+          "correct": false,
+          "feedback": "Certains sembleront absurdes aux fleuristes."
+        },
+        {
+          "id": "b",
+          "text": "Utiliser tes cas habituels d'assurance, en remplaçant les mots",
+          "correct": false,
+          "feedback": "Le métier est différent, pas seulement le vocabulaire."
+        },
+        {
+          "id": "c",
+          "text": "Observer ou interroger deux fleuristes, puis leur faire relire les cas",
+          "correct": true,
+          "feedback": "Oui : le réalisme vient du terrain."
+        },
+        {
+          "id": "d",
+          "text": "Prévenir le groupe que les exemples n'ont pas d'importance",
+          "correct": false,
+          "feedback": "C'est le contraire : ils portent l'apprentissage."
+        }
+      ],
+      "explanation": "Vingt minutes peuvent suffire : « Racontez votre pire semaine. Quels messages écrivez-vous souvent ? » Tu découvres la **Saint-Valentin**, les livraisons ratées, les commandes de mariage. L'IA peut ensuite t'aider à rédiger, et les fleuristes corrigent.",
+      "trap": "Un détail faux dans un cas suffit pour que le groupe cesse d'y croire."
+    },
+    {
+      "id": "m10-n03-e09",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "cas-pratiques",
+        "debat"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Après un exercice, il est utile de laisser du temps pour comparer les résultats.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui : on découvre d'autres façons de demander, et des erreurs invisibles seul.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Oui, afin de désigner le meilleur et le moins bon participant du groupe.",
+          "correct": false,
+          "feedback": "La comparaison porte sur les textes, pas sur les personnes."
+        },
+        {
+          "id": "c",
+          "text": "Oui, sauf si les résultats sont différents, car cela créerait un désaccord.",
+          "correct": false,
+          "feedback": "C'est justement le cas le plus intéressant."
+        }
+      ],
+      "explanation": "Affiche deux résultats **anonymes** : « Qu'est-ce qui manque ici ? Qu'a fait l'autre demande de plus ? » Cinq minutes de comparaison font souvent découvrir plus qu'un exercice supplémentaire. Termine par une phrase écrite par chacun : « La prochaine fois, je… »",
+      "trap": "Le temps du retour est le premier que l'on supprime quand on est en retard : protège-le."
+    },
+    {
+      "id": "m10-n03-e10",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "cas-pratiques",
+        "temps"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Six groupes présentent leur résultat pendant 3 minutes, avec 2 minutes de discussion chacun. Combien de temps prévoir ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 12 min",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 18 min",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 30 min",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 60 min",
+          "correct": false
+        }
+      ],
+      "explanation": "6 × (3 + 2) = **30 minutes**. Dans une séance de 90 minutes, c'est un tiers ! Autre solution : deux groupes présentent, les autres ajoutent seulement ce qui est différent. On garde la richesse du retour en moitié moins de temps.",
+      "trap": "Compte la discussion, pas seulement la présentation : c'est elle qui déborde."
+    },
+    {
+      "id": "m10-n03-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "cas-pratiques",
+        "memo"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète la liste de contrôle d'un cas.",
+      "text": "La situation est {{a}}, les données sont {{b}}. Le cas vise une {{c}} principale. J'ai fait un {{d}} avant la séance.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "réaliste",
+            "spectaculaire",
+            "théorique"
+          ],
+          "answer": "réaliste"
+        },
+        {
+          "id": "b",
+          "options": [
+            "inventées",
+            "réelles, sans les noms",
+            "fournies par un client"
+          ],
+          "answer": "inventées"
+        },
+        {
+          "id": "c",
+          "options": [
+            "compétence",
+            "fonction",
+            "équipe"
+          ],
+          "answer": "compétence"
+        },
+        {
+          "id": "d",
+          "options": [
+            "essai",
+            "sondage",
+            "diaporama"
+          ],
+          "answer": "essai"
+        }
+      ],
+      "explanation": "Garde tes cas dans un **dossier** commun, avec une note : ce qui a bien marché, les questions reçues, la durée réelle. Après trois séances, tu auras une petite bibliothèque plus précieuse que n'importe quel support acheté.",
+      "trap": "Vérifie tes cas après chaque changement de modèle : un piège peut disparaître, un autre apparaître."
+    }
+  ]
+}

@@ -1,0 +1,479 @@
+{
+  "id": "m10-n01",
+  "world": 10,
+  "number": 1,
+  "title": "Apprentissage des adultes",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Un adulte apprend mieux ce qui l'aide **maintenant**, dans son vrai travail.",
+      "Il arrive avec une expérience : pars d'elle, au lieu de repartir de zéro.",
+      "Un court exemple aide à démarrer ; ensuite, c'est en **pratiquant** et en se corrigeant qu'on apprend.",
+      "Se **souvenir** activement (se tester) et y revenir plusieurs fois ancre mieux qu'une seule longue séance.",
+      "L'erreur doit être sans danger : personne n'essaie s'il risque d'être ridicule.",
+      "Méfie-toi des mythes : pyramides de pourcentages, « styles d'apprentissage » auditif ou visuel."
+    ],
+    "example": "Au lieu de « Qu'est-ce qu'un prompt ? » pendant une heure : « Apportez un e-mail que vous détestez écrire. On le fait ensemble. »"
+  },
+  "exercises": [
+    {
+      "id": "m10-n01-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "apprendre",
+        "depart"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Tu formes des comptables à l'IA. Quel début a le plus de chances de les intéresser ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "L'histoire de l'intelligence artificielle depuis 1950",
+          "correct": false,
+          "feedback": "Intéressant pour certains, mais loin de leur journée."
+        },
+        {
+          "id": "b",
+          "text": "Une tâche qui leur prend du temps chaque semaine",
+          "correct": true,
+          "feedback": "Oui : l'utilité est visible tout de suite."
+        },
+        {
+          "id": "c",
+          "text": "La liste complète des fonctions de l'outil, dans l'ordre du menu",
+          "correct": false,
+          "feedback": "Ils ne sauront pas laquelle leur servir."
+        },
+        {
+          "id": "d",
+          "text": "Un test de niveau noté et affiché devant tout le groupe",
+          "correct": false,
+          "feedback": "La peur du jugement freine les essais."
+        }
+      ],
+      "explanation": "On commence par un **problème vécu**, puis on apporte juste ce qu'il faut de théorie pour le résoudre. Les notions sont alors mieux retenues parce qu'elles ont servi. L'histoire de l'IA peut venir plus tard, pour ceux que cela intéresse.",
+      "trap": "Demande avant la séance : « Quelle tâche te pèse le plus ? » Tu auras ton programme."
+    },
+    {
+      "id": "m10-n01-e02",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "apprendre",
+        "styles"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Il faut classer les participants en « visuels » et « auditifs » pour bien les former.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Mieux vaut choisir le support selon le contenu, et le varier pour tous.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Il faut plutôt les classer par âge.",
+          "correct": false,
+          "feedback": "L'âge ne dit pas non plus comment une personne apprend."
+        },
+        {
+          "id": "c",
+          "text": "Tout le monde apprend mieux avec des images, quel que soit le sujet.",
+          "correct": false,
+          "feedback": "Une prononciation s'écoute, un geste se pratique."
+        }
+      ],
+      "explanation": "L'idée est très répandue, mais adapter l'enseignement à un « style » supposé n'a pas montré de bénéfice **solide**. Un plan se montre, une prononciation s'écoute, un geste se pratique. Combiner explication, exemple et pratique aide tout le groupe.",
+      "trap": "Une idée répétée dans beaucoup de formations n'est pas prouvée pour autant."
+    },
+    {
+      "id": "m10-n01-e03",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "apprendre",
+        "methode"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle organisation laissera le plus de traces un mois plus tard ?",
+      "a": {
+        "label": "Organisation A",
+        "text": "Une seule séance de 2 h 15, très complète."
+      },
+      "b": {
+        "label": "Organisation B",
+        "text": "Trois séances de 45 minutes, une par semaine, avec un essai réel entre chaque."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car tout le contenu est vu en une seule fois",
+          "correct": false,
+          "feedback": "Vu ne veut pas dire retenu."
+        },
+        {
+          "id": "b",
+          "text": "A, car les participants ne sont dérangés qu'une seule fois",
+          "correct": false,
+          "feedback": "C'est pratique, mais ce n'est pas la question."
+        },
+        {
+          "id": "c",
+          "text": "B, car on revient sur le sujet et l'on pratique entre-temps",
+          "correct": true,
+          "feedback": "Oui : espacer et utiliser aident à retenir."
+        },
+        {
+          "id": "d",
+          "text": "B, car une séance courte n'a pas besoin d'être préparée",
+          "correct": false,
+          "feedback": "Elle demande au contraire de bien choisir."
+        }
+      ],
+      "explanation": "Entre deux séances, chacun **essaie**, bute, et revient avec de vraies questions. C'est le même principe que les révisions espacées de cette application. Si une seule séance est possible, prévois au moins un rendez-vous court deux semaines plus tard.",
+      "trap": "Ce qui compte n'est pas ce que tu as dit, mais ce qu'ils savent encore faire."
+    },
+    {
+      "id": "m10-n01-e04",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "apprendre",
+        "silence"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle est l'explication la plus utile à explorer ?",
+      "artifact": {
+        "label": "Fin de séance",
+        "text": "Formateur : « Tout est clair ? »\nGroupe : silence, quelques hochements de tête\nLe lendemain : 9 personnes sur 12 ne savent pas refaire l'exercice"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Les participants ne sont pas motivés",
+          "correct": false,
+          "feedback": "On n'en sait rien, et cela n'aide pas à agir."
+        },
+        {
+          "id": "b",
+          "text": "Le groupe est trop petit pour cette formation",
+          "correct": false,
+          "feedback": "Douze personnes conviennent très bien."
+        },
+        {
+          "id": "c",
+          "text": "La formation était trop courte de quelques minutes pour tout expliquer",
+          "correct": false,
+          "feedback": "Rien ne l'indique."
+        },
+        {
+          "id": "d",
+          "text": "La question ne permettait pas de découvrir l'incompréhension",
+          "correct": true,
+          "feedback": "Oui : hocher la tête est plus facile qu'avouer."
+        }
+      ],
+      "explanation": "Remplace « Tout est clair ? » par une **action** : « Refais-le seul, je passe voir », ou « Explique à ton voisin quand tu l'utiliserais ». Tu vois alors ce qui bloque, sans que personne ait à se déclarer perdu.",
+      "trap": "Le silence n'est pas un accord : c'est une absence d'information."
+    },
+    {
+      "id": "m10-n01-e05",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "apprendre",
+        "expert"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Dans ton groupe, Monique, trente ans d'expérience, dit : « Votre machine ne remplacera pas ce que je sais. » Certains rient.",
+      "question": "Quelle réponse est la plus constructive ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "« Vous verrez, dans deux ans tout le monde aura changé d'avis »",
+          "correct": false,
+          "feedback": "Tu confirmes sa crainte."
+        },
+        {
+          "id": "b",
+          "text": "« Passons à la suite, nous sommes en retard sur le programme »",
+          "correct": false,
+          "feedback": "Tu ignores une remarque importante."
+        },
+        {
+          "id": "c",
+          "text": "« Justement : pouvez-vous nous montrer où elle se trompe ? »",
+          "correct": true,
+          "feedback": "Oui : son expérience devient utile au groupe."
+        },
+        {
+          "id": "d",
+          "text": "« L'outil est plus rapide que n'importe quel expert »",
+          "correct": false,
+          "feedback": "Rapide ne veut pas dire juste, et l'attaque est inutile."
+        }
+      ],
+      "explanation": "Une personne expérimentée est la mieux placée pour **juger** une réponse. Lui confier ce rôle est honnête : c'est exactement ce dont on a besoin. Elle découvre l'outil sans perdre la face, et le groupe apprend à vérifier.",
+      "trap": "Une critique peut cacher une compétence, une inquiétude ou un vrai défaut : demande avant de supposer."
+    },
+    {
+      "id": "m10-n01-e06",
+      "type": "erreur",
+      "difficulty": 2,
+      "tags": [
+        "apprendre",
+        "programme"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle étape de ce programme aidera le moins les participants ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Chacun apporte une vraie tâche",
+          "error": false,
+          "feedback": "Un but personnel."
+        },
+        {
+          "id": "b",
+          "text": "Démonstration courte, puis essai guidé",
+          "error": false,
+          "feedback": "On voit, puis on fait."
+        },
+        {
+          "id": "c",
+          "text": "Lecture à voix haute des 60 diapositives",
+          "error": true,
+          "feedback": "On écoute longtemps sans rien pratiquer."
+        },
+        {
+          "id": "d",
+          "text": "Chacun explique à un autre ce qu'il a réussi",
+          "error": false,
+          "feedback": "Se souvenir et reformuler ancre la notion."
+        }
+      ],
+      "explanation": "Les diapositives peuvent être envoyées comme **aide-mémoire**. Le temps passé ensemble sert à ce que l'on ne peut pas faire seul : essayer, se tromper, demander, comparer. Soixante diapositives lues, c'est une heure de questions perdue.",
+      "trap": "Si ta séance peut être remplacée par un e-mail, envoie l'e-mail et change la séance."
+    },
+    {
+      "id": "m10-n01-e07",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "apprendre",
+        "test"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Essayer de se souvenir d'une notion avant de relire la réponse aide à la retenir.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, mais seulement si l'on trouve la bonne réponse du premier coup.",
+          "correct": false,
+          "feedback": "Se tromper puis se corriger aide aussi."
+        },
+        {
+          "id": "b",
+          "text": "Oui : l'effort de rappel renforce la mémoire, même quand il est difficile.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Oui, et il devient alors inutile de lire la correction ensuite.",
+          "correct": false,
+          "feedback": "La correction évite d'ancrer une erreur."
+        }
+      ],
+      "explanation": "Relire donne une impression de **facilité** : « je connais ». Se tester montre ce que l'on sait vraiment. En formation, commence une séance par trois questions sur la précédente, sans note, puis donne tout de suite les réponses.",
+      "trap": "L'impression de facilité est un mauvais juge : un effort de rappel aide souvent plus qu'une relecture confortable."
+    },
+    {
+      "id": "m10-n01-e08",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "apprendre",
+        "situations"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque difficulté à la réponse la plus adaptée.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "« Je ne vois pas à quoi ça me sert »",
+          "right": "Partir d'une tâche de la personne"
+        },
+        {
+          "id": "b",
+          "left": "« J'ai peur de tout casser »",
+          "right": "Un espace d'essai avec des données fictives"
+        },
+        {
+          "id": "c",
+          "left": "« J'ai compris hier, mais j'ai oublié »",
+          "right": "Un court rappel, avec un essai"
+        },
+        {
+          "id": "d",
+          "left": "« Je connais déjà tout ça »",
+          "right": "Un cas plus difficile, ou un rôle d'aide"
+        }
+      ],
+      "explanation": "Quatre personnes assises côte à côte peuvent avoir ces quatre **besoins**. On ne peut pas tout individualiser, mais des exercices à plusieurs niveaux et des binômes y répondent en grande partie. La question d'accueil, « Qu'attends-tu de cette séance ? », aide à les repérer.",
+      "trap": "Une même explication répétée plus fort ne répond à aucun de ces besoins."
+    },
+    {
+      "id": "m10-n01-e09",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "apprendre",
+        "erreur-publique"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Pendant un exercice, l'IA donne à Samir une réponse absurde. Il rougit : « J'ai dû mal faire. »",
+      "question": "Que fais-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Prendre sa souris et corriger rapidement à sa place",
+          "correct": false,
+          "feedback": "Il apprend surtout qu'il en est incapable."
+        },
+        {
+          "id": "b",
+          "text": "Lui dire de regarder mieux la diapositive 14",
+          "correct": false,
+          "feedback": "Cela confirme que c'est sa faute."
+        },
+        {
+          "id": "c",
+          "text": "Faire comme si tu n'avais rien vu, pour ne pas le gêner devant les autres",
+          "correct": false,
+          "feedback": "Il reste seul avec son doute."
+        },
+        {
+          "id": "d",
+          "text": "Le rassurer, puis lui proposer d'en faire un exemple pour tous",
+          "correct": true,
+          "feedback": "Oui : s'il accepte, l'erreur devient une leçon. S'il refuse, prends un exemple à toi."
+        }
+      ],
+      "explanation": "L'erreur de l'outil est une **chance** pédagogique : elle montre pourquoi l'on vérifie. Demande à Samir s'il accepte de la partager, puis cherchez ensemble : la demande était-elle floue ? le modèle a-t-il inventé ? Raconter une de tes propres erreurs détend beaucoup le groupe.",
+      "trap": "Ta réaction à la première erreur fixe ce que le groupe osera pendant toute la séance."
+    },
+    {
+      "id": "m10-n01-e10",
+      "type": "estimation",
+      "difficulty": 2,
+      "tags": [
+        "apprendre",
+        "pratique"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Une séance dure 90 minutes. Tu veux que les participants pratiquent les deux tiers du temps. Combien de minutes reste-t-il pour parler ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 15 min",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 30 min",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "≈ 45 min",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 60 min",
+          "correct": false
+        }
+      ],
+      "explanation": "Deux tiers de 90 = 60 minutes de pratique, il reste **30 minutes** pour accueillir, expliquer et conclure. C'est peu : il faut choisir une seule idée importante. Les deux tiers ne sont pas une loi, seulement un repère pour ne pas parler trop.",
+      "trap": "Chronomètre-toi une fois : on parle presque toujours plus longtemps qu'on ne le croit."
+    },
+    {
+      "id": "m10-n01-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "apprendre",
+        "memo"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète le résumé.",
+      "text": "Je pars d'une tâche {{a}}. Je fais {{b}} plus que je ne parle. Je reviens sur le sujet {{c}} fois. L'erreur doit rester {{d}}.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "réelle",
+            "théorique",
+            "de démonstration"
+          ],
+          "answer": "réelle"
+        },
+        {
+          "id": "b",
+          "options": [
+            "pratiquer",
+            "regarder",
+            "lire"
+          ],
+          "answer": "pratiquer"
+        },
+        {
+          "id": "c",
+          "options": [
+            "plusieurs",
+            "une seule"
+          ],
+          "answer": "plusieurs"
+        },
+        {
+          "id": "d",
+          "options": [
+            "sans danger",
+            "discrète",
+            "rare"
+          ],
+          "answer": "sans danger"
+        }
+      ],
+      "explanation": "Ces quatre idées s'appliquent à une salle de vingt personnes comme à un **collègue** que tu aides pendant dix minutes. Avant chaque aide, demande-toi : qui va faire le geste, lui ou moi ?",
+      "trap": "Quand tu prends la souris, l'autre regarde ; quand tu la laisses, il apprend."
+    }
+  ]
+}

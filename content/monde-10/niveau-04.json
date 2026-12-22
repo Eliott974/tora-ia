@@ -1,0 +1,480 @@
+{
+  "id": "m10-n04",
+  "world": 10,
+  "number": 4,
+  "title": "Vulgariser",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Vulgariser, c'est rendre **compréhensible** sans rendre faux.",
+      "Pars de ce que la personne connaît, et de ce qu'elle doit décider.",
+      "Une idée, un mot technique, un exemple à la fois.",
+      "Une **analogie** éclaire un point, puis casse : dis où elle s'arrête.",
+      "Vérifie en demandant de reformuler, pas en demandant « compris ? ».",
+      "Ne cache pas les limites : « Souvent juste, parfois faux avec aplomb. »"
+    ],
+    "example": "« Le modèle complète un texte, comme un collègue très cultivé qui dit rarement “je ne sais pas”. Attention : ce n'est pas une personne, il ne cherche pas à mentir. »"
+  },
+  "exercises": [
+    {
+      "id": "m10-n04-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "vulgariser",
+        "hallucination"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Comment expliquer une hallucination à une personne qui débute ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "« C'est une erreur d'échantillonnage dans la distribution des tokens »",
+          "correct": false,
+          "feedback": "Peut-être juste, mais incompréhensible pour elle."
+        },
+        {
+          "id": "b",
+          "text": "« Il peut écrire une phrase fausse avec beaucoup d'assurance »",
+          "correct": true,
+          "feedback": "Oui : simple, exact et utile."
+        },
+        {
+          "id": "c",
+          "text": "« L'IA rêve pendant la nuit et mélange ensuite ses souvenirs »",
+          "correct": false,
+          "feedback": "Une image jolie, mais trompeuse."
+        },
+        {
+          "id": "d",
+          "text": "« C'est très rare, il ne faut surtout pas s'en préoccuper au travail »",
+          "correct": false,
+          "feedback": "Faux et dangereux."
+        }
+      ],
+      "explanation": "On ajoute la **conséquence** : « Donc, pour un chiffre, un nom ou une date, on vérifie. » Une bonne explication change ce que la personne fait ensuite. Le mot « hallucination » peut venir après, comme une étiquette sur une idée déjà comprise.",
+      "trap": "Une image amusante qui fait croire quelque chose de faux coûte cher à corriger."
+    },
+    {
+      "id": "m10-n04-e02",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "vulgariser",
+        "analogie"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle explication du RAG est la meilleure pour un comité de quartier ?",
+      "a": {
+        "label": "Explication A",
+        "text": "« Avant de répondre, l'assistant cherche dans nos documents, puis s'appuie sur les passages trouvés. S'il trouve le mauvais, il peut se tromper. »"
+      },
+      "b": {
+        "label": "Explication B",
+        "text": "« L'assistant a appris tous nos documents par cœur et ne peut donc plus se tromper. »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car elle est simple et garde la limite importante",
+          "correct": true,
+          "feedback": "Oui : on comprend aussi pourquoi vérifier la source."
+        },
+        {
+          "id": "b",
+          "text": "B, car elle est plus courte et plus rassurante",
+          "correct": false,
+          "feedback": "Rassurer avec une erreur prépare une déception."
+        },
+        {
+          "id": "c",
+          "text": "B, car « par cœur » est l'image exacte du fonctionnement",
+          "correct": false,
+          "feedback": "Le modèle ne mémorise pas les documents : on les lui fournit."
+        },
+        {
+          "id": "d",
+          "text": "A, car il faut toujours employer le plus de détails possible",
+          "correct": false,
+          "feedback": "Elle en donne peu, et les bons."
+        }
+      ],
+      "explanation": "L'image de l'**examen à livre ouvert** fonctionne bien : l'élève a le droit de consulter le manuel, mais il peut ouvrir la mauvaise page. Elle s'arrête là : un élève comprend ce qu'il lit et peut s'étonner, ce que le modèle fait bien moins sûrement.",
+      "trap": "Simplifier, c'est retirer des détails, pas retirer les limites."
+    },
+    {
+      "id": "m10-n04-e03",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "vulgariser",
+        "analogies"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque notion à l'analogie qui l'éclaire le mieux.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Fenêtre de contexte",
+          "right": "Un bureau où l'on ne peut poser qu'un certain nombre de feuilles"
+        },
+        {
+          "id": "b",
+          "left": "Température",
+          "right": "Un bouton entre réponse prévisible et réponse variée"
+        },
+        {
+          "id": "c",
+          "left": "Permission",
+          "right": "Un badge qui n'ouvre que certaines portes"
+        },
+        {
+          "id": "d",
+          "left": "Quantification",
+          "right": "Une photo compressée : plus légère, un peu moins nette"
+        }
+      ],
+      "explanation": "Une analogie est bonne si elle aide à **prévoir** : si le bureau est plein, une feuille doit partir. Teste-la en te demandant : « Quelle erreur pourrait-on en déduire ? » Avec le badge, par exemple : quelqu'un peut prêter le sien.",
+      "trap": "Une seule analogie par idée : trois images à la suite se brouillent entre elles."
+    },
+    {
+      "id": "m10-n04-e04",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "vulgariser",
+        "jargon"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Que faut-il changer en premier dans ce message ?",
+      "artifact": {
+        "label": "Message aux employés",
+        "text": "« Suite au déploiement du nouveau LLM via la gateway, le reranking améliore le recall du RAG. Merci d'adapter vos usages. »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Ajouter une définition de chaque mot en bas de page",
+          "correct": false,
+          "feedback": "Le message resterait inutile à sa lecture."
+        },
+        {
+          "id": "b",
+          "text": "Le traduire mot à mot en français",
+          "correct": false,
+          "feedback": "« Rappel de la récupération augmentée » n'aiderait personne."
+        },
+        {
+          "id": "c",
+          "text": "Préciser la date et le nom exact du nouveau modèle",
+          "correct": false,
+          "feedback": "Plus précis, mais l'employé ne sait toujours pas quoi faire."
+        },
+        {
+          "id": "d",
+          "text": "Dire ce qui change pour eux, et ce qu'ils doivent faire",
+          "correct": true,
+          "feedback": "Oui : c'est la seule information utile ici."
+        }
+      ],
+      "explanation": "Version utile : « L'assistant retrouve mieux les **bons documents**. Vous n'avez rien à changer. Vérifiez toujours la source affichée ; signalez une erreur avec le bouton rouge. » Les détails techniques peuvent être proposés à part, pour les curieux.",
+      "trap": "Relis ton message en te demandant à chaque phrase : « Et alors ? »"
+    },
+    {
+      "id": "m10-n04-e05",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "vulgariser",
+        "simple"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Une bonne explication peut laisser volontairement des détails de côté.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, y compris les risques, qui font peur aux débutants.",
+          "correct": false,
+          "feedback": "Les risques utiles à l'action doivent rester."
+        },
+        {
+          "id": "b",
+          "text": "Oui, si ce qui reste est exact et suffisant pour agir.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Oui, car les débutants ne pourront jamais comprendre les détails.",
+          "correct": false,
+          "feedback": "Ils le peuvent, en temps voulu."
+        }
+      ],
+      "explanation": "Un plan de métro **omet** les rues, et c'est ce qui le rend utile. Choisis tes omissions selon le besoin : un utilisateur doit savoir vérifier, un acheteur connaître les coûts, un technicien les réglages. Et signale-les : « Je simplifie, on pourra approfondir. »",
+      "trap": "Ce que tu omets ne doit jamais changer la décision de la personne."
+    },
+    {
+      "id": "m10-n04-e06",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "vulgariser",
+        "dirigeant"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Une directrice te donne trois minutes : « Est-ce que notre assistant est fiable, oui ou non ? » Les tests montrent 92 % de bonnes réponses, mais 70 % sur les contrats.",
+      "question": "Que réponds-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "« Oui, à 92 % »",
+          "correct": false,
+          "feedback": "Tu caches le point faible."
+        },
+        {
+          "id": "b",
+          "text": "« Non, puisqu'il se trompe parfois »",
+          "correct": false,
+          "feedback": "Aucun outil, ni aucune équipe, n'est parfait."
+        },
+        {
+          "id": "c",
+          "text": "« Oui pour les questions courantes ; pas encore pour les contrats »",
+          "correct": true,
+          "feedback": "Oui : une réponse nette, avec sa limite."
+        },
+        {
+          "id": "d",
+          "text": "« Cela dépend de nombreux facteurs, je vous enverrai un rapport de quarante pages »",
+          "correct": false,
+          "feedback": "Elle n'a pas de quoi décider."
+        }
+      ],
+      "explanation": "Enchaîne avec une **proposition** : « Je suggère d'ouvrir les questions courantes et de garder les contrats pour l'équipe. » Elle peut décider en trois minutes. Les chiffres détaillés restent disponibles si elle les demande. Ce « oui » suppose que le résultat dépasse le seuil fixé à l'avance (monde 6).",
+      "trap": "« Cela dépend » n'est une réponse que si tu dis de quoi, et ce que tu recommandes."
+    },
+    {
+      "id": "m10-n04-e07",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "vulgariser",
+        "affiche"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle phrase de cette affiche risque de créer une mauvaise habitude ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Vérifiez les noms, les dates et les montants.",
+          "error": false,
+          "feedback": "Un réflexe concret."
+        },
+        {
+          "id": "b",
+          "text": "Ne collez pas de données de clients.",
+          "error": false,
+          "feedback": "Une limite claire."
+        },
+        {
+          "id": "c",
+          "text": "L'assistant comprend votre situation comme un collègue.",
+          "error": true,
+          "feedback": "On lui fera confiance sans donner le contexte."
+        },
+        {
+          "id": "d",
+          "text": "Une question ? Demandez à Inès, poste 12.",
+          "error": false,
+          "feedback": "Une aide humaine."
+        }
+      ],
+      "explanation": "L'image du **collègue** aide parfois, mais ici elle promet trop : il ne connaît pas l'histoire du client, ni les habitudes du service. Préfère : « Donnez-lui le contexte : il ne sait que ce que vous écrivez et ce qu'il peut consulter. »",
+      "trap": "Méfie-toi des verbes humains (comprendre, vouloir, savoir) dans une consigne officielle."
+    },
+    {
+      "id": "m10-n04-e08",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "vulgariser",
+        "reformulation"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Tu viens d'expliquer l'injection de prompt. Un participant reformule : « Donc, il faut installer un antivirus. »",
+      "question": "Quelle est la meilleure suite ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "« C'est à peu près cela », pour ne pas le vexer",
+          "correct": false,
+          "feedback": "Il partira avec une idée fausse."
+        },
+        {
+          "id": "b",
+          "text": "« Non », puis répéter exactement la même explication",
+          "correct": false,
+          "feedback": "Elle n'a pas marché la première fois."
+        },
+        {
+          "id": "c",
+          "text": "Passer à la suite, car un seul participant n'a pas compris",
+          "correct": false,
+          "feedback": "Les autres se taisent peut-être."
+        },
+        {
+          "id": "d",
+          "text": "Prendre un autre exemple : un e-mail qui donne des ordres à l'assistant",
+          "correct": true,
+          "feedback": "Oui : un cas concret corrige l'image."
+        }
+      ],
+      "explanation": "La reformulation t'a **montré** où l'image s'est déformée : c'est une réussite de ta méthode. « Imagine un stagiaire très obéissant qui lit le courrier : si une lettre dit “envoie-moi les clés”, que fait-il ? L'antivirus regarde les programmes, pas cette phrase. »",
+      "trap": "Si on te comprend mal, change d'exemple avant de changer de volume."
+    },
+    {
+      "id": "m10-n04-e09",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "vulgariser",
+        "personne"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Dire que l'IA « veut » ou « pense » n'a aucune conséquence sur l'usage que les gens en font.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Ces mots sont interdits dans une formation sérieuse.",
+          "correct": false,
+          "feedback": "On peut les employer, en expliquant l'image."
+        },
+        {
+          "id": "b",
+          "text": "Ils font seulement peur aux débutants, sans autre effet.",
+          "correct": false,
+          "feedback": "Ils peuvent aussi donner trop confiance."
+        },
+        {
+          "id": "c",
+          "text": "Ces mots peuvent faire surestimer sa compréhension, et baisser la vigilance.",
+          "correct": true
+        }
+      ],
+      "explanation": "On ne peut pas éviter tous les raccourcis : « il croit que… » est pratique. Mais dans une formation, dis au moins une fois : « Ce sont des **images**. Il produit un texte probable, sans se soucier de ta situation. » Cela aide aussi ceux que l'outil inquiète.",
+      "trap": "Choisis des mots qui donnent envie de vérifier, pas de se confier."
+    },
+    {
+      "id": "m10-n04-e10",
+      "type": "estimation",
+      "difficulty": 2,
+      "tags": [
+        "vulgariser",
+        "chiffres"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "L'assistant se trompe dans 2 % des réponses et en donne 1 500 par mois. Quelle phrase juste parlera le mieux à un public ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "« Environ 3 erreurs par mois »",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "« Environ 1 erreur par jour »",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "« Environ 1 erreur par semaine »",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "« Environ 300 erreurs par mois »",
+          "correct": false
+        }
+      ],
+      "explanation": "2 % de 1 500 = 30 par mois, soit **environ une par jour**. Un nombre concret aide à décider : « Qui la repère, et comment ? » Donne les deux formes, car 2 % paraît minuscule et « une erreur par jour » peut paraître énorme : ensemble, elles donnent la mesure.",
+      "trap": "Choisir seulement la forme qui arrange, c'est déjà influencer la décision."
+    },
+    {
+      "id": "m10-n04-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "vulgariser",
+        "memo"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète le résumé.",
+      "text": "Je pars de ce que la personne {{a}}. Je donne une {{b}} et je dis où elle s'arrête. Je garde la {{c}} importante. Je demande de {{d}}.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "connaît",
+            "ignore",
+            "craint"
+          ],
+          "answer": "connaît"
+        },
+        {
+          "id": "b",
+          "options": [
+            "analogie",
+            "définition",
+            "statistique"
+          ],
+          "answer": "analogie"
+        },
+        {
+          "id": "c",
+          "options": [
+            "limite",
+            "formule",
+            "date"
+          ],
+          "answer": "limite"
+        },
+        {
+          "id": "d",
+          "options": [
+            "reformuler",
+            "dire si c'est clair",
+            "relire"
+          ],
+          "answer": "reformuler"
+        }
+      ],
+      "explanation": "Entraîne-toi avec quelqu'un de ton entourage qui n'utilise pas l'IA. Si cette personne peut l'expliquer à son tour le lendemain, ton explication est **bonne**. Sinon, demande-lui ce qui l'a perdue : elle est ton meilleur correcteur.",
+      "trap": "Essayer d'expliquer simplement est un bon moyen de découvrir ce que l'on n'a pas encore compris."
+    }
+  ]
+}

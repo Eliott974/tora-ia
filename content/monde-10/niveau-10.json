@@ -1,0 +1,480 @@
+{
+  "id": "m10-n10",
+  "world": 10,
+  "number": 10,
+  "title": "Communauté de pratique",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Une **communauté de pratique** : des personnes qui partagent un usage et s'entraident régulièrement.",
+      "Elle vit de vrais problèmes, pas d'annonces.",
+      "Des **référents** : des collègues proches, reconnus, à qui l'on donne du temps pour aider.",
+      "Un rythme léger et régulier : trente minutes toutes les deux semaines valent mieux qu'une grande journée par an.",
+      "On partage aussi les échecs, sans données confidentielles.",
+      "Garde une trace : modèles de demandes, cas, erreurs connues, avec un responsable."
+    ],
+    "example": "Un jeudi sur deux, 12 h 30 : une réussite, un échec, une question. Ce qui est utile part dans la documentation le jour même."
+  },
+  "exercises": [
+    {
+      "id": "m10-n10-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "communaute",
+        "role"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Qu'est-ce qui fait vivre une communauté de pratique ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un logo, un nom original et une grande annonce",
+          "correct": false,
+          "feedback": "Cela aide à démarrer, pas à durer."
+        },
+        {
+          "id": "b",
+          "text": "Des problèmes réels, apportés par ses membres",
+          "correct": true,
+          "feedback": "Oui : chacun vient chercher et donner quelque chose."
+        },
+        {
+          "id": "c",
+          "text": "Des messages quotidiens écrits par une seule personne passionnée",
+          "correct": false,
+          "feedback": "Le jour où elle part, tout s'arrête."
+        },
+        {
+          "id": "d",
+          "text": "Une obligation de présence, contrôlée par chaque responsable",
+          "correct": false,
+          "feedback": "On obtient des présents, pas des participants."
+        }
+      ],
+      "explanation": "Commence par **demander** : « Qui a buté sur quelque chose cette semaine ? » Si personne ne répond, apporte ton propre échec. Au bout de quelques séances, l'animateur parle de moins en moins : c'est le signe que la communauté existe.",
+      "trap": "Si toutes les réponses viennent de toi, c'est un service d'assistance, pas encore une communauté."
+    },
+    {
+      "id": "m10-n10-e02",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "communaute",
+        "referent"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Tu cherches des référents dans chaque service. On te propose « ceux qui ont le moins de travail en ce moment ».",
+      "question": "Quel critère préfères-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Accepter : avoir du temps est le seul critère important",
+          "correct": false,
+          "feedback": "Le temps compte, mais on peut le prévoir pour d'autres."
+        },
+        {
+          "id": "b",
+          "text": "Choisir les personnes les plus diplômées en informatique",
+          "correct": false,
+          "feedback": "Elles ne sont pas toujours celles que l'on va voir."
+        },
+        {
+          "id": "c",
+          "text": "Prendre uniquement les responsables de service",
+          "correct": false,
+          "feedback": "On n'ose pas toujours leur avouer une difficulté."
+        },
+        {
+          "id": "d",
+          "text": "Des collègues volontaires à qui l'on demande déjà conseil",
+          "correct": true,
+          "feedback": "Oui : la confiance existe, on y ajoute du temps et une aide."
+        }
+      ],
+      "explanation": "Demande à l'équipe : « Quand tu es **bloqué**, vers qui te tournes-tu ? » Les mêmes noms reviennent. Ensuite, le rôle doit être officiel : quelques heures prévues, une formation, un contact technique. Sinon, on épuise les plus serviables.",
+      "trap": "Un référent sans temps prévu est un bénévole qui finira par dire non."
+    },
+    {
+      "id": "m10-n10-e03",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "communaute",
+        "declin"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle action a le plus de chances de relancer ce groupe ?",
+      "artifact": {
+        "label": "Canal d'échange « IA », 3 mois",
+        "text": "140 membres\n95 % des messages : liens vers des articles, postés par 2 personnes\n6 questions posées, dont 5 sans réponse\nMessages en baisse chaque semaine"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Ajouter automatiquement les 300 autres employés",
+          "correct": false,
+          "feedback": "Plus de lecteurs silencieux."
+        },
+        {
+          "id": "b",
+          "text": "Publier davantage d'articles chaque jour, pour nourrir la conversation",
+          "correct": false,
+          "feedback": "C'est déjà presque tout ce que l'on y trouve."
+        },
+        {
+          "id": "c",
+          "text": "Répondre vite aux questions, et proposer un court rendez-vous",
+          "correct": true,
+          "feedback": "Oui : on recommence à s'entraider."
+        },
+        {
+          "id": "d",
+          "text": "Supprimer le canal, car le nombre de membres est trop faible",
+          "correct": false,
+          "feedback": "140 membres suffisent largement."
+        }
+      ],
+      "explanation": "Cinq questions sans **réponse** apprennent à tous que poser une question ne sert à rien. Désigne quelqu'un chaque semaine pour veiller à ce que chacune reçoive au moins « je cherche ». Déplace les articles dans un autre espace.",
+      "trap": "Mesure les questions qui ont reçu une réponse, pas le nombre de membres."
+    },
+    {
+      "id": "m10-n10-e04",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "communaute",
+        "echecs"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Partager un échec dans la communauté peut être plus utile que partager une réussite.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui : il évite aux autres la même erreur, et montre qu'on peut en parler.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Oui, et il faut donc interdire de raconter les réussites pendant les séances.",
+          "correct": false,
+          "feedback": "Les deux ont leur place."
+        },
+        {
+          "id": "c",
+          "text": "Oui, à condition de donner le nom de la personne qui s'est trompée.",
+          "correct": false,
+          "feedback": "On parle de la situation, pas du coupable."
+        }
+      ],
+      "explanation": "« L'assistant a **inventé** un article de règlement, et je l'ai presque envoyé » vaut dix conseils de prudence. C'est à l'animateur de commencer. Attention seulement aux détails : on change les noms, on retire les données du dossier.",
+      "trap": "Si l'on ne raconte que des succès, ceux qui ont des difficultés croiront être les seuls."
+    },
+    {
+      "id": "m10-n10-e05",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "communaute",
+        "rythme"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quel format choisir pour une première année ?",
+      "a": {
+        "label": "Format A",
+        "text": "Une grande journée annuelle avec des invités prestigieux."
+      },
+      "b": {
+        "label": "Format B",
+        "text": "Trente minutes toutes les deux semaines, avec trois cas courts."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B, car les problèmes sont traités quand ils arrivent",
+          "correct": true,
+          "feedback": "Oui : et l'on se connaît peu à peu."
+        },
+        {
+          "id": "b",
+          "text": "A, car une grande journée laisse un souvenir plus fort",
+          "correct": false,
+          "feedback": "Un souvenir n'aide pas un mardi matin."
+        },
+        {
+          "id": "c",
+          "text": "A, car il est plus simple de réserver une seule date",
+          "correct": false,
+          "feedback": "Plus simple pour l'organisateur, moins utile aux autres."
+        },
+        {
+          "id": "d",
+          "text": "B, car plus une communauté se réunit, meilleure elle est",
+          "correct": false,
+          "feedback": "Trop souvent la fatiguerait aussi."
+        }
+      ],
+      "explanation": "La journée annuelle peut **compléter** le rythme régulier, pour rencontrer d'autres sites ou fêter ce qui a été fait. Mais elle ne le remplace pas. Et si une séance n'a rien à traiter, annule-la : respecter le temps des gens les fait revenir.",
+      "trap": "Une réunion tenue par habitude apprend aux gens à ne plus venir."
+    },
+    {
+      "id": "m10-n10-e06",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "communaute",
+        "partage"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle règle de partage est dangereuse ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Chaque modèle de demande indique son auteur et sa date",
+          "error": false,
+          "feedback": "On sait à qui parler, et si c'est récent."
+        },
+        {
+          "id": "b",
+          "text": "On signale les cas où il ne marche pas",
+          "error": false,
+          "feedback": "Une limite utile."
+        },
+        {
+          "id": "c",
+          "text": "On colle les vrais dossiers clients comme exemples",
+          "error": true,
+          "feedback": "Des données personnelles visibles par toute la communauté."
+        },
+        {
+          "id": "d",
+          "text": "Un responsable retire ce qui est dépassé",
+          "error": false,
+          "feedback": "L'entretien est prévu."
+        }
+      ],
+      "explanation": "L'envie d'aider fait **oublier** où l'on se trouve. Propose un modèle d'exemple avec des repères : [CLIENT], [MONTANT]. Et si un vrai dossier est publié, on le retire tout de suite, on prévient la personne responsable des données, et l'on remercie celui qui l'a signalé.",
+      "trap": "Un canal de 140 personnes n'est pas un espace privé, même s'il est amical."
+    },
+    {
+      "id": "m10-n10-e07",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "communaute",
+        "animateur"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Une communauté animée par une seule personne très disponible est solide.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Une communauté n'a jamais besoin d'animateur.",
+          "correct": false,
+          "feedback": "Sans personne pour veiller, elle s'éteint souvent."
+        },
+        {
+          "id": "b",
+          "text": "Seule la direction peut l'animer.",
+          "correct": false,
+          "feedback": "Elle donne du temps et un cadre ; l'animation peut venir de tous."
+        },
+        {
+          "id": "c",
+          "text": "Si cette personne s'absente, tout peut s'arrêter.",
+          "correct": true
+        }
+      ],
+      "explanation": "Fais **tourner** les rôles : qui prépare le cas du jour, qui prend les notes, qui accueille les nouveaux. Écris une page « comment animer une séance ». Pour essayer, laisse quelqu'un d'autre animer pendant que tu es encore là.",
+      "trap": "Se rendre peu à peu inutile est une réussite pour un animateur."
+    },
+    {
+      "id": "m10-n10-e08",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "communaute",
+        "divergence"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Deux équipes ont créé chacune leur modèle de demande pour les réclamations. Elles se disputent pour savoir lequel devient officiel.",
+      "question": "Que proposes-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Choisir celui de l'équipe la plus ancienne",
+          "correct": false,
+          "feedback": "L'ancienneté ne dit rien de la qualité."
+        },
+        {
+          "id": "b",
+          "text": "Tester les deux sur les mêmes vingt réclamations inventées",
+          "correct": true,
+          "feedback": "Oui : on compare des résultats, pas des équipes."
+        },
+        {
+          "id": "c",
+          "text": "Garder les deux sans rien dire, pour éviter le conflit",
+          "correct": false,
+          "feedback": "Les nouveaux ne sauront pas lequel prendre."
+        },
+        {
+          "id": "d",
+          "text": "En écrire un troisième toi-même, pour rester neutre",
+          "correct": false,
+          "feedback": "Tu ajoutes un concurrent, sans preuve non plus."
+        }
+      ],
+      "explanation": "Le test montre souvent que chacun est meilleur sur un **point** : l'un pour le ton, l'autre pour l'exactitude. On fusionne, on cite les deux équipes, on garde les vingt cas pour les prochaines versions. La dispute a produit un jeu de tests.",
+      "trap": "Quand deux avis s'opposent, cherche l'essai qui pourrait donner tort à l'un des deux."
+    },
+    {
+      "id": "m10-n10-e09",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "communaute",
+        "roles"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque rôle à ce qu'il apporte surtout.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Référent de proximité",
+          "right": "Aider un collègue sur sa tâche"
+        },
+        {
+          "id": "b",
+          "left": "Animateur",
+          "right": "Faire circuler les questions et les réponses"
+        },
+        {
+          "id": "c",
+          "left": "Équipe technique",
+          "right": "Corriger l'outil et ses accès"
+        },
+        {
+          "id": "d",
+          "left": "Direction",
+          "right": "Donner du temps et fixer un cadre"
+        }
+      ],
+      "explanation": "Une même personne peut tenir deux rôles dans une petite structure. Mais si l'un **manque**, on le sent vite : sans direction, pas de temps ; sans technique, des questions sans solution ; sans référent, des collègues qui abandonnent en silence.",
+      "trap": "Vérifie qu'une question peut aller d'un collègue jusqu'à l'équipe technique, et que la réponse revient."
+    },
+    {
+      "id": "m10-n10-e10",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "communaute",
+        "effet"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "10 référents aident chacun 3 collègues par semaine, pendant 15 minutes. Combien d'heures d'aide par mois de 4 semaines ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 7 h",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 12 h",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 30 h",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 120 h",
+          "correct": false
+        }
+      ],
+      "explanation": "10 × 3 × 15 = 450 minutes par semaine, soit 7 h 30 ; × 4 = **30 heures par mois**. C'est un vrai travail, trois heures par référent et par mois. L'écrire permet de le prévoir dans leur emploi du temps, et de montrer ce que la communauté apporte.",
+      "trap": "L'aide invisible est la première à disparaître quand une période devient chargée."
+    },
+    {
+      "id": "m10-n10-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "communaute",
+        "memo"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète le résumé.",
+      "text": "Une communauté part de {{a}} réels. Les {{b}} ont du temps prévu pour aider. On partage aussi les {{c}}. On garde une {{d}} de ce qui est utile.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "problèmes",
+            "outils",
+            "statuts"
+          ],
+          "answer": "problèmes"
+        },
+        {
+          "id": "b",
+          "options": [
+            "référents",
+            "débutants",
+            "fournisseurs"
+          ],
+          "answer": "référents"
+        },
+        {
+          "id": "c",
+          "options": [
+            "échecs",
+            "dossiers clients",
+            "notes individuelles"
+          ],
+          "answer": "échecs"
+        },
+        {
+          "id": "d",
+          "options": [
+            "trace",
+            "liste privée",
+            "annonce"
+          ],
+          "answer": "trace"
+        }
+      ],
+      "explanation": "Tu connais maintenant tout le parcours : comprendre, construire, vérifier, protéger, puis **transmettre**. Une compétence partagée continue de grandir sans toi. Il reste le boss final, qui mélange les dix mondes : prends ton temps.",
+      "trap": "Commence avec trois personnes et un problème : c'est déjà une communauté."
+    }
+  ]
+}
