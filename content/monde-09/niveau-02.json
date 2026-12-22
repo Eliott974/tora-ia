@@ -1,0 +1,475 @@
+{
+  "id": "m09-n02",
+  "world": 9,
+  "number": 2,
+  "title": "Matériel",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Pour faire tourner un modèle, la première question est la **mémoire** : le modèle doit y tenir.",
+      "**VRAM** : la mémoire de la carte graphique (**GPU**), très rapide. **RAM** : celle de l'ordinateur, en général plus lente.",
+      "Estimation : nombre de paramètres × octets par paramètre. 8 milliards à 16 bits (2 octets) ≈ 16 Go.",
+      "Ajoute de la place pour le **contexte** et pour chaque demande en cours.",
+      "Si le modèle déborde de la VRAM, il peut encore marcher, mais beaucoup plus lentement.",
+      "Certains ordinateurs partagent une même mémoire entre processeur et GPU (mémoire **unifiée**)."
+    ],
+    "example": "Une carte de 12 Go : un modèle de 8 milliards en 4 bits (≈ 4,5 à 5 Go) y tient, avec de la place pour le contexte."
+  },
+  "exercises": [
+    {
+      "id": "m09-n02-e01",
+      "type": "estimation",
+      "difficulty": 2,
+      "tags": [
+        "materiel",
+        "memoire"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un modèle a 14 milliards de paramètres, enregistrés en 16 bits (2 octets chacun). Quelle taille occupent ses poids ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 7 Go",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 14 Go",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 28 Go",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 224 Go",
+          "correct": false
+        }
+      ],
+      "explanation": "14 milliards × 2 octets = 28 milliards d'octets, soit **28 Go**. L'erreur classique est de multiplier par 16 : ce sont des **bits**, et il faut 8 bits pour un octet. Il faut encore ajouter la place du contexte.",
+      "trap": "Retiens : 16 bits = 2 octets, 8 bits = 1 octet, 4 bits = un demi-octet environ."
+    },
+    {
+      "id": "m09-n02-e02",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "materiel",
+        "vocabulaire"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque terme à son rôle.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "GPU",
+          "right": "Fait beaucoup de calculs en parallèle"
+        },
+        {
+          "id": "b",
+          "left": "VRAM",
+          "right": "Garde le modèle tout près du GPU"
+        },
+        {
+          "id": "c",
+          "left": "RAM",
+          "right": "Mémoire générale de l'ordinateur"
+        },
+        {
+          "id": "d",
+          "left": "Disque",
+          "right": "Conserve les fichiers, même ordinateur éteint"
+        }
+      ],
+      "explanation": "Imagine une cuisine : le **GPU** est l'équipe de cuisiniers, la **VRAM** le plan de travail, la RAM la réserve voisine, le disque l'entrepôt. Si les ingrédients ne tiennent pas sur le plan de travail, les cuisiniers passent leur temps à marcher.",
+      "trap": "Un grand disque ne compense pas un manque de VRAM : ce n'est pas la même mémoire."
+    },
+    {
+      "id": "m09-n02-e03",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "materiel",
+        "debordement"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Pourquoi ce modèle est-il si lent ?",
+      "artifact": {
+        "label": "Mesures",
+        "text": "Carte graphique : 8 Go de VRAM\nModèle : 13 Go\nRépartition : 7 Go sur le GPU, 6 Go en RAM\nVitesse : 3 tokens par seconde (un modèle de 5 Go : 45)"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "La question posée est trop difficile pour ce modèle",
+          "correct": false,
+          "feedback": "La difficulté change peu la vitesse par token."
+        },
+        {
+          "id": "b",
+          "text": "Le disque est trop petit pour contenir le modèle",
+          "correct": false,
+          "feedback": "Le modèle est bien chargé."
+        },
+        {
+          "id": "c",
+          "text": "Une partie du modèle déborde en RAM, bien plus lente",
+          "correct": true,
+          "feedback": "Oui : le GPU attend la partie mal placée."
+        },
+        {
+          "id": "d",
+          "text": "La connexion Internet ralentit les réponses",
+          "correct": false,
+          "feedback": "Tout se passe sur la machine."
+        }
+      ],
+      "explanation": "Trois solutions : un modèle plus **petit**, une version plus quantifiée, ou une carte avec plus de VRAM. Essaie les deux premières avant d'acheter. Pour un travail de nuit, trois tokens par seconde peuvent même suffire.",
+      "trap": "Devant une lenteur soudaine, regarde d'abord où le modèle est chargé."
+    },
+    {
+      "id": "m09-n02-e04",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "materiel",
+        "contexte"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Seule la taille du modèle compte : la longueur du contexte n'occupe pas de mémoire.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Le contexte et chaque demande en cours occupent aussi de la mémoire.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "C'est vrai, car le contexte reste sur le disque pendant la réponse.",
+          "correct": false,
+          "feedback": "Il doit être en mémoire pour être utilisé."
+        },
+        {
+          "id": "c",
+          "text": "C'est vrai pour les textes courts en français, mais pas pour les autres langues.",
+          "correct": false,
+          "feedback": "La langue ne change pas ce principe."
+        }
+      ],
+      "explanation": "Pendant la réponse, le modèle garde des résultats intermédiaires pour chaque token (le **KV cache**). Plus le contexte est long, plus il grossit ; dix utilisateurs en même temps en demandent dix. Un modèle peut donc marcher sur une question courte et échouer sur un long document.",
+      "trap": "Teste avec tes plus longs documents, pas avec « Bonjour »."
+    },
+    {
+      "id": "m09-n02-e05",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "materiel",
+        "achat"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un collectif veut acheter un ordinateur à 5 000 € pour l'IA. Personne ne sait encore quel modèle utiliser, ni pour quelle tâche.",
+      "question": "Que proposes-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Acheter la machine la plus chère possible, pour être tranquille",
+          "correct": false,
+          "feedback": "On peut se tromper cher."
+        },
+        {
+          "id": "b",
+          "text": "Acheter dix petites machines, car le nombre compense la puissance",
+          "correct": false,
+          "feedback": "Un modèle ne se répartit pas si simplement."
+        },
+        {
+          "id": "c",
+          "text": "Attendre cinq ans, car le matériel progresse tout le temps",
+          "correct": false,
+          "feedback": "Le besoin existe peut-être aujourd'hui."
+        },
+        {
+          "id": "d",
+          "text": "Choisir la tâche et le modèle par des essais, puis le matériel",
+          "correct": true,
+          "feedback": "Oui : le modèle dicte la mémoire nécessaire."
+        }
+      ],
+      "explanation": "On peut essayer avec un ordinateur **existant** et un petit modèle, ou louer une machine quelques heures avec des données fictives. On mesure la qualité, la mémoire et la vitesse. L'achat devient alors une conclusion, et non un pari.",
+      "trap": "Acheter le matériel d'abord oblige ensuite à lui trouver un usage."
+    },
+    {
+      "id": "m09-n02-e06",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "materiel",
+        "choix-carte"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un modèle de 20 Go doit répondre à une personne à la fois. Quelle carte choisir, à prix égal ?",
+      "a": {
+        "label": "Carte A",
+        "text": "16 Go de VRAM, calcul très rapide."
+      },
+      "b": {
+        "label": "Carte B",
+        "text": "24 Go de VRAM, calcul un peu moins rapide."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car la vitesse de calcul est le critère le plus important",
+          "correct": false,
+          "feedback": "Elle ne sert à rien si le modèle déborde."
+        },
+        {
+          "id": "b",
+          "text": "B, car le modèle tient entièrement dans sa mémoire",
+          "correct": true,
+          "feedback": "Oui : avec un peu de place pour le contexte."
+        },
+        {
+          "id": "c",
+          "text": "A, car les 4 Go manquants seront pris sur le disque sans effet visible",
+          "correct": false,
+          "feedback": "L'effet serait une forte lenteur."
+        },
+        {
+          "id": "d",
+          "text": "B, car plus de mémoire rend les réponses du modèle plus exactes",
+          "correct": false,
+          "feedback": "La mémoire ne change pas les connaissances du modèle."
+        }
+      ],
+      "explanation": "On raisonne en deux temps : d'abord, est-ce que cela **tient** ? Ensuite, est-ce **assez rapide** ? Avec 24 Go, il reste 4 Go pour le contexte : à vérifier avec de longs documents. Une version plus quantifiée du modèle pourrait aussi tenir sur la carte A.",
+      "trap": "Compare d'abord les gigaoctets, ensuite seulement les performances annoncées."
+    },
+    {
+      "id": "m09-n02-e07",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "materiel",
+        "affirmations"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle ligne de cette fiche est fausse ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "7 milliards × 1 octet (8 bits) ≈ 7 Go",
+          "error": false,
+          "feedback": "Le calcul est juste."
+        },
+        {
+          "id": "b",
+          "text": "Prévoir une marge pour le contexte",
+          "error": false,
+          "feedback": "Indispensable."
+        },
+        {
+          "id": "c",
+          "text": "Mesurer la vitesse avec de vrais documents",
+          "error": false,
+          "feedback": "Une mesure utile."
+        },
+        {
+          "id": "d",
+          "text": "Deux cartes de 12 Go équivalent toujours à une de 24 Go",
+          "error": true,
+          "feedback": "Le partage demande un logiciel adapté et ajoute des échanges."
+        }
+      ],
+      "explanation": "On peut souvent **répartir** un modèle sur deux cartes, mais ce n'est ni automatique, ni sans perte : les cartes doivent se transmettre des résultats. Avant d'acheter, on vérifie que le logiciel prévu sait le faire avec ce modèle.",
+      "trap": "Méfie-toi des additions simples en matériel : les échanges ont un prix."
+    },
+    {
+      "id": "m09-n02-e08",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "materiel",
+        "portable"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un ordinateur portable récent peut faire tourner de petits modèles de langage.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, et il égale ainsi les plus grands modèles en ligne.",
+          "correct": false,
+          "feedback": "Les petits modèles restent plus limités."
+        },
+        {
+          "id": "b",
+          "text": "Oui, si le modèle tient dans sa mémoire et que la qualité suffit.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Oui, mais seulement avec une connexion permanente au créateur du modèle.",
+          "correct": false,
+          "feedback": "Un modèle local peut fonctionner hors ligne."
+        }
+      ],
+      "explanation": "Pour classer, reformuler ou résumer des textes simples, un **petit modèle** suffit parfois. Il chauffe la machine et vide la batterie, et la vitesse dépend du contexte. La vraie question est la qualité sur ta tâche : elle se mesure avec tes exemples.",
+      "trap": "« Ça tourne » est une réponse technique ; « ça répond assez bien » est la réponse utile."
+    },
+    {
+      "id": "m09-n02-e09",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "materiel",
+        "plusieurs"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un assistant local fonctionne parfaitement pour toi. Le jour où vingt collègues s'en servent ensemble, il devient très lent, puis s'arrête faute de mémoire.",
+      "question": "Quelle explication est la plus probable ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Chaque demande en cours occupe de la mémoire et du calcul",
+          "correct": true,
+          "feedback": "Oui : l'essai à une personne ne le montrait pas."
+        },
+        {
+          "id": "b",
+          "text": "Les collègues posent des questions moins bien écrites que les tiennes",
+          "correct": false,
+          "feedback": "Cela n'épuiserait pas la mémoire."
+        },
+        {
+          "id": "c",
+          "text": "Le modèle s'use quand il répond trop souvent",
+          "correct": false,
+          "feedback": "Un fichier ne s'use pas ainsi."
+        },
+        {
+          "id": "d",
+          "text": "Le modèle a appris trop de choses des vingt collègues",
+          "correct": false,
+          "feedback": "Il n'apprend pas pendant les conversations."
+        }
+      ],
+      "explanation": "Servir **plusieurs** personnes est un autre métier qu'un essai personnel. On limite le nombre de demandes simultanées, on met les autres en file d'attente, on réduit la longueur du contexte, et l'on utilise un logiciel prévu pour cela : ce sera le niveau 5.",
+      "trap": "Avant d'ouvrir un service à une équipe, simule l'heure de pointe."
+    },
+    {
+      "id": "m09-n02-e10",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "materiel",
+        "vitesse"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Une machine produit 25 tokens par seconde. Combien de temps pour un compte rendu de 1 500 tokens ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 6 s",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 25 s",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 1 min",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 10 min",
+          "correct": false
+        }
+      ],
+      "explanation": "1 500 ÷ 25 = 60 secondes, soit **une minute**, sans compter la lecture du document. Pour une conversation, on lit pendant que le texte s'affiche : c'est confortable. Pour mille comptes rendus à la suite, il faudrait presque 17 heures.",
+      "trap": "Une vitesse suffisante pour une personne peut être très insuffisante pour un gros volume."
+    },
+    {
+      "id": "m09-n02-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "materiel",
+        "memo"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète le résumé.",
+      "text": "Le modèle doit tenir en {{a}}. 16 bits valent {{b}} octets par paramètre. Je garde de la place pour le {{c}}. Je choisis le modèle {{d}} le matériel.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "mémoire",
+            "réseau",
+            "archive"
+          ],
+          "answer": "mémoire"
+        },
+        {
+          "id": "b",
+          "options": [
+            "2",
+            "8",
+            "16"
+          ],
+          "answer": "2"
+        },
+        {
+          "id": "c",
+          "options": [
+            "contexte",
+            "mot de passe",
+            "fournisseur"
+          ],
+          "answer": "contexte"
+        },
+        {
+          "id": "d",
+          "options": [
+            "avant",
+            "après",
+            "en même temps que"
+          ],
+          "answer": "avant"
+        }
+      ],
+      "explanation": "Avec ces repères, tu peux vérifier en une minute si un projet est **plausible** : « 70 milliards de paramètres en 16 bits sur une carte de 24 Go » ne tient pas (140 Go). Le niveau suivant montre comment réduire cette taille.",
+      "trap": "Fais toujours ce calcul avant de croire une démonstration ou un devis."
+    }
+  ]
+}

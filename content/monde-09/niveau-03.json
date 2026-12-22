@@ -1,0 +1,480 @@
+{
+  "id": "m09-n03",
+  "world": 9,
+  "number": 3,
+  "title": "Quantification en détail",
+  "boss": false,
+  "card": {
+    "lines": [
+      "**Quantifier** : enregistrer les poids avec moins de bits. Le fichier est plus petit, un peu moins précis.",
+      "Repères par paramètre : 16 bits = 2 octets ; 8 bits ≈ 1 octet ; 4 bits ≈ 0,5 à 0,6 octet.",
+      "En général, 8 bits change peu la qualité ; 4 bits est un bon compromis ; en dessous, la perte devient souvent nette.",
+      "**GGUF** : un format de fichier courant pour les modèles locaux, qui contient poids et informations.",
+      "Un nom comme « Q4_K_M » indique la méthode : environ 4 bits, avec un mélange de précisions.",
+      "La perte dépend du modèle **et** de la tâche : mesure-la sur tes exemples."
+    ],
+    "example": "8 milliards de paramètres : 16 Go en 16 bits, environ 8 Go en 8 bits, environ 4,5 à 5 Go en 4 bits."
+  },
+  "exercises": [
+    {
+      "id": "m09-n03-e01",
+      "type": "estimation",
+      "difficulty": 2,
+      "tags": [
+        "quantification",
+        "calcul"
+      ],
+      "volatile": true,
+      "source": "https://huggingface.co/docs/hub/gguf",
+      "verifiedAt": "2026-12-22",
+      "question": "Un modèle a 32 milliards de paramètres. Quelle taille environ en « 4 bits », à 0,57 octet par paramètre ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 4 Go",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 18 Go",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "≈ 32 Go",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 64 Go",
+          "correct": false
+        }
+      ],
+      "explanation": "32 × 0,57 ≈ **18 Go**. Le calcul naïf (0,5 octet) donnerait 16 Go. L'écart vient d'informations supplémentaires et de parties gardées avec plus de précision. En 16 bits, le même modèle occuperait 64 Go. Certaines variantes, comme Q4_K_M, sont un peu plus grosses.",
+      "trap": "Lis la taille réelle du fichier avant de télécharger : elle vaut mieux que tout calcul."
+    },
+    {
+      "id": "m09-n03-e02",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "quantification",
+        "compromis"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque choix à sa conséquence la plus probable.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "16 bits",
+          "right": "Précision d'origine, taille maximale"
+        },
+        {
+          "id": "b",
+          "left": "8 bits",
+          "right": "Deux fois plus petit, perte souvent faible"
+        },
+        {
+          "id": "c",
+          "left": "4 bits",
+          "right": "Environ quatre fois plus petit, bon compromis"
+        },
+        {
+          "id": "d",
+          "left": "2 bits",
+          "right": "Très petit, perte souvent nette"
+        }
+      ],
+      "explanation": "C'est comme compresser une **photo** : un peu, personne ne le voit ; beaucoup, les détails disparaissent. On prend en général la version la plus précise qui tient dans la mémoire, en gardant de la place pour le contexte.",
+      "trap": "Ces repères sont des tendances : un modèle peut mieux supporter la compression qu'un autre."
+    },
+    {
+      "id": "m09-n03-e03",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "quantification",
+        "effet"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Qu'est-ce que la quantification change dans un modèle ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le nombre de langues qu'il connaît",
+          "correct": false,
+          "feedback": "Elle ne retire pas une langue précise."
+        },
+        {
+          "id": "b",
+          "text": "Le nombre de ses paramètres",
+          "correct": false,
+          "feedback": "Il reste le même : chacun prend moins de place."
+        },
+        {
+          "id": "c",
+          "text": "Sa date de fin de connaissances, qui devient plus récente",
+          "correct": false,
+          "feedback": "Aucune connaissance nouvelle n'est ajoutée."
+        },
+        {
+          "id": "d",
+          "text": "La précision avec laquelle ses poids sont enregistrés",
+          "correct": true,
+          "feedback": "Oui : comme arrondir 3,14159 à 3,14."
+        }
+      ],
+      "explanation": "Un modèle de 8 milliards de paramètres en garde 8 milliards. On **arrondit** seulement leurs valeurs. Ne confonds pas avec un modèle plus petit, qui a moins de paramètres : un modèle de 14 milliards en 4 bits et un de 7 milliards en 8 bits ont une taille voisine, mais pas les mêmes capacités.",
+      "trap": "Deux fichiers de même taille peuvent contenir des modèles très différents."
+    },
+    {
+      "id": "m09-n03-e04",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "quantification",
+        "entrainement"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Quantifier un modèle demande de le réentraîner entièrement.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "C'est vrai, et cela prend en général plusieurs mois.",
+          "correct": false,
+          "feedback": "La conversion courante est bien plus rapide."
+        },
+        {
+          "id": "b",
+          "text": "En général, on convertit un modèle déjà entraîné, et des versions prêtes existent.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "C'est vrai, sauf pour les modèles créés avant 2020.",
+          "correct": false,
+          "feedback": "L'année ne joue pas ce rôle."
+        }
+      ],
+      "explanation": "La méthode courante arrondit les poids **après** l'entraînement. Il existe aussi des modèles préparés à la quantification pendant l'entraînement, ce qui peut réduire la perte. Pour toi, le plus simple est de choisir une version déjà convertie, publiée par une source connue.",
+      "trap": "Une version convertie par un inconnu est un fichier inconnu : vérifie l'auteur."
+    },
+    {
+      "id": "m09-n03-e05",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "quantification",
+        "mesure"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle version choisir pour un ordinateur avec 10 Go de mémoire disponible ?",
+      "artifact": {
+        "label": "Essai sur 100 cas réels",
+        "text": "16 bits : 93 réussis, 16 Go\n8 bits : 92 réussis, 8,5 Go\n4 bits : 90 réussis, 5 Go\n2 bits : 71 réussis, 3 Go\nContexte nécessaire : environ 3 Go"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "16 bits, car elle obtient le meilleur score",
+          "correct": false,
+          "feedback": "Elle ne tient pas en mémoire."
+        },
+        {
+          "id": "b",
+          "text": "8 bits, car 8,5 Go est plus petit que 10 Go",
+          "correct": false,
+          "feedback": "Avec 3 Go de contexte, on arrive à 11,5 Go."
+        },
+        {
+          "id": "c",
+          "text": "4 bits, car le tout tient, avec une perte faible",
+          "correct": true,
+          "feedback": "Oui : 5 + 3 = 8 Go, et 90 réussites."
+        },
+        {
+          "id": "d",
+          "text": "2 bits, car c'est la version la plus rapide à télécharger",
+          "correct": false,
+          "feedback": "La qualité s'effondre."
+        }
+      ],
+      "explanation": "Il faut ajouter le **contexte** avant de comparer. L'écart entre 92 et 90 est trop petit pour être certain avec 100 cas ; celui entre 90 et 71 est net. Si des documents plus courts suffisaient, un contexte d'environ 1 Go permettrait de garder la version 8 bits.",
+      "trap": "La bonne version est la plus précise qui tient avec ton contexte, pas celle qui tient à vide."
+    },
+    {
+      "id": "m09-n03-e06",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "quantification",
+        "taille-modele"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Tu as de la place pour 9 Go. Que faut-il essayer en premier ?",
+      "a": {
+        "label": "Option A",
+        "text": "Un modèle de 14 milliards de paramètres, en 4 bits (≈ 8 Go)."
+      },
+      "b": {
+        "label": "Option B",
+        "text": "Un modèle de 4 milliards de paramètres, en 16 bits (≈ 8 Go)."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B, car plus de bits donne toujours de meilleures réponses",
+          "correct": false,
+          "feedback": "La taille du modèle compte souvent davantage."
+        },
+        {
+          "id": "b",
+          "text": "B, car un modèle quantifié ne peut pas suivre des consignes",
+          "correct": false,
+          "feedback": "Il le peut très bien."
+        },
+        {
+          "id": "c",
+          "text": "A, car un modèle plus grand en 4 bits est souvent meilleur",
+          "correct": true,
+          "feedback": "Oui, souvent : à confirmer sur tes cas."
+        },
+        {
+          "id": "d",
+          "text": "A, car il est certain de gagner sur toutes les tâches",
+          "correct": false,
+          "feedback": "Rien n'est certain sans essai."
+        }
+      ],
+      "explanation": "À place égale, plus de **paramètres** avec moins de bits donne souvent un meilleur résultat, tant que l'on ne descend pas trop bas. Le modèle B peut toutefois être plus rapide, et suffire pour une tâche simple. On essaie les deux sur les mêmes vingt cas.",
+      "trap": "« Souvent meilleur » te dit par quoi commencer, pas par quoi finir."
+    },
+    {
+      "id": "m09-n03-e07",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "quantification",
+        "fiche"
+      ],
+      "volatile": true,
+      "source": "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md",
+      "verifiedAt": "2026-12-22",
+      "question": "Quelle affirmation de cette fiche de modèle compressé est fausse ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Format : GGUF",
+          "error": false,
+          "feedback": "Un format courant pour l'usage local."
+        },
+        {
+          "id": "b",
+          "text": "Méthode : environ 4 bits par poids",
+          "error": false,
+          "feedback": "Une quantification habituelle."
+        },
+        {
+          "id": "c",
+          "text": "Qualité : identique à l'original pour toutes les tâches",
+          "error": true,
+          "feedback": "Une perte existe, variable selon la tâche."
+        },
+        {
+          "id": "d",
+          "text": "Taille : 4,9 Go",
+          "error": false,
+          "feedback": "Plausible pour un modèle de 8 milliards."
+        }
+      ],
+      "explanation": "La perte peut être invisible sur un résumé et gênante sur un **calcul**, un code ou une langue peu présente dans l'entraînement. C'est pourquoi une moyenne générale ne suffit pas : regarde les cas qui comptent pour toi.",
+      "trap": "Méfie-toi du mot « identique » dès que quelque chose a été compressé."
+    },
+    {
+      "id": "m09-n03-e08",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "quantification",
+        "regression"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Pour gagner de la place, une équipe passe son modèle de 8 à 3 bits. Les réponses semblent bonnes, mais les numéros de commande sont parfois faux.",
+      "question": "Que conseilles-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Garder 3 bits, car les réponses semblent bonnes",
+          "correct": false,
+          "feedback": "Un numéro faux envoie le mauvais colis."
+        },
+        {
+          "id": "b",
+          "text": "Remonter à 4 ou 8 bits et mesurer sur des cas avec des numéros",
+          "correct": true,
+          "feedback": "Oui : on teste ce qui compte vraiment."
+        },
+        {
+          "id": "c",
+          "text": "Écrire dans le prompt « ne te trompe pas dans les numéros »",
+          "correct": false,
+          "feedback": "La consigne ne rend pas la précision perdue."
+        },
+        {
+          "id": "d",
+          "text": "Descendre à 2 bits, pour voir si l'erreur devient plus régulière",
+          "correct": false,
+          "feedback": "On aggraverait le problème."
+        }
+      ],
+      "explanation": "Une forte compression garde souvent le **style** et abîme les détails : c'est trompeur, car le texte reste agréable. Autre protection utile : copier les numéros par programme, au lieu de les faire réécrire par le modèle.",
+      "trap": "Une réponse bien écrite n'est pas une réponse exacte ; c'est encore plus vrai après compression."
+    },
+    {
+      "id": "m09-n03-e09",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "quantification",
+        "vitesse"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Une version plus quantifiée peut répondre plus vite sur la même machine.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, surtout si elle tient enfin entièrement dans la mémoire du GPU.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Oui, car elle saute les questions les plus difficiles.",
+          "correct": false,
+          "feedback": "Elle traite les mêmes demandes."
+        },
+        {
+          "id": "c",
+          "text": "Oui, car elle a oublié la moitié de ses paramètres.",
+          "correct": false,
+          "feedback": "Leur nombre ne change pas."
+        }
+      ],
+      "explanation": "Il y a moins de données à **lire** pour chaque token, et l'on évite parfois le débordement vers une mémoire lente. Le gain dépend du matériel et du logiciel : sur certaines machines, il est faible. Mesure les tokens par seconde avant et après.",
+      "trap": "La vitesse s'obtient parfois au prix de la qualité : mesure les deux le même jour."
+    },
+    {
+      "id": "m09-n03-e10",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "quantification",
+        "telechargement"
+      ],
+      "volatile": true,
+      "source": "https://github.com/ggml-org/llama.cpp/blob/master/tools/quantize/README.md",
+      "verifiedAt": "2026-12-22",
+      "scenario": "Tu trouves le même modèle en huit fichiers : Q2, Q3, Q4_K_M, Q5, Q6, Q8… Tu débutes et ta carte a 12 Go.",
+      "question": "Par quoi commencer ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Q2, car le plus petit est le plus sûr pour débuter",
+          "correct": false,
+          "feedback": "La perte de qualité risque de fausser ton jugement."
+        },
+        {
+          "id": "b",
+          "text": "Télécharger les huit et les comparer sur une seule question",
+          "correct": false,
+          "feedback": "Une question ne départage rien."
+        },
+        {
+          "id": "c",
+          "text": "Le plus gros, même s'il dépasse 12 Go",
+          "correct": false,
+          "feedback": "Il déborderait et serait lent."
+        },
+        {
+          "id": "d",
+          "text": "Une version autour de 4 bits qui tient avec le contexte",
+          "correct": true,
+          "feedback": "Oui : un bon point de départ, à ajuster ensuite."
+        }
+      ],
+      "explanation": "Si elle tient largement, essaie une version plus **précise** ; si la qualité est insuffisante même en 8 bits, change de modèle plutôt que de bits. Note dans ton projet le nom exact du fichier : « le modèle X » ne suffit pas pour refaire l'essai.",
+      "trap": "Commence au milieu, mesure, puis déplace-toi dans un sens : c'est plus rapide que tout essayer."
+    },
+    {
+      "id": "m09-n03-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "quantification",
+        "memo"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète le résumé.",
+      "text": "Quantifier réduit la {{a}} des poids, pas leur {{b}}. Je pars souvent d'environ {{c}} bits. Je mesure la perte sur mes {{d}}.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "précision",
+            "quantité",
+            "vitesse"
+          ],
+          "answer": "précision"
+        },
+        {
+          "id": "b",
+          "options": [
+            "nombre",
+            "taille",
+            "stockage"
+          ],
+          "answer": "nombre"
+        },
+        {
+          "id": "c",
+          "options": [
+            "4",
+            "1",
+            "32"
+          ],
+          "answer": "4"
+        },
+        {
+          "id": "d",
+          "options": [
+            "propres cas",
+            "intuitions",
+            "lectures"
+          ],
+          "answer": "propres cas"
+        }
+      ],
+      "explanation": "La quantification est ce qui rend le local **accessible** sur du matériel ordinaire. Elle n'est ni magique ni honteuse : c'est un compromis, comme la compression d'une vidéo, à régler selon l'usage.",
+      "trap": "Quand quelqu'un vante un modèle local, demande : quelle version, combien de bits, mesuré sur quoi ?"
+    }
+  ]
+}

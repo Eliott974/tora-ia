@@ -1,0 +1,480 @@
+{
+  "id": "m09-n04",
+  "world": 9,
+  "number": 4,
+  "title": "Ollama et poste de travail",
+  "boss": false,
+  "card": {
+    "lines": [
+      "**Ollama** : un logiciel gratuit qui télécharge et lance des modèles sur ton ordinateur.",
+      "On l'utilise par une fenêtre, un terminal, ou une API locale que d'autres programmes appellent.",
+      "Par défaut, il n'écoute que ta machine (adresse 127.0.0.1) : garde ce réglage si tu n'as pas de raison d'en changer.",
+      "Attention : certains modèles proposés sont **« cloud »** : ils ne tournent pas chez toi.",
+      "Vérifie la **taille du contexte** réglée : si elle est trop petite, une partie de ton document, souvent le début, peut être ignorée.",
+      "Télécharge depuis une source connue, et note la version exacte."
+    ],
+    "example": "Un programme écrit pour un service en ligne compatible peut souvent utiliser le modèle local : on change l'adresse et le nom du modèle, puis on teste."
+  },
+  "exercises": [
+    {
+      "id": "m09-n04-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "ollama",
+        "role"
+      ],
+      "multiple": false,
+      "volatile": true,
+      "source": "https://docs.ollama.com/",
+      "verifiedAt": "2026-12-22",
+      "question": "Quel est le rôle d'un logiciel comme Ollama ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Entraîner un nouveau modèle à partir de tes documents",
+          "correct": false,
+          "feedback": "Il sert surtout à faire tourner des modèles existants."
+        },
+        {
+          "id": "b",
+          "text": "Télécharger, lancer et rendre utilisables des modèles sur ta machine",
+          "correct": true,
+          "feedback": "Oui : il relie le modèle à tes programmes."
+        },
+        {
+          "id": "c",
+          "text": "Vérifier que les réponses du modèle sont exactes, avant de te les montrer",
+          "correct": false,
+          "feedback": "Aucun contrôle de ce genre."
+        },
+        {
+          "id": "d",
+          "text": "Remplacer la carte graphique quand elle est trop faible",
+          "correct": false,
+          "feedback": "Un logiciel n'ajoute pas de puissance."
+        }
+      ],
+      "explanation": "Le modèle est un gros fichier de nombres ; il faut un **programme** pour le charger, lui donner ton texte et produire les tokens. C'est comme un lecteur pour un film. D'autres logiciels font le même travail, avec d'autres réglages.",
+      "trap": "Ne confonds pas le lecteur et le film : la qualité des réponses vient surtout du modèle."
+    },
+    {
+      "id": "m09-n04-e02",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "ollama",
+        "cloud"
+      ],
+      "volatile": true,
+      "source": "https://docs.ollama.com/cloud",
+      "verifiedAt": "2026-12-22",
+      "statement": "Avec un logiciel installé sur mon ordinateur, tous les modèles proposés tournent forcément en local.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "C'est vrai, car un logiciel installé sur un ordinateur ne peut pas utiliser Internet sans prévenir.",
+          "correct": false,
+          "feedback": "Il peut très bien envoyer des demandes."
+        },
+        {
+          "id": "b",
+          "text": "C'est vrai, si l'ordinateur possède une carte graphique.",
+          "correct": false,
+          "feedback": "La carte ne décide pas du lieu d'exécution."
+        },
+        {
+          "id": "c",
+          "text": "Certains modèles sont exécutés à distance : il faut vérifier avant d'y mettre des données.",
+          "correct": true
+        }
+      ],
+      "explanation": "Ollama propose par exemple des modèles **cloud**, utiles quand la machine est trop petite, mais les données partent alors vers un serveur. Pour un usage confidentiel, essaie une fois en coupant la connexion : un modèle vraiment local continue de répondre. Ollama permet aussi de désactiver ses fonctions cloud dans ses réglages.",
+      "trap": "Le test de l'avion : sans réseau, est-ce que ça marche encore ?"
+    },
+    {
+      "id": "m09-n04-e03",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "ollama",
+        "contexte"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Pourquoi l'assistant ignore-t-il le début du document ?",
+      "artifact": {
+        "label": "Essai",
+        "text": "Document : 30 000 tokens\nContexte réglé dans le logiciel : 8 000 tokens\nContexte maximal du modèle : 128 000 tokens\nLe résumé ne parle que des dernières pages"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Le modèle ne peut jamais lire plus de 8 000 tokens",
+          "correct": false,
+          "feedback": "Il en accepte 128 000 au maximum."
+        },
+        {
+          "id": "b",
+          "text": "Le réglage du logiciel est plus petit que le document",
+          "correct": true,
+          "feedback": "Oui : une partie du texte a été écartée."
+        },
+        {
+          "id": "c",
+          "text": "Le document est rédigé dans un français trop difficile",
+          "correct": false,
+          "feedback": "Les dernières pages sont bien comprises."
+        },
+        {
+          "id": "d",
+          "text": "Le modèle préfère toujours les dernières pages d'un livre",
+          "correct": false,
+          "feedback": "Le problème vient ici de la coupe."
+        }
+      ],
+      "explanation": "Le maximum du **modèle** et le réglage du **logiciel** sont deux nombres différents. Augmenter le contexte demande plus de mémoire : si elle manque, on découpe le document ou l'on fait un RAG. Le danger est que le logiciel ne prévienne pas toujours : le résumé paraît complet.",
+      "trap": "Place une phrase témoin au début d'un long document et demande-la : si elle manque, le texte est coupé."
+    },
+    {
+      "id": "m09-n04-e04",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "ollama",
+        "ouverture"
+      ],
+      "volatile": true,
+      "source": "https://docs.ollama.com/faq",
+      "verifiedAt": "2026-12-22",
+      "scenario": "Pour que ses collègues utilisent son Ollama, Karim le règle pour écouter tout le réseau, sans mot de passe. L'ordinateur se connecte aussi au Wi-Fi des cafés.",
+      "question": "Quel est le risque ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Aucun : personne ne connaît l'adresse de son ordinateur",
+          "correct": false,
+          "feedback": "Elle peut être trouvée en parcourant le réseau."
+        },
+        {
+          "id": "b",
+          "text": "Le modèle va apprendre les conversations du café",
+          "correct": false,
+          "feedback": "Il n'écoute pas les conversations."
+        },
+        {
+          "id": "c",
+          "text": "Le Wi-Fi du café va devenir plus lent, ce qui est interdit",
+          "correct": false,
+          "feedback": "Ce n'est pas le problème principal."
+        },
+        {
+          "id": "d",
+          "text": "Des inconnus sur le même réseau pourraient l'utiliser",
+          "correct": true,
+          "feedback": "Oui : le service est ouvert à qui le trouve."
+        }
+      ],
+      "explanation": "On revient au réglage par **défaut**, limité à la machine. Pour partager, on installe un vrai serveur avec identification, réseau protégé et journal. Un ordinateur portable, qui change de réseau chaque jour, est un mauvais serveur.",
+      "trap": "Une option qui dit « écouter partout » veut dire « répondre à n'importe qui »."
+    },
+    {
+      "id": "m09-n04-e05",
+      "type": "erreur",
+      "difficulty": 2,
+      "tags": [
+        "ollama",
+        "fiche"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle ligne de cette fiche d'installation doit être corrigée ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Logiciel téléchargé sur le site officiel",
+          "error": false,
+          "feedback": "Une source fiable."
+        },
+        {
+          "id": "b",
+          "text": "Version du modèle notée avec le projet",
+          "error": false,
+          "feedback": "On pourra refaire l'essai."
+        },
+        {
+          "id": "c",
+          "text": "Modèle trouvé sur un forum, auteur inconnu, copié tel quel",
+          "error": true,
+          "feedback": "Une origine impossible à vérifier."
+        },
+        {
+          "id": "d",
+          "text": "Essai réalisé avec des textes fictifs",
+          "error": false,
+          "feedback": "Aucune donnée exposée."
+        }
+      ],
+      "explanation": "Un modèle peut avoir été **modifié** pour mal se comporter dans certains cas, et certains formats de fichiers peuvent même exécuter du code à l'ouverture. On choisit l'éditeur d'origine ou un convertisseur reconnu, et l'on compare l'empreinte du fichier quand elle est publiée.",
+      "trap": "Un modèle est un fichier comme un autre : sa provenance compte autant que ses performances."
+    },
+    {
+      "id": "m09-n04-e06",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "ollama",
+        "symptomes"
+      ],
+      "volatile": true,
+      "source": "https://docs.ollama.com/faq",
+      "verifiedAt": "2026-12-22",
+      "question": "Relie chaque symptôme à la première chose à vérifier.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Réponses très lentes depuis ce matin",
+          "right": "Le modèle déborde-t-il de la mémoire du GPU ?"
+        },
+        {
+          "id": "b",
+          "left": "Début du document oublié",
+          "right": "Quelle taille de contexte est réglée ?"
+        },
+        {
+          "id": "c",
+          "left": "Le programme ne trouve pas le modèle",
+          "right": "Le nom exact est-il le bon ?"
+        },
+        {
+          "id": "d",
+          "left": "Première réponse lente, les suivantes rapides",
+          "right": "Le modèle vient-il d'être chargé en mémoire ?"
+        }
+      ],
+      "explanation": "Le dernier cas est **normal** : charger plusieurs gigaoctets prend quelques secondes. Après un temps sans demande, le logiciel peut libérer la mémoire, et l'attente revient. Ces quatre questions résolvent beaucoup de problèmes du premier jour.",
+      "trap": "Avant de réinstaller, note le symptôme exact : il désigne souvent la cause."
+    },
+    {
+      "id": "m09-n04-e07",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "ollama",
+        "partage"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Douze personnes veulent un assistant local. Quelle organisation choisir ?",
+      "a": {
+        "label": "Organisation A",
+        "text": "Chacun installe un modèle différent sur son ordinateur, sans coordination."
+      },
+      "b": {
+        "label": "Organisation B",
+        "text": "Un serveur commun, un modèle testé, des comptes, un responsable."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car douze installations sont plus faciles à protéger qu'une",
+          "correct": false,
+          "feedback": "C'est l'inverse : douze machines à suivre."
+        },
+        {
+          "id": "b",
+          "text": "B, car qualité, accès et mises à jour sont suivis au même endroit",
+          "correct": true,
+          "feedback": "Oui : à condition que quelqu'un s'en occupe."
+        },
+        {
+          "id": "c",
+          "text": "A, car les réponses différentes enrichiront les échanges",
+          "correct": false,
+          "feedback": "On ne pourra plus comparer ni corriger."
+        },
+        {
+          "id": "d",
+          "text": "B, car un serveur commun ne peut pas tomber en panne",
+          "correct": false,
+          "feedback": "Il le peut, et tout le monde en souffre."
+        }
+      ],
+      "explanation": "Le poste personnel est idéal pour **découvrir** et pour un usage individuel. Dès que d'autres comptent dessus, il faut un service : identification, limites, surveillance, sauvegarde des réglages. Sans responsable désigné, B se dégrade aussi vite que A.",
+      "trap": "Un outil devient un service le jour où quelqu'un d'autre en a besoin pour travailler."
+    },
+    {
+      "id": "m09-n04-e08",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "ollama",
+        "api"
+      ],
+      "volatile": true,
+      "source": "https://docs.ollama.com/api/openai-compatibility",
+      "verifiedAt": "2026-12-22",
+      "statement": "Un programme peut utiliser un modèle local par une API, comme il le ferait avec un service en ligne.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, et les réponses seront alors identiques à celles du service en ligne.",
+          "correct": false,
+          "feedback": "Le modèle est différent, les réponses aussi."
+        },
+        {
+          "id": "b",
+          "text": "Oui, mais seulement si le programme et le modèle viennent du même éditeur.",
+          "correct": false,
+          "feedback": "Le format commun évite justement cette dépendance."
+        },
+        {
+          "id": "c",
+          "text": "Oui : l'adresse pointe vers la machine, et le format est souvent compatible.",
+          "correct": true
+        }
+      ],
+      "explanation": "Cette compatibilité permet d'**essayer** un modèle local sans tout réécrire. Elle est souvent partielle : certaines options manquent ou se comportent autrement. On relance donc ses tests, en particulier pour les sorties structurées et les appels d'outils.",
+      "trap": "« Compatible » veut dire « on peut brancher », pas « cela donnera la même chose »."
+    },
+    {
+      "id": "m09-n04-e09",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "ollama",
+        "evaluation"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Après une soirée d'essais, Lina est enthousiaste : son modèle local a très bien répondu à cinq questions de culture générale. Elle veut lui confier le tri des courriers de la mairie.",
+      "question": "Que lui manque-t-il ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un modèle encore plus gros, par précaution",
+          "correct": false,
+          "feedback": "Rien ne dit que la taille soit le problème."
+        },
+        {
+          "id": "b",
+          "text": "Un essai sur de vrais types de courriers, comparé au tri actuel",
+          "correct": true,
+          "feedback": "Oui : la tâche réelle, avec une référence."
+        },
+        {
+          "id": "c",
+          "text": "Cinq autres questions de culture générale, plus difficiles",
+          "correct": false,
+          "feedback": "Elles ne disent rien du tri."
+        },
+        {
+          "id": "d",
+          "text": "L'avis d'un forum sur la qualité du modèle",
+          "correct": false,
+          "feedback": "Leur tâche n'est pas la sienne."
+        }
+      ],
+      "explanation": "On prépare cinquante courriers **fictifs** ou débarrassés des données personnelles, avec le bon service attendu. On mesure les erreurs, surtout les courriers urgents mal orientés. L'enthousiasme de Lina reste utile : c'est lui qui fera avancer le projet.",
+      "trap": "Une démonstration réussie montre ce qui est possible, pas ce qui est fiable."
+    },
+    {
+      "id": "m09-n04-e10",
+      "type": "estimation",
+      "difficulty": 2,
+      "tags": [
+        "ollama",
+        "disque"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Tu veux garder 6 modèles de 5 Go et 2 modèles de 18 Go. Combien d'espace disque ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 23 Go",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 46 Go",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 66 Go",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 184 Go",
+          "correct": false
+        }
+      ],
+      "explanation": "6 × 5 + 2 × 18 = **66 Go** sur le disque. Ils n'ont pas à tenir tous en mémoire en même temps : seul le modèle utilisé est chargé. Supprimer les modèles abandonnés libère beaucoup de place ; pense à noter leurs noms avant.",
+      "trap": "Disque et mémoire sont deux limites distinctes : on peut posséder un modèle que l'on ne peut pas lancer."
+    },
+    {
+      "id": "m09-n04-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "ollama",
+        "memo"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète la liste de contrôle.",
+      "text": "Le modèle tourne-t-il vraiment en {{a}} ? Le {{b}} réglé suffit-il pour mes documents ? Le service écoute-t-il seulement ma {{c}} ? Ai-je noté la {{d}} ?",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "local",
+            "ligne",
+            "parallèle"
+          ],
+          "answer": "local"
+        },
+        {
+          "id": "b",
+          "options": [
+            "contexte",
+            "débit",
+            "mot de passe"
+          ],
+          "answer": "contexte"
+        },
+        {
+          "id": "c",
+          "options": [
+            "machine",
+            "région",
+            "messagerie"
+          ],
+          "answer": "machine"
+        },
+        {
+          "id": "d",
+          "options": [
+            "version",
+            "popularité",
+            "durée"
+          ],
+          "answer": "version"
+        }
+      ],
+      "explanation": "Ces quatre points évitent les quatre surprises les plus courantes : des données envoyées sans le savoir, un document coupé, un accès ouvert, un essai impossible à refaire. Colle-les à côté de ton premier projet local.",
+      "trap": "Refais cette vérification après chaque mise à jour : un réglage par défaut peut changer."
+    }
+  ]
+}

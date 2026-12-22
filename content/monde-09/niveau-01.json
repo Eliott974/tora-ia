@@ -1,0 +1,480 @@
+{
+  "id": "m09-n01",
+  "world": 9,
+  "number": 1,
+  "title": "Pourquoi du local",
+  "boss": false,
+  "card": {
+    "lines": [
+      "**Local** : le modèle tourne sur ton ordinateur ou sur les serveurs de l'organisation.",
+      "Bonnes raisons : données qui ne doivent pas sortir, travail sans Internet, volume régulier, contrôle des versions.",
+      "En échange : matériel à acheter, mises à jour, pannes et sécurité à ta charge.",
+      "Un modèle local est souvent plus **petit** que les meilleurs modèles en ligne : il faut tester sur ta tâche.",
+      "« Gratuit à télécharger » ne veut pas dire gratuit à utiliser, ni libre de tout usage : lis la **licence**.",
+      "Local ne veut pas dire sûr : droits, sauvegardes et journaux restent nécessaires."
+    ],
+    "example": "Un cabinet médical résume des notes sur un ordinateur sans connexion. Les données ne sortent pas, mais il faut protéger cet ordinateur."
+  },
+  "exercises": [
+    {
+      "id": "m09-n01-e01",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "local",
+        "raisons"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque situation à la raison qui oriente vers le local.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Un bateau de recherche sans connexion pendant des semaines",
+          "right": "Travail hors ligne"
+        },
+        {
+          "id": "b",
+          "left": "Un contrat interdit d'envoyer les plans à l'extérieur",
+          "right": "Confidentialité"
+        },
+        {
+          "id": "c",
+          "left": "Un même résultat doit être reproduit dans cinq ans",
+          "right": "Contrôle de la version"
+        },
+        {
+          "id": "d",
+          "left": "Des millions de textes courts à classer, chaque jour",
+          "right": "Volume régulier"
+        }
+      ],
+      "explanation": "Aucune de ces raisons ne dit « le local est **meilleur** ». Chacune décrit une contrainte précise. Sans contrainte de ce genre, un service en ligne est souvent plus simple pour commencer, et donne accès à des modèles plus puissants.",
+      "trap": "Nomme la contrainte avant de choisir la technique : « par principe » n'en est pas une."
+    },
+    {
+      "id": "m09-n01-e02",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "local",
+        "couts"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Ton usage double. Le serveur local a encore de la capacité libre. Comment évoluent les dépenses ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Elles doublent dans les deux cas, en ligne comme en local",
+          "correct": false,
+          "feedback": "En local, la machine est déjà payée."
+        },
+        {
+          "id": "b",
+          "text": "Elles doublent à peu près en ligne, et bougent peu en local",
+          "correct": true,
+          "feedback": "Oui : d'un côté on paie l'usage, de l'autre la capacité."
+        },
+        {
+          "id": "c",
+          "text": "Elles restent fixes en ligne, et doublent à peu près en local",
+          "correct": false,
+          "feedback": "C'est l'inverse."
+        },
+        {
+          "id": "d",
+          "text": "Elles ne changent dans aucun des deux cas",
+          "correct": false,
+          "feedback": "Un service facturé à l'usage suit le volume."
+        }
+      ],
+      "explanation": "En ligne, on paie surtout à l'**usage**. En local, on paie surtout la **capacité** : machine, entretien, et un peu plus d'électricité quand elle travaille. Cela reste vrai jusqu'à la saturation : au-delà, il faut une seconde machine, et la dépense monte d'un coup.",
+      "trap": "Une machine peu utilisée coûte presque aussi cher à l'achat et à l'entretien qu'une machine bien remplie."
+    },
+    {
+      "id": "m09-n01-e03",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "local",
+        "securite"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Installer un modèle en local suffit à protéger les données qu'on lui confie.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Il reste à protéger la machine, les accès, les journaux et les sauvegardes.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "C'est vrai, car un modèle local chiffre lui-même tous les documents.",
+          "correct": false,
+          "feedback": "Il ne fait rien de tel."
+        },
+        {
+          "id": "c",
+          "text": "C'est vrai, à condition que le modèle soit de petite taille et bien quantifié.",
+          "correct": false,
+          "feedback": "La taille n'a pas de rapport avec la protection."
+        }
+      ],
+      "explanation": "Le local supprime **un** chemin de fuite : l'envoi à un fournisseur. Un ordinateur volé, un partage mal réglé ou un collègue trop curieux restent possibles. Un grand fournisseur protège parfois mieux ses serveurs qu'une petite structure le sien.",
+      "trap": "« Chez nous » n'est une protection que si « chez nous » est bien gardé."
+    },
+    {
+      "id": "m09-n01-e04",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "local",
+        "demande"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Une petite agence de voyages veut « son IA locale, comme les grands ». Elle s'en servirait dix fois par jour, pour reformuler des descriptions publiques d'hôtels.",
+      "question": "Que lui conseilles-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Acheter un serveur puissant, pour préparer l'avenir",
+          "correct": false,
+          "feedback": "Il serait inutilisé presque tout le temps."
+        },
+        {
+          "id": "b",
+          "text": "Un service en ligne simple, avec une limite de dépense",
+          "correct": true,
+          "feedback": "Oui : peu de volume, données publiques, aucun entretien."
+        },
+        {
+          "id": "c",
+          "text": "Entraîner son propre modèle avec les descriptions d'hôtels",
+          "correct": false,
+          "feedback": "Un effort énorme pour une tâche courante."
+        },
+        {
+          "id": "d",
+          "text": "Renoncer à l'IA, car dix demandes par jour ne suffisent pas",
+          "correct": false,
+          "feedback": "L'usage peut être utile à petite échelle."
+        }
+      ],
+      "explanation": "Aucune des **contraintes** du local n'est présente. On peut réévaluer si la situation change : données de clients, volume cent fois plus grand, exigence d'un contrat. Commencer simplement permet aussi d'apprendre quels besoins sont réels.",
+      "trap": "« Comme les grands » décrit une envie, pas un besoin."
+    },
+    {
+      "id": "m09-n01-e05",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "local",
+        "choix-usage"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Une usine isolée veut une aide au dépannage de ses machines. Internet est coupé plusieurs fois par semaine. Quelle solution choisir ?",
+      "a": {
+        "label": "Solution A",
+        "text": "Un modèle local de taille moyenne, avec la documentation des machines."
+      },
+      "b": {
+        "label": "Solution B",
+        "text": "Le meilleur modèle en ligne, sans solution de secours."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car l'aide doit marcher pendant les coupures",
+          "correct": true,
+          "feedback": "Oui : la disponibilité est ici la première contrainte."
+        },
+        {
+          "id": "b",
+          "text": "B, car un modèle plus puissant compense les coupures",
+          "correct": false,
+          "feedback": "Un modèle injoignable n'aide personne."
+        },
+        {
+          "id": "c",
+          "text": "B, car la documentation serait mieux protégée en ligne",
+          "correct": false,
+          "feedback": "Rien ne le montre, et ce n'est pas la question posée."
+        },
+        {
+          "id": "d",
+          "text": "A, car un modèle local répond toujours mieux qu'un modèle en ligne",
+          "correct": false,
+          "feedback": "Souvent non : on accepte ici un compromis."
+        }
+      ],
+      "explanation": "On **teste** tout de même la qualité, avec de vraies pannes déjà résolues. On peut aussi combiner : local par défaut, et en ligne pour les questions difficiles quand la connexion revient, si les données l'autorisent.",
+      "trap": "Pour un dépannage, une bonne réponse disponible vaut mieux qu'une excellente réponse absente."
+    },
+    {
+      "id": "m09-n01-e06",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "local",
+        "fausse-economie"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle erreur contient ce calcul ?",
+      "artifact": {
+        "label": "Note de projet",
+        "text": "Service en ligne : 90 € par mois\nSolution locale : 0 € par mois (modèle gratuit)\nMatériel : 4 000 €\nEntretien : « l'équipe s'en occupera »\nConclusion : le local est gratuit"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Le prix du service en ligne devrait être de 0 € aussi",
+          "correct": false,
+          "feedback": "Il est facturé à l'usage."
+        },
+        {
+          "id": "b",
+          "text": "Le matériel devrait être compté deux fois",
+          "correct": false,
+          "feedback": "Une seule fois suffit."
+        },
+        {
+          "id": "c",
+          "text": "Le matériel et le temps d'entretien sont oubliés dans la conclusion",
+          "correct": true,
+          "feedback": "Oui : 0 € par mois est faux."
+        },
+        {
+          "id": "d",
+          "text": "Le modèle gratuit coûte forcément plus de 4 000 €",
+          "correct": false,
+          "feedback": "Rien ne permet de le dire."
+        }
+      ],
+      "explanation": "4 000 € représentent déjà 44 mois de service en ligne, **sans compter** l'électricité ni les heures de l'équipe. Le local peut rester justifié, par exemple pour la confidentialité. Mais on l'écrit clairement : « nous payons plus, pour cette raison ».",
+      "trap": "« L'équipe s'en occupera » est une dépense écrite sans chiffre."
+    },
+    {
+      "id": "m09-n01-e07",
+      "type": "erreur",
+      "difficulty": 2,
+      "tags": [
+        "local",
+        "licence"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle phrase de ce projet doit être vérifiée avant tout ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Le modèle est installé sur notre serveur",
+          "error": false,
+          "feedback": "Un choix technique clair."
+        },
+        {
+          "id": "b",
+          "text": "Modèle téléchargeable, donc utilisable pour tout",
+          "error": true,
+          "feedback": "La licence peut limiter certains usages."
+        },
+        {
+          "id": "c",
+          "text": "Les accès sont réservés à l'équipe juridique",
+          "error": false,
+          "feedback": "Des droits limités."
+        },
+        {
+          "id": "d",
+          "text": "Les sauvegardes sont testées chaque mois",
+          "error": false,
+          "feedback": "Une bonne pratique."
+        }
+      ],
+      "explanation": "Certaines licences sont très **permissives**, d'autres interdisent des usages, limitent la taille de l'entreprise ou demandent de citer le modèle. On lit la licence de la version exacte et on garde une copie datée avec le projet.",
+      "trap": "« Ouvert » a plusieurs sens : poids téléchargeables, code disponible, usage libre. Demande lequel."
+    },
+    {
+      "id": "m09-n01-e08",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "local",
+        "version"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un modèle local permet de garder exactement la même version aussi longtemps qu'on le souhaite.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, et il apprend tout seul les événements récents pendant ce temps.",
+          "correct": false,
+          "feedback": "Ses connaissances restent figées."
+        },
+        {
+          "id": "b",
+          "text": "Oui, mais seulement si l'ordinateur n'est jamais éteint ni mis à jour.",
+          "correct": false,
+          "feedback": "Le fichier reste sur le disque."
+        },
+        {
+          "id": "c",
+          "text": "Oui : les fichiers du modèle ne changent pas sans action de ta part.",
+          "correct": true
+        }
+      ],
+      "explanation": "C'est précieux pour **reproduire** un résultat ou respecter une procédure validée. On note aussi le logiciel utilisé, ses réglages et la quantification, car ils influencent la réponse. En contrepartie, le modèle vieillit : on prévoit quand l'évaluer face à un plus récent.",
+      "trap": "Garder la même version du modèle ne suffit pas : note aussi tout ce qui l'entoure."
+    },
+    {
+      "id": "m09-n01-e09",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "local",
+        "pilote"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Une association juridique hésite entre local et en ligne. Les avis sont très tranchés, et personne n'a encore essayé.",
+      "question": "Quelle étape propose le meilleur départ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un vote à main levée entre tous les membres",
+          "correct": false,
+          "feedback": "Il mesurerait des opinions."
+        },
+        {
+          "id": "b",
+          "text": "L'achat du matériel, pour créer une dynamique",
+          "correct": false,
+          "feedback": "On achèterait avant de connaître le besoin."
+        },
+        {
+          "id": "c",
+          "text": "Un texte de principe sur l'indépendance numérique",
+          "correct": false,
+          "feedback": "Utile peut-être, mais il ne dira pas si la qualité suffit."
+        },
+        {
+          "id": "d",
+          "text": "Un essai des deux sur 30 cas fictifs, avec les contraintes écrites",
+          "correct": true,
+          "feedback": "Oui : on compare des faits, sans exposer de données."
+        }
+      ],
+      "explanation": "Les cas **fictifs** permettent d'essayer un service en ligne sans envoyer de vrai dossier. On note la qualité, la durée, l'effort d'installation. Parfois, une contrainte tranche seule : si aucun dossier ne peut sortir, on compare seulement des solutions locales.",
+      "trap": "Commence par les contraintes qui éliminent, puis compare ce qui reste."
+    },
+    {
+      "id": "m09-n01-e10",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "local",
+        "amortissement"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Une solution locale coûte 6 000 € de matériel puis 150 € par mois. Le service en ligne coûte 400 € par mois. Après combien de temps le local devient-il moins cher ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "6 mois",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "15 mois",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "24 mois",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "40 mois",
+          "correct": false
+        }
+      ],
+      "explanation": "Économie mensuelle : 400 − 150 = 250 €. 6 000 ÷ 250 = **24 mois**. Pendant ces deux ans, les besoins, les prix et le matériel peuvent changer. On ajoute donc une marge, et l'on vérifie que les 150 € comprennent bien le temps d'entretien.",
+      "trap": "Un calcul qui ne devient favorable qu'au bout de deux ans repose surtout sur des suppositions."
+    },
+    {
+      "id": "m09-n01-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "local",
+        "memo"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète le résumé.",
+      "text": "Je choisis le local pour une {{a}} précise. Je paie alors la {{b}} plutôt que l'usage. Je lis la {{c}} du modèle, et je protège la {{d}}.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "contrainte",
+            "habitude",
+            "tendance"
+          ],
+          "answer": "contrainte"
+        },
+        {
+          "id": "b",
+          "options": [
+            "capacité",
+            "popularité",
+            "vitesse"
+          ],
+          "answer": "capacité"
+        },
+        {
+          "id": "c",
+          "options": [
+            "licence",
+            "popularité",
+            "publicité"
+          ],
+          "answer": "licence"
+        },
+        {
+          "id": "d",
+          "options": [
+            "machine",
+            "facture",
+            "démonstration"
+          ],
+          "answer": "machine"
+        }
+      ],
+      "explanation": "Les niveaux suivants donnent les outils pour décider : le **matériel** nécessaire, la quantification, les logiciels, puis une méthode de comparaison. À la fin, tu sauras expliquer un choix, y compris celui de ne pas faire de local.",
+      "trap": "Un bon architecte sait aussi recommander la solution la moins impressionnante."
+    }
+  ]
+}
