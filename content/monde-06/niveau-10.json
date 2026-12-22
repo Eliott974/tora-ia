@@ -450,8 +450,8 @@
           "id": "a",
           "options": [
             "reproduis",
-            "raconte",
-            "cache"
+            "corrige",
+            "signale"
           ],
           "answer": "reproduis"
         },
@@ -459,8 +459,8 @@
           "id": "b",
           "options": [
             "isole",
-            "accuse",
-            "imagine"
+            "supprime",
+            "contourne"
           ],
           "answer": "isole"
         },

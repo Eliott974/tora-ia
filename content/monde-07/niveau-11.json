@@ -567,8 +567,8 @@
           "id": "a",
           "options": [
             "trompé",
-            "parfait",
-            "propriétaire"
+            "mis à jour",
+            "surchargé"
           ],
           "answer": "trompé"
         },
@@ -576,8 +576,8 @@
           "id": "b",
           "options": [
             "droits",
-            "mots",
-            "couleurs"
+            "réponses",
+            "tokens"
           ],
           "answer": "droits"
         },
@@ -586,7 +586,7 @@
           "options": [
             "minimum",
             "maximum",
-            "mélange"
+            "double"
           ],
           "answer": "minimum"
         },
@@ -594,8 +594,8 @@
           "id": "d",
           "options": [
             "interrupteur",
-            "slogan",
-            "concours"
+            "communiqué",
+            "sondage"
           ],
           "answer": "interrupteur"
         }

@@ -442,8 +442,8 @@
           "id": "a",
           "options": [
             "refuser",
-            "oublier",
-            "publier"
+            "journaliser",
+            "exécuter"
           ],
           "answer": "refuser"
         },
@@ -461,7 +461,7 @@
           "options": [
             "isolé",
             "partagé",
-            "connecté à tout"
+            "de production"
           ],
           "answer": "isolé"
         },
@@ -469,8 +469,8 @@
           "id": "d",
           "options": [
             "précises",
-            "inconnues",
-            "illimitées"
+            "récentes",
+            "regroupées"
           ],
           "answer": "précises"
         }

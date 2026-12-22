@@ -204,16 +204,19 @@ function VraiFaux({ ex, answer, setAnswer, checked }: { ex: VraiFauxEx; answer: 
   const a = answer.kind === 'vf' ? answer : { kind: 'vf' as const, value: null, justification: null };
   const order = useMemo(() => shuffle(ex.justifications), [ex.id]);
   const set = (patch: Partial<typeof a>) => !checked && setAnswer({ ...a, ...patch });
+  // Les justifications laissent deviner la réponse : une fois affichées, Vrai / Faux ne change plus.
+  const locked = checked || a.value !== null;
   return (
     <>
       <p class="eyebrow">Cette affirmation est-elle vraie ?</p>
       <blockquote class="statement"><RichText text={ex.statement} /></blockquote>
+      {!checked && <p class="hint">Choisis d'abord Vrai ou Faux : ce choix est définitif. Tu le justifies ensuite.</p>}
       <div class="vf" role="radiogroup" aria-label="Vrai ou faux">
         {[true, false].map((v) => {
           const sel = a.value === v;
           const state = !checked ? (sel ? 'is-selected' : '') : v === ex.answer ? 'is-correct' : sel ? 'is-wrong' : 'is-dim';
           return (
-            <button key={String(v)} class={`choice vf__btn ${state}`} role="radio" aria-checked={sel} aria-disabled={checked} onClick={() => set({ value: v })}>
+            <button key={String(v)} class={`choice vf__btn ${state}`} role="radio" aria-checked={sel} aria-disabled={locked} onClick={() => !locked && set({ value: v })}>
               {checked && v === ex.answer && <Icon name="check" size={20} />}
               {checked && sel && v !== ex.answer && <Icon name="close" size={20} />}
               {v ? 'Vrai' : 'Faux'}

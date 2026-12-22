@@ -469,7 +469,7 @@
           "options": [
             "étape",
             "utilisateur",
-            "réunion"
+            "version"
           ],
           "answer": "étape"
         },
@@ -477,8 +477,8 @@
           "id": "d",
           "options": [
             "masquées",
-            "publiées",
-            "recopiées à la main"
+            "conservées",
+            "traduites"
           ],
           "answer": "masquées"
         }

@@ -64,3 +64,12 @@ Format : date — décision — pourquoi — alternatives écartées.
 46. **Deux contrôles contre les réponses devinables**, bloquants dans `npm run validate` : par niveau, la bonne réponse ne peut être la plus longue que dans la moitié des questions à choix unique ; par monde, au plus 70 % de bonnes justifications plus longues (vrai-faux) et 70 % de réponses « A » ou « B » (comparaisons). En cas d'alerte, on allonge les mauvaises réponses, on n'assouplit pas la règle.
 47. **MCP : on enseigne la version de juillet 2026** (sans session). Les parties dépréciées (roots, sampling) et les prix des outils d'automatisation ne sont pas enseignés.
 48. **Règles enseignées « par défaut »** quand un fournisseur prévoit une exception (ex. modèles d'embeddings annoncés compatibles) : l'exception est citée et l'exercice marqué `volatile`.
+
+## 2026-12-22 — Phase 5 : contenu des mondes 6 à 10
+
+49. **Textes à trous : trois options du même registre.** Les options fantaisistes se devinent sans rien savoir ; elles ont été remplacées dans les mondes 6 à 10 après la relecture du monde 9.
+50. **« Une skill » au féminin** dans tout le contenu.
+51. **Claude Code (monde 8)** : on enseigne les principes, et les détails du produit sont marqués `volatile`. Niveaux 3, 7 et 8 à revérifier après le 16/02/2027 (changement annoncé des demandes en mode plan).
+52. **Droit (monde 7)** : repères généraux seulement, avec renvoi vers la personne compétente ; l'appli ne donne pas de conseil juridique.
+53. **Formation et adoption (monde 10)** : principes prudents, aucun pourcentage ni étude citée sans source ; les idées reçues ne sont mentionnées que pour les corriger.
+54. **Vrai ou faux : le premier choix est définitif** (une consigne l'annonce). Les justifications, affichées ensuite, laissaient deviner la réponse alors qu'on pouvait encore la changer. Une erreur ne bloque toujours pas la progression.

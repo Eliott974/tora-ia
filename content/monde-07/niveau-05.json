@@ -474,8 +474,8 @@
           "id": "d",
           "options": [
             "date de fin",
-            "jolie étiquette",
-            "copie de secours"
+            "copie de secours",
+            "adresse unique"
           ],
           "answer": "date de fin"
         }

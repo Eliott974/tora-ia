@@ -453,7 +453,7 @@
           "id": "c",
           "options": [
             "clés",
-            "couleurs",
+            "réponses",
             "anciennes versions"
           ],
           "answer": "clés"
@@ -462,8 +462,8 @@
           "id": "d",
           "options": [
             "autres",
-            "vieux",
-            "plus jolis"
+            "anciens",
+            "futurs"
           ],
           "answer": "autres"
         }

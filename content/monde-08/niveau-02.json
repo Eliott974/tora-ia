@@ -450,8 +450,8 @@
           "id": "b",
           "options": [
             "vérifiables",
-            "poétiques",
-            "très longues"
+            "générales",
+            "très détaillées"
           ],
           "answer": "vérifiables"
         },
@@ -460,7 +460,7 @@
           "options": [
             "secret",
             "exemple",
-            "chiffre"
+            "chemin de fichier"
           ],
           "answer": "secret"
         },
@@ -469,7 +469,7 @@
           "options": [
             "règle de refus",
             "phrase en majuscules",
-            "répétition"
+            "consigne répétée"
           ],
           "answer": "règle de refus"
         }

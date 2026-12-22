@@ -458,8 +458,8 @@
           "id": "c",
           "options": [
             "une personne",
-            "un minuteur caché",
-            "le premier venu"
+            "un minuteur",
+            "un sous-agent"
           ],
           "answer": "une personne"
         },

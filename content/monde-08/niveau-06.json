@@ -449,7 +449,7 @@
           "id": "b",
           "options": [
             "complète",
-            "mystérieuse",
+            "ouverte",
             "très courte"
           ],
           "answer": "complète"
@@ -468,7 +468,7 @@
           "options": [
             "rapport",
             "vocabulaire",
-            "orthographe"
+            "prompt"
           ],
           "answer": "rapport"
         }

@@ -610,7 +610,7 @@
           "options": [
             "influence",
             "interdit",
-            "répare"
+            "garantit"
           ],
           "answer": "influence"
         },
@@ -636,8 +636,8 @@
           "id": "d",
           "options": [
             "personne",
-            "machine",
-            "habitude"
+            "règle",
+            "skill"
           ],
           "answer": "personne"
         }

@@ -442,8 +442,8 @@
           "id": "a",
           "options": [
             "contenir",
-            "accuser",
-            "attendre"
+            "expliquer",
+            "réparer"
           ],
           "answer": "contenir"
         },
@@ -451,8 +451,8 @@
           "id": "b",
           "options": [
             "preuves",
-            "rumeurs",
-            "mots de passe"
+            "accès",
+            "versions"
           ],
           "answer": "preuves"
         },
@@ -470,7 +470,7 @@
           "options": [
             "conditions",
             "personnes",
-            "dates"
+            "outils"
           ],
           "answer": "conditions"
         }

@@ -450,8 +450,8 @@
           "id": "b",
           "options": [
             "signaler",
-            "cacher",
-            "démontrer"
+            "démontrer",
+            "garantir"
           ],
           "answer": "signaler"
         },

@@ -47,6 +47,9 @@ async function answerCurrent(page: Page) {
   const vf = page.getByRole('radio', { name: 'Vrai', exact: true });
   if (await vf.count()) {
     await vf.click();
+    // Les justifications sont affichées : on ne peut plus changer Vrai en Faux.
+    await page.getByRole('radio', { name: 'Faux', exact: true }).click({ force: true });
+    await expect(vf).toHaveAttribute('aria-checked', 'true');
     await page.getByRole('radiogroup', { name: 'Justification' }).getByRole('radio').first().click();
   } else if (await page.locator('.order-seq').count()) {
     while (await page.locator('.chips .chip-btn').count()) await page.locator('.chips .chip-btn').first().click();

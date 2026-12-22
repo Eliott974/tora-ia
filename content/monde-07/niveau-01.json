@@ -450,8 +450,8 @@
           "id": "a",
           "options": [
             "lire",
-            "oublier",
-            "embellir"
+            "mémoriser",
+            "résumer"
           ],
           "answer": "lire"
         },
@@ -459,8 +459,8 @@
           "id": "b",
           "options": [
             "faire",
-            "deviner",
-            "imprimer"
+            "conseiller",
+            "expliquer"
           ],
           "answer": "faire"
         },
@@ -468,8 +468,8 @@
           "id": "c",
           "options": [
             "gravité",
-            "couleur",
-            "durée du projet"
+            "durée",
+            "fréquence"
           ],
           "answer": "gravité"
         },
@@ -478,7 +478,7 @@
           "options": [
             "importants",
             "récents",
-            "faciles à écrire"
+            "faciles à corriger"
           ],
           "answer": "importants"
         }

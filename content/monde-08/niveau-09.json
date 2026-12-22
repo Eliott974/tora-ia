@@ -440,7 +440,7 @@
           "id": "a",
           "options": [
             "comportement",
-            "vocabulaire",
+            "commentaire",
             "nombre de lignes"
           ],
           "answer": "comportement"
@@ -458,7 +458,7 @@
           "id": "c",
           "options": [
             "testé",
-            "payé",
+            "commenté",
             "traduit"
           ],
           "answer": "testé"
@@ -467,8 +467,8 @@
           "id": "d",
           "options": [
             "compétente",
-            "pressée",
-            "optimiste"
+            "disponible",
+            "volontaire"
           ],
           "answer": "compétente"
         }

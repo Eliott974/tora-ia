@@ -440,7 +440,7 @@
           "id": "a",
           "options": [
             "explore",
-            "efface",
+            "installe",
             "annonce"
           ],
           "answer": "explore"
@@ -449,8 +449,8 @@
           "id": "b",
           "options": [
             "petites",
-            "grandes",
-            "secrètes"
+            "longues",
+            "parallèles"
           ],
           "answer": "petites"
         },
@@ -458,8 +458,8 @@
           "id": "c",
           "options": [
             "vérifie",
-            "célèbre",
-            "saute"
+            "annule",
+            "regroupe"
           ],
           "answer": "vérifie"
         },

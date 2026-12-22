@@ -449,8 +449,8 @@
           "id": "b",
           "options": [
             "dossier de projet",
-            "tableau blanc",
-            "carnet d'adresses"
+            "document partagé",
+            "moteur de recherche"
           ],
           "answer": "dossier de projet"
         },
@@ -458,7 +458,7 @@
           "id": "c",
           "options": [
             "observe",
-            "devine",
+            "suppose",
             "annonce"
           ],
           "answer": "observe"

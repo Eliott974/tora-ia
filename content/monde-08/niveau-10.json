@@ -440,8 +440,8 @@
           "id": "a",
           "options": [
             "intention",
-            "couleur",
-            "ligne"
+            "ligne",
+            "étape"
           ],
           "answer": "intention"
         },
@@ -450,7 +450,7 @@
           "options": [
             "preuves",
             "promesses",
-            "intentions"
+            "estimations"
           ],
           "answer": "preuves"
         },
@@ -458,7 +458,7 @@
           "id": "c",
           "options": [
             "relit",
-            "imprime",
+            "résume",
             "renomme"
           ],
           "answer": "relit"
