@@ -1,0 +1,480 @@
+{
+  "id": "m06-n01",
+  "world": 6,
+  "number": 1,
+  "title": "Pourquoi évaluer",
+  "boss": false,
+  "card": {
+    "lines": [
+      "**Évaluer** : comparer des réponses à des critères décidés à l'avance.",
+      "Un essai réussi montre que c'est **possible**, pas que c'est **fréquent**.",
+      "**Référence** (baseline) : le résultat de la méthode actuelle, ou de la plus simple. Sans elle, un score ne dit pas s'il y a un progrès.",
+      "L'évaluation sert aussi de **cahier des charges** : écrire les cas, c'est décider ce que l'on veut.",
+      "Plus l'erreur est grave, plus l'évaluation doit être exigeante.",
+      "On évalue le **système entier** : consigne, documents, outils, modèle, affichage."
+    ],
+    "example": "« 82 % de bonnes réponses » : est-ce un progrès ? Si la méthode actuelle fait 85 %, non. Si elle fait 70 %, oui."
+  },
+  "exercises": [
+    {
+      "id": "m06-n01-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "evaluation",
+        "critere"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quand faut-il écrire ce qu'est une « bonne réponse » ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Après avoir lu les résultats, pour s'adapter à ce que le modèle sait faire",
+          "correct": false,
+          "feedback": "On risque d'appeler « bon » ce que l'on vient d'obtenir."
+        },
+        {
+          "id": "b",
+          "text": "Avant de lancer l'essai, avec les personnes concernées",
+          "correct": true,
+          "feedback": "Oui : le critère ne dépend alors pas du résultat."
+        },
+        {
+          "id": "c",
+          "text": "Seulement si le score obtenu paraît décevant",
+          "correct": false,
+          "feedback": "On ne chercherait que les excuses."
+        },
+        {
+          "id": "d",
+          "text": "Une fois le produit en service, d'après les plaintes reçues",
+          "correct": false,
+          "feedback": "Les plaintes complètent, mais arrivent trop tard."
+        }
+      ],
+      "explanation": "Fixer la cible **après** le tir donne toujours l'impression d'avoir visé juste. Écrire les critères avant oblige aussi à révéler les désaccords : le service client veut une réponse courte, le juridique veut toutes les conditions. Mieux vaut en discuter maintenant.",
+      "trap": "Un critère qui change après chaque mauvais résultat n'est plus un critère."
+    },
+    {
+      "id": "m06-n01-e02",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "evaluation",
+        "demo"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Une démonstration réussie devant la direction prouve que le système est prêt.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, à condition que la direction pose au moins une question difficile.",
+          "correct": false,
+          "feedback": "Une question de plus reste un très petit échantillon."
+        },
+        {
+          "id": "b",
+          "text": "Une démonstration réussie prouve au contraire que le système a été truqué.",
+          "correct": false,
+          "feedback": "Elle peut être honnête, tout en étant insuffisante."
+        },
+        {
+          "id": "c",
+          "text": "Elle montre quelques cas, souvent choisis, sans dire ce qui arrive aux autres.",
+          "correct": true
+        }
+      ],
+      "explanation": "Une démonstration répond à « est-ce **possible** ? ». La mise en service demande « est-ce que ça marche **assez souvent**, y compris quand la question est mal écrite ? ». Garde la démonstration pour donner envie, et les tests pour décider.",
+      "trap": "Le cas le plus dangereux est la démonstration parfaite : elle fait sauter les vérifications suivantes."
+    },
+    {
+      "id": "m06-n01-e03",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "evaluation",
+        "reference"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Que peut-on conclure de ce rapport ?",
+      "artifact": {
+        "label": "Rapport",
+        "text": "Tri des messages par un modèle : 88 % de bons classements\nÉchantillon : 400 messages\nMéthode actuelle (mots-clés) : non mesurée\nRecommandation : « remplacer les mots-clés dès lundi »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Que le modèle est nettement meilleur que les mots-clés",
+          "correct": false,
+          "feedback": "Personne n'a mesuré les mots-clés."
+        },
+        {
+          "id": "b",
+          "text": "Que l'échantillon est trop petit pour calculer un score",
+          "correct": false,
+          "feedback": "400 messages donnent déjà une bonne indication."
+        },
+        {
+          "id": "c",
+          "text": "Rien sur le progrès : il manque la référence",
+          "correct": true,
+          "feedback": "Oui : les mots-clés font peut-être 90 %."
+        },
+        {
+          "id": "d",
+          "text": "Que les mots-clés sont dépassés, comme toutes les vieilles méthodes",
+          "correct": false,
+          "feedback": "L'ancienneté ne dit rien du résultat."
+        }
+      ],
+      "explanation": "On mesure les deux méthodes sur les **mêmes** 400 messages. La référence peut être l'outil en place, une règle simple ou le travail de l'équipe. Elle évite de remplacer une solution gratuite et rapide par une solution plus chère qui ne fait pas mieux.",
+      "trap": "Un score seul impressionne ; un score comparé informe."
+    },
+    {
+      "id": "m06-n01-e04",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "evaluation",
+        "specification"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quel cahier des charges permettra de savoir si l'assistant est réussi ?",
+      "a": {
+        "label": "Cahier A",
+        "text": "« L'assistant doit être intelligent, agréable et donner des réponses de qualité. »"
+      },
+      "b": {
+        "label": "Cahier B",
+        "text": "40 questions réelles, avec pour chacune les éléments attendus et les erreurs interdites."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car il laisse au modèle la liberté de bien faire",
+          "correct": false,
+          "feedback": "Personne ne pourra dire si c'est réussi."
+        },
+        {
+          "id": "b",
+          "text": "B, car chaque exigence peut être vérifiée",
+          "correct": true,
+          "feedback": "Oui : les exemples deviennent des tests."
+        },
+        {
+          "id": "c",
+          "text": "A, car des exemples empêcheraient de traiter d'autres questions",
+          "correct": false,
+          "feedback": "Ils servent à vérifier, pas à limiter."
+        },
+        {
+          "id": "d",
+          "text": "B, car 40 questions couvrent tous les cas possibles",
+          "correct": false,
+          "feedback": "Non, mais elles donnent une base à compléter."
+        }
+      ],
+      "explanation": "Une liste d'exemples avec réponses attendues est un cahier des charges **exécutable**. Elle fait apparaître des décisions oubliées : que répondre à une question hors sujet ? dans quelle langue ? Les mots « agréable » et « qualité » peuvent rester, si on les traduit en critères observables.",
+      "trap": "Si deux personnes peuvent lire une exigence et noter différemment la même réponse, précise-la."
+    },
+    {
+      "id": "m06-n01-e05",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "evaluation",
+        "enjeu"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Une même équipe prépare deux outils : un générateur d'idées de titres pour un journal interne, et un assistant qui indique des doses de produits de nettoyage industriels.",
+      "question": "Comment répartir l'effort d'évaluation ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "La même évaluation pour les deux, par souci d'égalité",
+          "correct": false,
+          "feedback": "Les conséquences d'une erreur n'ont rien de comparable."
+        },
+        {
+          "id": "b",
+          "text": "Surtout les titres, car ils seront lus par tout le monde",
+          "correct": false,
+          "feedback": "Un mauvais titre se remplace sans dommage."
+        },
+        {
+          "id": "c",
+          "text": "Aucune évaluation, puisque les deux outils sont internes",
+          "correct": false,
+          "feedback": "Une dose fausse blesse aussi en interne."
+        },
+        {
+          "id": "d",
+          "text": "Une évaluation légère pour les titres, très exigeante pour les doses",
+          "correct": true,
+          "feedback": "Oui : l'effort suit la gravité."
+        }
+      ],
+      "explanation": "On croise la **gravité** d'une erreur et la facilité de la **repérer**. Un titre raté se voit et ne coûte rien. Une dose fausse ne se voit pas et peut blesser. Pour le second outil, on exige aussi des sources citées, une relecture par un spécialiste et peut-être pas de réponse libre du tout.",
+      "trap": "« Outil interne » ne veut pas dire « sans risque »."
+    },
+    {
+      "id": "m06-n01-e06",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "evaluation",
+        "questions"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque question à ce qui permet d'y répondre.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "« Est-ce mieux qu'avant ? »",
+          "right": "Une référence mesurée"
+        },
+        {
+          "id": "b",
+          "left": "« Est-ce assez bon pour être utilisé ? »",
+          "right": "Un seuil fixé à l'avance"
+        },
+        {
+          "id": "c",
+          "left": "« Où se trompe-t-il ? »",
+          "right": "Une analyse des erreurs par catégorie"
+        },
+        {
+          "id": "d",
+          "left": "« Est-ce encore bon ce mois-ci ? »",
+          "right": "Un suivi en service"
+        }
+      ],
+      "explanation": "Une évaluation peut être excellente et répondre à la **mauvaise question**. Un score global ne dit pas où agir. Un test avant la mise en service ne dit rien du mois suivant. Commence par écrire la décision que tu dois prendre, puis choisis la mesure.",
+      "trap": "Si aucun résultat possible ne changerait ta décision, l'évaluation est inutile."
+    },
+    {
+      "id": "m06-n01-e07",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "evaluation",
+        "plan"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle étape rend ce plan d'évaluation trompeur ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Écrire les critères avec le service concerné",
+          "error": false,
+          "feedback": "Les personnes qui savent définissent le bon."
+        },
+        {
+          "id": "b",
+          "text": "Garder les 20 questions où l'assistant répond le mieux",
+          "error": true,
+          "feedback": "Le score sera excellent, et faux."
+        },
+        {
+          "id": "c",
+          "text": "Mesurer aussi la méthode actuelle",
+          "error": false,
+          "feedback": "On aura une référence."
+        },
+        {
+          "id": "d",
+          "text": "Fixer le seuil avant de lire les résultats",
+          "error": false,
+          "feedback": "La décision ne sera pas arrangée après coup."
+        }
+      ],
+      "explanation": "Choisir les cas d'après le **résultat** s'appelle un biais de sélection. L'échantillon doit venir de l'usage : par exemple 20 questions tirées au hasard parmi celles du mois dernier, complétées par des cas difficiles, annoncés comme tels.",
+      "trap": "Demande toujours : « Comment ces exemples ont-ils été choisis ? »"
+    },
+    {
+      "id": "m06-n01-e08",
+      "type": "estimation",
+      "difficulty": 2,
+      "tags": [
+        "evaluation",
+        "volume"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un assistant traite 12 000 demandes par mois et se trompe dans 4 % des cas. Combien d'erreurs par jour, sur 30 jours ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 1",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 4",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 16",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 48",
+          "correct": false
+        }
+      ],
+      "explanation": "12 000 × 4 % = 480 erreurs par mois, soit **16 par jour**. « 96 % de réussite » semble rassurant, « 16 personnes mal renseignées chaque jour » fait réfléchir. Les deux phrases disent la même chose : utilise la seconde pour décider.",
+      "trap": "Traduis toujours un pourcentage en nombre de personnes concernées."
+    },
+    {
+      "id": "m06-n01-e09",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "evaluation",
+        "systeme"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un modèle très bien classé dans les comparatifs publics donnera forcément le meilleur résultat dans ton application.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Ces tests ne contiennent ni tes données, ni tes consignes, ni tes critères.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Un modèle bien classé donne toujours de moins bons résultats dans une vraie application.",
+          "correct": false,
+          "feedback": "Le classement reste un indice utile."
+        },
+        {
+          "id": "c",
+          "text": "Ces comparatifs ne servent à rien, car leurs résultats sont inventés.",
+          "correct": false,
+          "feedback": "Ils sont utiles pour choisir quoi essayer."
+        }
+      ],
+      "explanation": "Un comparatif public aide à choisir **deux ou trois candidats**. Ton propre jeu de tests décide entre eux. Il arrive qu'un modèle plus petit, moins cher et moins bien classé suffise parfaitement à ta tâche précise.",
+      "trap": "Un classement répond à une question moyenne ; ton application pose une question particulière."
+    },
+    {
+      "id": "m06-n01-e10",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "evaluation",
+        "desaccord"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Le nouvel assistant obtient 91 % au test. Le service client affirme pourtant qu'il est « inutilisable ». Aucun des deux ne ment.",
+      "question": "Que fais-tu d'abord ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Expliquer au service que 91 % est un excellent résultat",
+          "correct": false,
+          "feedback": "On perdrait l'information qu'il apporte."
+        },
+        {
+          "id": "b",
+          "text": "Changer de modèle, puisque les utilisateurs sont mécontents",
+          "correct": false,
+          "feedback": "On ne sait pas encore ce qui ne va pas."
+        },
+        {
+          "id": "c",
+          "text": "Recueillir des exemples jugés inutilisables et les comparer au test",
+          "correct": true,
+          "feedback": "Oui : le test oublie sans doute quelque chose."
+        },
+        {
+          "id": "d",
+          "text": "Refaire passer le même test, pour vérifier les 91 %",
+          "correct": false,
+          "feedback": "On obtiendrait à peu près le même chiffre."
+        }
+      ],
+      "explanation": "Souvent, le test mesure l'**exactitude** alors que la plainte porte sur autre chose : lenteur, ton, réponses trop longues, impossibilité de copier le texte. On ajoute alors ce critère. Le désaccord entre mesure et ressenti est une chance d'améliorer la mesure.",
+      "trap": "Quand un bon score rencontre de vrais utilisateurs mécontents, soupçonne d'abord le score."
+    },
+    {
+      "id": "m06-n01-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "evaluation",
+        "memo"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète le mémo.",
+      "text": "J'écris les {{a}} avant l'essai. Je compare le résultat à une {{b}}. Je tire les cas de l'{{c}} et je compte aussi les {{d}} graves.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "critères",
+            "conclusions",
+            "améliorations"
+          ],
+          "answer": "critères"
+        },
+        {
+          "id": "b",
+          "options": [
+            "référence",
+            "démonstration",
+            "intuition"
+          ],
+          "answer": "référence"
+        },
+        {
+          "id": "c",
+          "options": [
+            "usage réel",
+            "imagination du modèle",
+            "essai le plus réussi"
+          ],
+          "answer": "usage réel"
+        },
+        {
+          "id": "d",
+          "options": [
+            "erreurs",
+            "dépenses",
+            "mises à jour"
+          ],
+          "answer": "erreurs"
+        }
+      ],
+      "explanation": "Ces quatre réflexes évitent les principales **illusions** : adapter la cible, se comparer à rien, choisir ses exemples et noyer un accident dans une moyenne.",
+      "trap": "Une évaluation modeste mais honnête vaut mieux qu'une grande évaluation arrangée."
+    }
+  ]
+}

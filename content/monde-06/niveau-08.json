@@ -1,0 +1,463 @@
+{
+  "id": "m06-n08",
+  "world": 6,
+  "number": 8,
+  "title": "Coûts et latence en production",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Suis le coût **par fonctionnalité** et par tâche réussie, pas seulement la facture totale.",
+      "La moyenne cache les pires cas. **p95** : 95 % des demandes sont plus rapides que cette valeur.",
+      "**Temps avant le premier mot** : ce que ressent la personne quand la réponse s'affiche au fil de l'eau.",
+      "**Budget** et **alerte** : prévenir à 50 %, puis à 80 %, et décider d'avance quoi faire à 100 %.",
+      "Pour réduire : contexte plus court, réponse plus courte, modèle plus petit, cache, traitement différé.",
+      "Après chaque économie, vérifie la **qualité**."
+    ],
+    "example": "Moyenne 2 s, p95 14 s : la plupart des gens sont contents, mais une personne sur vingt attend très longtemps."
+  },
+  "exercises": [
+    {
+      "id": "m06-n08-e01",
+      "type": "estimation",
+      "difficulty": 2,
+      "tags": [
+        "production",
+        "percentile"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Le service traite 20 000 demandes par jour. Son p95 est de 12 secondes. Combien de demandes par jour prennent plus de 12 secondes, environ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 12",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 95",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 1 000",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 19 000",
+          "correct": false
+        }
+      ],
+      "explanation": "p95 = 12 s signifie que 95 % sont plus rapides et **5 %** plus lentes. 5 % de 20 000 = 1 000 demandes par jour. La moyenne pourrait être de 2 s et personne, dans l'équipe, ne remarquerait ces mille attentes.",
+      "trap": "Une moyenne n'attend jamais ; ce sont des personnes qui attendent."
+    },
+    {
+      "id": "m06-n08-e02",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "production",
+        "moyenne"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Que montre ce relevé de latence ?",
+      "artifact": {
+        "label": "Latence sur une semaine",
+        "text": "Moyenne : 2,1 s\np50 : 1,4 s\np95 : 3,0 s\np99 : 41 s"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Que le service est lent pour la majorité des gens",
+          "correct": false,
+          "feedback": "La moitié des demandes prend moins de 1,4 s."
+        },
+        {
+          "id": "b",
+          "text": "Qu'une petite part des demandes est extrêmement lente",
+          "correct": true,
+          "feedback": "Oui : environ une demande sur cent prend 41 secondes ou plus."
+        },
+        {
+          "id": "c",
+          "text": "Que les mesures sont fausses, car p99 devrait être proche de p95",
+          "correct": false,
+          "feedback": "Un grand écart est possible, et instructif."
+        },
+        {
+          "id": "d",
+          "text": "Que tout va bien, puisque la moyenne est proche de 2 s",
+          "correct": false,
+          "feedback": "La moyenne masque ces cas."
+        }
+      ],
+      "explanation": "Un tel écart entre p95 et p99 suggère une cause **particulière** : un document énorme, un outil qui expire, des nouveaux essais en série. On ouvre les traces des demandes de plus de 30 s et l'on cherche ce qu'elles ont en commun.",
+      "trap": "p50 décrit l'expérience ordinaire, p99 raconte les ennuis : regarde les deux."
+    },
+    {
+      "id": "m06-n08-e03",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "production",
+        "cout-tache"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Le modèle P coûte 1 centime par essai et réussit une fois sur quatre. Le modèle G coûte 3 centimes et réussit presque toujours. On recommence jusqu'à la réussite. Lequel est le moins cher ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "P, car 1 centime est inférieur à 3 centimes",
+          "correct": false,
+          "feedback": "Il faut compter les échecs."
+        },
+        {
+          "id": "b",
+          "text": "Ils reviennent au même, car le nombre d'essais compense exactement",
+          "correct": false,
+          "feedback": "Pas ici : 4 centimes contre 3."
+        },
+        {
+          "id": "c",
+          "text": "G, car P demande en moyenne quatre essais",
+          "correct": true,
+          "feedback": "Oui : environ 4 centimes par réussite."
+        },
+        {
+          "id": "d",
+          "text": "Impossible à savoir sans connaître le nombre de tokens",
+          "correct": false,
+          "feedback": "Le coût par essai est déjà donné."
+        }
+      ],
+      "explanation": "On compare le coût **par tâche réussie** : P ≈ 1 ÷ 0,25 = 4 centimes, G ≈ 3 centimes. Sans compter le temps perdu et la vérification qui permet de savoir qu'un essai a échoué. Si P réussissait 9 fois sur 10, il redeviendrait bien moins cher.",
+      "trap": "Le prix d'un appel est affiché ; le prix d'un échec, rarement."
+    },
+    {
+      "id": "m06-n08-e04",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "production",
+        "budget"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle règle de ce plan de surveillance est dangereuse ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Alerte à 50 % et à 80 % du budget mensuel",
+          "error": false,
+          "feedback": "On a le temps de réagir."
+        },
+        {
+          "id": "b",
+          "text": "Limite de dépense par utilisateur et par jour",
+          "error": false,
+          "feedback": "Un abus reste contenu."
+        },
+        {
+          "id": "c",
+          "text": "À 100 % : arrêt automatique de toutes les fonctions, assistant d'urgence compris",
+          "error": true,
+          "feedback": "Un service vital s'arrêterait pour une question de facture."
+        },
+        {
+          "id": "d",
+          "text": "Rapport par fonctionnalité chaque lundi",
+          "error": false,
+          "feedback": "On voit ce qui augmente."
+        }
+      ],
+      "explanation": "L'action à 100 % se décide selon la **fonction** : couper un générateur d'images amusantes, passer un chat à un modèle plus petit, laisser fonctionner un service critique en alertant immédiatement un responsable. Une limite est utile si l'on a pensé à ce qui s'arrête.",
+      "trap": "Écris à côté de chaque limite : « Quand elle est atteinte, voici qui est touché. »"
+    },
+    {
+      "id": "m06-n08-e05",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "production",
+        "hausse"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "La facture a doublé en un mois. Le nombre d'utilisateurs est stable et les prix n'ont pas changé.",
+      "question": "Quelle est la première analyse utile ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Changer immédiatement de fournisseur",
+          "correct": false,
+          "feedback": "On déplacerait peut-être le problème avec soi."
+        },
+        {
+          "id": "b",
+          "text": "Demander aux utilisateurs de poser moins de questions",
+          "correct": false,
+          "feedback": "On ignore encore d'où vient la hausse."
+        },
+        {
+          "id": "c",
+          "text": "Attendre un mois de plus, pour confirmer la tendance",
+          "correct": false,
+          "feedback": "Le doublement est déjà clair, et coûteux."
+        },
+        {
+          "id": "d",
+          "text": "Comparer le nombre et la taille des demandes, fonctionnalité par fonctionnalité",
+          "correct": true,
+          "feedback": "Oui : on saura si les demandes sont plus nombreuses ou plus grosses, et où."
+        }
+      ],
+      "explanation": "Coût = nombre de demandes × taille des demandes × prix. Si les **utilisateurs** et les **prix** sont stables, il reste les demandes par personne et leur taille : historique qui s'allonge, passages plus nombreux, agent qui boucle, cache qui ne fonctionne plus. Le détail par fonctionnalité désigne vite le responsable.",
+      "trap": "Décompose toujours une facture en facteurs avant de chercher un coupable."
+    },
+    {
+      "id": "m06-n08-e06",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "production",
+        "ressenti"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Deux interfaces produisent la même réponse en 9 secondes. Laquelle paraît la plus rapide ?",
+      "a": {
+        "label": "Interface A",
+        "text": "Un écran immobile pendant 9 s, puis la réponse entière."
+      },
+      "b": {
+        "label": "Interface B",
+        "text": "« Je consulte 3 documents… », puis le texte qui s'affiche dès la deuxième seconde."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B, car la personne voit que le travail avance et commence à lire",
+          "correct": true,
+          "feedback": "Oui : l'attente ressentie est plus courte."
+        },
+        {
+          "id": "b",
+          "text": "A, car recevoir tout d'un coup évite d'attendre la fin de la phrase",
+          "correct": false,
+          "feedback": "L'attente immobile paraît plus longue."
+        },
+        {
+          "id": "c",
+          "text": "Les deux, car seule la durée totale compte pour l'utilisateur",
+          "correct": false,
+          "feedback": "Le ressenti dépend aussi de ce que l'on voit."
+        },
+        {
+          "id": "d",
+          "text": "B, car afficher le texte peu à peu réduit le nombre de tokens",
+          "correct": false,
+          "feedback": "Le nombre de tokens ne change pas."
+        }
+      ],
+      "explanation": "Le **temps avant le premier mot** compte beaucoup pour une conversation. Il ne compte pas pour un traitement de nuit. Attention : si la réponse doit être contrôlée avant affichage, on ne peut pas la montrer au fil de l'eau ; un message d'avancement honnête reste possible.",
+      "trap": "Un message d'attente doit dire vrai : une fausse barre de progression finit par agacer."
+    },
+    {
+      "id": "m06-n08-e07",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "production",
+        "economie"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Passer à un modèle plus petit réduit toujours le coût total du service.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Un petit modèle coûte toujours plus cher, car il écrit des réponses plus longues.",
+          "correct": false,
+          "feedback": "Il est en général moins cher par token."
+        },
+        {
+          "id": "b",
+          "text": "S'il échoue plus souvent, les essais, corrections et relectures peuvent coûter davantage.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Le choix du modèle n'a aucun effet sur le coût, seul le nombre d'utilisateurs compte.",
+          "correct": false,
+          "feedback": "Le prix par token varie beaucoup d'un modèle à l'autre."
+        }
+      ],
+      "explanation": "On mesure le coût **complet** : appels, nouveaux essais, temps humain. Une solution fréquente consiste à répartir : petit modèle pour les demandes simples, plus grand pour les autres. Il faut alors vérifier que le tri se fait bien.",
+      "trap": "L'économie sur la facture du modèle peut réapparaître dans le temps de travail de l'équipe."
+    },
+    {
+      "id": "m06-n08-e08",
+      "type": "relier",
+      "difficulty": 3,
+      "tags": [
+        "production",
+        "leviers"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque constat au levier le plus direct.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Le même long texte est envoyé à chaque appel",
+          "right": "Cache de prompt"
+        },
+        {
+          "id": "b",
+          "left": "Les réponses font 900 mots, on en lit 100",
+          "right": "Longueur de réponse limitée"
+        },
+        {
+          "id": "c",
+          "left": "Un rapport de nuit n'est pas urgent",
+          "right": "Traitement par lots différé"
+        },
+        {
+          "id": "d",
+          "left": "Des questions très simples vont au plus grand modèle",
+          "right": "Aiguillage vers un petit modèle"
+        }
+      ],
+      "explanation": "On part du **constat**, pas de la technique à la mode. Chaque levier a une condition : le cache demande un début de prompt identique, le traitement différé demande de la patience, l'aiguillage demande un tri fiable. Après chaque changement, on relance les tests de qualité.",
+      "trap": "Applique un levier à la fois, sinon tu ne sauras pas lequel a dégradé les réponses."
+    },
+    {
+      "id": "m06-n08-e09",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "production",
+        "abus"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un assistant gratuit sur un site public reçoit soudain 40 fois plus de demandes. Elles viennent de quelques adresses, la nuit, et demandent d'écrire du code sans rapport avec le site.",
+      "question": "Quelle réponse est la plus adaptée ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Augmenter le budget, car le succès a un prix",
+          "correct": false,
+          "feedback": "Ce n'est pas un succès, c'est un détournement."
+        },
+        {
+          "id": "b",
+          "text": "Fermer définitivement l'assistant",
+          "correct": false,
+          "feedback": "Les vrais visiteurs perdraient un service utile."
+        },
+        {
+          "id": "c",
+          "text": "Limiter le débit par visiteur et refuser les demandes hors sujet",
+          "correct": true,
+          "feedback": "Oui : on contient l'abus sans gêner les autres."
+        },
+        {
+          "id": "d",
+          "text": "Demander au modèle de répondre plus lentement la nuit",
+          "correct": false,
+          "feedback": "L'abus continuerait, plus lentement."
+        }
+      ],
+      "explanation": "On combine une **limite** de demandes par visiteur, un plafond de dépense quotidien, une vérification du sujet, et une alerte sur les hausses soudaines. On regarde aussi si une clé n'a pas été volée. Tout service public relié à un modèle payant attire ce genre d'usage.",
+      "trap": "Prévois ces limites avant l'ouverture : la première alerte ne doit pas être la facture."
+    },
+    {
+      "id": "m06-n08-e10",
+      "type": "ordre",
+      "difficulty": 2,
+      "tags": [
+        "production",
+        "demarche"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Remets dans l'ordre une réduction de coût sérieuse.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Mesurer le coût par fonctionnalité"
+        },
+        {
+          "id": "b",
+          "text": "Choisir la dépense la plus importante"
+        },
+        {
+          "id": "c",
+          "text": "Essayer un seul changement"
+        },
+        {
+          "id": "d",
+          "text": "Vérifier la qualité sur le jeu de tests"
+        },
+        {
+          "id": "e",
+          "text": "Déployer, puis suivre le coût réel"
+        }
+      ],
+      "explanation": "Sans mesure, on optimise souvent une fonction qui pèse 3 % de la facture. Sans vérification de la **qualité**, on fait des économies en rendant un moins bon service. La dernière étape confirme que le gain prévu est bien réel.",
+      "trap": "Une baisse de coût obtenue parce que les utilisateurs sont partis n'est pas une réussite."
+    },
+    {
+      "id": "m06-n08-e11",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "production",
+        "alerte"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Une alerte qui se déclenche dix fois par jour sans raison finit par être ignorée.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, il faut donc supprimer toutes les alertes et consulter les chiffres à la main.",
+          "correct": false,
+          "feedback": "Personne ne les consultera la nuit."
+        },
+        {
+          "id": "b",
+          "text": "Oui, mais c'est sans gravité, car une vraie alerte aura toujours l'air différente.",
+          "correct": false,
+          "feedback": "Elle ressemblera aux dix autres."
+        },
+        {
+          "id": "c",
+          "text": "Oui : on garde peu d'alertes, chacune liée à une action claire.",
+          "correct": true
+        }
+      ],
+      "explanation": "Pour chaque alerte, on écrit **qui** la reçoit et **ce qu'il fait**. S'il n'y a rien à faire, c'est une information pour le tableau de bord, pas une alerte. On ajuste le seuil jusqu'à ce que la plupart des alertes méritent d'être lues.",
+      "trap": "Une alerte ignorée est plus dangereuse que pas d'alerte : on se croit protégé."
+    }
+  ]
+}

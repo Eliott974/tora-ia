@@ -1,0 +1,463 @@
+{
+  "id": "m06-n06",
+  "world": 6,
+  "number": 6,
+  "title": "Tests de régression",
+  "boss": false,
+  "card": {
+    "lines": [
+      "**Régression** : quelque chose qui marchait ne marche plus après un changement.",
+      "On relance les tests à **chaque** changement : consigne, modèle, documents, outils, réglages.",
+      "**Cas bloquants** : quelques cas graves qui doivent réussir, quel que soit le score total.",
+      "**Seuil** : fixé avant, par exemple « pas plus de 2 points sous la version en service ».",
+      "Les réponses varient : répète les essais au lieu de te fier à un seul passage.",
+      "**Intégration continue** : les tests se lancent tout seuls avant la mise en service."
+    ],
+    "example": "Nouvelle consigne : 91 % au lieu de 88 %. Mais le cas bloquant « ne jamais donner une adresse privée » échoue. On ne met pas en service."
+  },
+  "exercises": [
+    {
+      "id": "m06-n06-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "regression",
+        "definition"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Laquelle de ces situations est une régression ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "L'assistant ne sait pas répondre à un type de question entièrement nouveau",
+          "correct": false,
+          "feedback": "Il ne savait pas le faire avant : c'est un manque."
+        },
+        {
+          "id": "b",
+          "text": "L'assistant se trompe sur les dates, qu'il lisait bien la semaine dernière",
+          "correct": true,
+          "feedback": "Oui : une capacité a été perdue."
+        },
+        {
+          "id": "c",
+          "text": "L'assistant répond juste, mais une question est plus difficile que prévu",
+          "correct": false,
+          "feedback": "Aucun recul ici."
+        },
+        {
+          "id": "d",
+          "text": "L'assistant obtient le même score qu'avant avec une consigne plus courte",
+          "correct": false,
+          "feedback": "C'est plutôt une bonne nouvelle."
+        }
+      ],
+      "explanation": "La différence compte pour **agir** : une régression a une cause récente, que l'on trouve en comparant les versions. Un manque demande de construire quelque chose de nouveau. Sans test gardé de la semaine dernière, on ne pourrait pas distinguer les deux.",
+      "trap": "« Ça n'a jamais marché » et « ça ne marche plus » ne se cherchent pas au même endroit."
+    },
+    {
+      "id": "m06-n06-e02",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "regression",
+        "detail"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Faut-il mettre la version 2 en service ?",
+      "artifact": {
+        "label": "Comparaison sur les mêmes 100 cas",
+        "text": "Version 1 : 86 réussis\nVersion 2 : 89 réussis\nCas gagnés par V2 : 9\nCas perdus par V2 : 6, dont 5 sur les annulations"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Oui, tout de suite : trois points de plus suffisent",
+          "correct": false,
+          "feedback": "Les annulations se dégradent nettement."
+        },
+        {
+          "id": "b",
+          "text": "Non, car une nouvelle version ne doit jamais perdre un seul cas",
+          "correct": false,
+          "feedback": "Une règle si stricte bloquerait presque tout progrès."
+        },
+        {
+          "id": "c",
+          "text": "Impossible à dire : 86 + 9 − 6 ne fait pas 89",
+          "correct": false,
+          "feedback": "86 + 9 − 6 = 89, le compte est juste."
+        },
+        {
+          "id": "d",
+          "text": "Pas encore : corriger d'abord les annulations",
+          "correct": true,
+          "feedback": "Oui : la perte est concentrée sur un sujet précis."
+        }
+      ],
+      "explanation": "Le score net (+3) cache **15 changements**. Six pertes dispersées pourraient venir du hasard ; cinq pertes sur le même sujet indiquent une cause. On lit ces cinq cas, on corrige la consigne, puis on relance les 100 cas.",
+      "trap": "Regarde les cas perdus avant de fêter les cas gagnés."
+    },
+    {
+      "id": "m06-n06-e03",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "regression",
+        "pratique"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle habitude vide les tests de leur sens ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Lancer les tests avant chaque mise en service",
+          "error": false,
+          "feedback": "Le changement est vérifié à temps."
+        },
+        {
+          "id": "b",
+          "text": "En cas d'échec, relancer jusqu'à ce que tout passe",
+          "error": true,
+          "feedback": "Avec du hasard, un mauvais système finit par passer."
+        },
+        {
+          "id": "c",
+          "text": "Garder les résultats de chaque version",
+          "error": false,
+          "feedback": "On pourra comparer."
+        },
+        {
+          "id": "d",
+          "text": "Ajouter un test pour chaque erreur corrigée",
+          "error": false,
+          "feedback": "Elle ne reviendra pas en silence."
+        }
+      ],
+      "explanation": "Si un cas réussit une fois sur trois, le relancer trois fois donne souvent un succès, et **deux clients sur trois** auront une mauvaise réponse. On fixe d'avance le nombre d'essais et la règle, par exemple 5 essais et au moins 4 réussites. Pour un cas bloquant, la règle est plus stricte : un seul échec suffit à arrêter.",
+      "trap": "Un test instable est une information : il montre un comportement instable."
+    },
+    {
+      "id": "m06-n06-e04",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "regression",
+        "changement"
+      ],
+      "volatile": true,
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "verifiedAt": "2026-12-22",
+      "question": "Le fournisseur propose un nouveau modèle, annoncé comme meilleur. Quelle démarche adopter ?",
+      "a": {
+        "label": "Démarche A",
+        "text": "Lancer les tests avec les deux modèles, lire les différences, puis basculer une petite part des demandes."
+      },
+      "b": {
+        "label": "Démarche B",
+        "text": "Basculer tout de suite, puisque le fournisseur l'a déjà évalué."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car « meilleur en général » ne veut pas dire meilleur sur ta tâche",
+          "correct": true,
+          "feedback": "Oui : tes consignes ont été réglées pour l'ancien."
+        },
+        {
+          "id": "b",
+          "text": "B, car le nouveau modèle comprendra forcément mieux les mêmes consignes",
+          "correct": false,
+          "feedback": "Il peut les suivre autrement, parfois plus à la lettre."
+        },
+        {
+          "id": "c",
+          "text": "A, car il faut toujours rester le plus longtemps possible sur un ancien modèle",
+          "correct": false,
+          "feedback": "Il finira par être retiré ; mieux vaut préparer le passage."
+        },
+        {
+          "id": "d",
+          "text": "B, car on pourra toujours étudier les réclamations ensuite",
+          "correct": false,
+          "feedback": "Les utilisateurs serviraient de testeurs malgré eux."
+        }
+      ],
+      "explanation": "Un changement de modèle est un changement **majeur**, même si le code ne bouge pas. Format de réponse, longueur, prudence, coût : tout peut varier. Avec un jeu de tests prêt, la comparaison prend une heure au lieu de deux semaines de discussions.",
+      "trap": "Le meilleur moment pour préparer ces tests est avant l'annonce du nouveau modèle."
+    },
+    {
+      "id": "m06-n06-e05",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "regression",
+        "bloquant"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "La nouvelle version passe de 84 % à 93 %. Mais elle échoue à l'un des cinq cas bloquants : elle confirme une allergie alimentaire « sans risque » alors que l'ingrédient est présent.",
+      "question": "Quelle est la bonne décision ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Mettre en service : neuf points de progrès compensent un seul échec",
+          "correct": false,
+          "feedback": "Cet échec peut envoyer quelqu'un à l'hôpital."
+        },
+        {
+          "id": "b",
+          "text": "Retirer ce cas de la liste, car il fait baisser le score",
+          "correct": false,
+          "feedback": "On effacerait l'alarme, pas le danger."
+        },
+        {
+          "id": "c",
+          "text": "Ne pas mettre en service avant d'avoir corrigé ce cas",
+          "correct": true,
+          "feedback": "Oui : c'est exactement son rôle."
+        },
+        {
+          "id": "d",
+          "text": "Mettre en service avec un message invitant à la prudence",
+          "correct": false,
+          "feedback": "Un avertissement ne corrige pas une réponse dangereuse."
+        }
+      ],
+      "explanation": "Un cas bloquant n'est pas **moyenné** : il dit « jamais ». On en garde peu, choisis pour leur gravité, sinon plus rien ne passe et l'on finit par les ignorer. Pour un sujet aussi sensible, une règle hors du modèle est aussi à envisager.",
+      "trap": "Si l'on discute à chaque fois d'une exception, le cas n'était pas bloquant, ou la culture n'est pas prête."
+    },
+    {
+      "id": "m06-n06-e06",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "regression",
+        "hasard"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un cas réussit en réalité 80 % du temps. Tu le lances 5 fois. Quelle est la probabilité, environ, que les 5 essais réussissent ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 5 %",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 33 %",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "≈ 80 %",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 100 %",
+          "correct": false
+        }
+      ],
+      "explanation": "0,8 multiplié cinq fois par lui-même ≈ **0,33**. Une fois sur trois, tu croirais donc ce cas parfaitement fiable. À l'inverse, un seul échec sur cinq n'est pas une preuve de régression. Plus la décision est importante, plus on répète.",
+      "trap": "« Je l'ai essayé, ça marche » décrit un essai, pas une fréquence."
+    },
+    {
+      "id": "m06-n06-e07",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "regression",
+        "documents"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Seule une modification du prompt peut provoquer une régression.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Seul un changement de modèle le peut, car un prompt ne modifie jamais le comportement.",
+          "correct": false,
+          "feedback": "Le prompt a au contraire un effet direct."
+        },
+        {
+          "id": "b",
+          "text": "Un document, un outil, un réglage ou un modèle modifié le peut aussi.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Une régression n'a pas de cause : elle est toujours due au hasard.",
+          "correct": false,
+          "feedback": "Le hasard joue, mais on cherche d'abord ce qui a changé."
+        }
+      ],
+      "explanation": "Exemple : quelqu'un ajoute un vieux guide dans la base de documents, et l'assistant cite des **tarifs périmés**. Aucun prompt n'a bougé. On note donc la version de chaque élément, et l'on relance les tests quand l'un d'eux change.",
+      "trap": "Le changement le plus dangereux est celui que personne ne considère comme un changement."
+    },
+    {
+      "id": "m06-n06-e08",
+      "type": "ordre",
+      "difficulty": 2,
+      "tags": [
+        "regression",
+        "pipeline"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Remets dans l'ordre une mise en service protégée par des tests.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Proposer une modification"
+        },
+        {
+          "id": "b",
+          "text": "Lancer automatiquement les tests"
+        },
+        {
+          "id": "c",
+          "text": "Lire les cas perdus et décider"
+        },
+        {
+          "id": "d",
+          "text": "Servir une petite part des utilisateurs"
+        },
+        {
+          "id": "e",
+          "text": "Généraliser si les mesures restent bonnes"
+        }
+      ],
+      "explanation": "Les tests automatiques ne **décident** pas seuls : ils arrêtent les problèmes évidents et préparent une lecture humaine. La petite part d'utilisateurs révèle ce que les tests n'ont pas prévu, avec peu de dégâts.",
+      "trap": "Garde la version précédente prête à revenir pendant toute la généralisation."
+    },
+    {
+      "id": "m06-n06-e09",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "regression",
+        "lenteur"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "La suite complète compte 2 000 cas, dure deux heures et coûte cher. L'équipe commence à la sauter « quand le changement est petit ».",
+      "question": "Quelle organisation garde la protection ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Interdire tout changement sans la suite complète, même pour une virgule",
+          "correct": false,
+          "feedback": "Elle sera contournée, comme aujourd'hui."
+        },
+        {
+          "id": "b",
+          "text": "Supprimer 1 900 cas au hasard, pour aller plus vite",
+          "correct": false,
+          "feedback": "On perdrait des cas graves sans le savoir."
+        },
+        {
+          "id": "c",
+          "text": "Faire confiance au jugement de chacun sur la taille du changement",
+          "correct": false,
+          "feedback": "Les petits changements causent aussi de grands problèmes."
+        },
+        {
+          "id": "d",
+          "text": "Une série courte à chaque changement, la suite complète chaque nuit",
+          "correct": true,
+          "feedback": "Oui : rapide au quotidien, complète régulièrement."
+        }
+      ],
+      "explanation": "La série courte contient les cas **bloquants** et quelques cas par catégorie : deux ou trois minutes. La suite complète tourne la nuit et avant toute mise en service importante. On peut aussi lancer les cas en parallèle, dans la limite du débit autorisé.",
+      "trap": "Un contrôle trop lent n'est pas plus sûr : il finit par ne plus être fait."
+    },
+    {
+      "id": "m06-n06-e10",
+      "type": "relier",
+      "difficulty": 3,
+      "tags": [
+        "regression",
+        "changements"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque changement au contrôle le plus pertinent.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Nouvelle version du guide interne",
+          "right": "Questions portant sur ce guide"
+        },
+        {
+          "id": "b",
+          "left": "Consigne de ton modifiée",
+          "right": "Notation du style et des faits"
+        },
+        {
+          "id": "c",
+          "left": "Nouveau modèle",
+          "right": "Suite complète, coût et latence compris"
+        },
+        {
+          "id": "d",
+          "left": "Outil d'envoi modifié",
+          "right": "Essai sur un compte fictif"
+        }
+      ],
+      "explanation": "On choisit d'après ce que le changement **peut toucher**. Attention aux effets de bord : modifier le ton peut supprimer des informations, donc on vérifie aussi les faits. Le changement de modèle est le plus large : il touche tout.",
+      "trap": "Commence par demander : « Qu'est-ce qui pourrait casser ailleurs ? »"
+    },
+    {
+      "id": "m06-n06-e11",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "regression",
+        "score"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un score identique avant et après un changement prouve que rien n'a changé.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Un score identique est impossible, car les réponses varient toujours.",
+          "correct": false,
+          "feedback": "C'est possible, et même fréquent."
+        },
+        {
+          "id": "b",
+          "text": "Un score identique prouve que le changement n'a pas été pris en compte.",
+          "correct": false,
+          "feedback": "Il a pu améliorer certains cas et en dégrader d'autres."
+        },
+        {
+          "id": "c",
+          "text": "Des cas gagnés peuvent compenser exactement des cas perdus.",
+          "correct": true
+        }
+      ],
+      "explanation": "80 sur 100 avant, 80 sur 100 après, avec 8 cas gagnés et 8 cas **perdus** : 16 cas sur 100 ont changé. On compare donc cas par cas. Le temps de réponse et le coût peuvent aussi avoir changé sans toucher au score.",
+      "trap": "Compare des listes de cas, pas seulement deux totaux."
+    }
+  ]
+}

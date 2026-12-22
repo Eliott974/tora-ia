@@ -1,0 +1,644 @@
+{
+  "id": "m06-n11",
+  "world": 6,
+  "number": 11,
+  "title": "Boss : Qualité",
+  "boss": true,
+  "card": {
+    "lines": [
+      "Critères et seuil fixés **avant**, résultat comparé à une **référence**.",
+      "Un total cache ses parties : regarde par catégorie, par gravité, par groupe.",
+      "Cas rares : précision et rappel, jamais l'exactitude seule.",
+      "Un juge automatique se **calibre** avec des humains.",
+      "Une trace explique un cas, un percentile montre les pires, un échantillon révèle les dérives.",
+      "Diagnostic : reproduire, isoler, corriger, ajouter un test."
+    ],
+    "example": "Devant un chiffre, trois questions : comparé à quoi ? mesuré sur qui ? qu'est-ce que je déciderais s'il était différent ?"
+  },
+  "exercises": [
+    {
+      "id": "m06-n11-e01",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "boss-qualite",
+        "lecture"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle conclusion ce tableau permet-il ?",
+      "artifact": {
+        "label": "Test sur les mêmes 200 cas",
+        "text": "Règles actuelles : 81 % ; erreurs graves : 0\nAssistant : 90 % ; erreurs graves : 4\nCritère fixé avant le test : « au moins 85 %, et aucune erreur grave »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "L'assistant est validé : 90 % dépasse les 85 % demandés",
+          "correct": false,
+          "feedback": "Le second critère n'est pas respecté."
+        },
+        {
+          "id": "b",
+          "text": "Les règles actuelles sont validées, car elles n'ont pas d'erreur grave",
+          "correct": false,
+          "feedback": "Elles n'atteignent pas 85 %."
+        },
+        {
+          "id": "c",
+          "text": "Le critère était trop strict, il faut le modifier et conclure",
+          "correct": false,
+          "feedback": "On ne change pas la cible après le tir."
+        },
+        {
+          "id": "d",
+          "text": "L'assistant est prometteur, mais pas encore acceptable",
+          "correct": true,
+          "feedback": "Oui : les quatre erreurs graves bloquent."
+        }
+      ],
+      "explanation": "Le critère écrit à l'avance évite un long débat. On étudie les **quatre** erreurs graves : même sujet ? même cause ? Une solution mixte est possible : l'assistant pour les cas simples, les règles ou une personne pour le sujet dangereux.",
+      "trap": "Un critère double (qualité moyenne et zéro erreur grave) protège contre les moyennes flatteuses."
+    },
+    {
+      "id": "m06-n11-e02",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "boss-qualite",
+        "precision"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un filtre signale 50 commentaires comme injurieux. 35 le sont vraiment. Le site en contenait 70 en tout. Quels sont sa précision et son rappel ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Précision 70 %, rappel 50 %",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Précision 50 %, rappel 70 %",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "Précision 70 %, rappel 100 %",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "Précision 71 %, rappel 35 %",
+          "correct": false
+        }
+      ],
+      "explanation": "Précision : 35 ÷ 50 = **70 %** des signalements sont justes. Rappel : 35 ÷ 70 = **50 %** des injures sont trouvées. La moitié reste donc en ligne. Selon le but, on abaisse le seuil et l'on fait relire davantage de signalements par une personne.",
+      "trap": "Pour vérifier, demande-toi à chaque fois : « 35 parmi quoi ? »"
+    },
+    {
+      "id": "m06-n11-e03",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "boss-qualite",
+        "juge"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un LLM-juge donne en moyenne 9,1 sur 10 aux réponses de ton assistant. Personne n'a encore comparé ses notes à celles d'une personne.",
+      "question": "Quel usage peux-tu faire de ce chiffre aujourd'hui ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "L'annoncer aux clients comme preuve de qualité",
+          "correct": false,
+          "feedback": "Rien ne montre que le juge note bien."
+        },
+        {
+          "id": "b",
+          "text": "Le jeter, car un modèle ne peut pas évaluer un texte",
+          "correct": false,
+          "feedback": "Il peut être utile, une fois vérifié."
+        },
+        {
+          "id": "c",
+          "text": "Aucun usage sérieux avant de le comparer à des notes humaines",
+          "correct": true,
+          "feedback": "Oui : on ignore encore ce que vaut ce 9,1."
+        },
+        {
+          "id": "d",
+          "text": "Le retenir en enlevant un point, par prudence",
+          "correct": false,
+          "feedback": "Un point choisi au hasard ne corrige rien."
+        }
+      ],
+      "explanation": "Peut-être que ce juge met 9 à tout. On lui donne quelques réponses **volontairement mauvaises** : s'il les note 8, sa note ne veut rien dire. Puis on compare une cinquantaine de notes avec celles de personnes compétentes.",
+      "trap": "Avant de croire un thermomètre, vérifie qu'il descend quand il fait froid."
+    },
+    {
+      "id": "m06-n11-e04",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "boss-qualite",
+        "protocole"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle ligne de ce protocole fausse la comparaison de deux versions ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Mêmes 120 cas pour les deux versions",
+          "error": false,
+          "feedback": "La comparaison est équitable."
+        },
+        {
+          "id": "b",
+          "text": "Trois essais par cas",
+          "error": false,
+          "feedback": "Le hasard est réduit."
+        },
+        {
+          "id": "c",
+          "text": "Exemples du prompt de la version B tirés de ces 120 cas",
+          "error": true,
+          "feedback": "B a déjà vu une partie des réponses."
+        },
+        {
+          "id": "d",
+          "text": "Lecture des cas gagnés et perdus",
+          "error": false,
+          "feedback": "On comprendra la différence."
+        }
+      ],
+      "explanation": "La version B profite d'une **contamination**. Son avantage peut disparaître devant de nouvelles questions. On tire ses exemples d'une autre liste, puis on recommence. La fuite est souvent involontaire : on prend les exemples là où l'on a de bons cas, c'est-à-dire dans les tests.",
+      "trap": "Range les exemples et les tests dans deux fichiers séparés, dès le premier jour."
+    },
+    {
+      "id": "m06-n11-e05",
+      "type": "relier",
+      "difficulty": 3,
+      "tags": [
+        "boss-qualite",
+        "outils"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque question à l'outil qui y répond le mieux.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Pourquoi cette demande a-t-elle échoué ?",
+          "right": "Une trace"
+        },
+        {
+          "id": "b",
+          "left": "Combien de temps attendent les moins chanceux ?",
+          "right": "Un percentile élevé"
+        },
+        {
+          "id": "c",
+          "left": "La nouvelle version a-t-elle cassé quelque chose ?",
+          "right": "Une suite de régression"
+        },
+        {
+          "id": "d",
+          "left": "Les demandes ont-elles changé de nature ?",
+          "right": "Un échantillon de la production"
+        }
+      ],
+      "explanation": "Chaque outil éclaire une partie du système. Avoir les quatre, même **modestes**, vaut mieux qu'un seul très perfectionné. Une petite équipe peut commencer avec un tableau de 50 cas, un journal bien rempli et une heure de lecture par semaine.",
+      "trap": "Choisir l'outil avant la question conduit à de beaux graphiques que personne n'utilise."
+    },
+    {
+      "id": "m06-n11-e06",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "boss-qualite",
+        "versions"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un service d'aide aux voyageurs doit choisir une version. Laquelle recommander ?",
+      "a": {
+        "label": "Version A",
+        "text": "87 % de réussite, p95 à 4 s, 2 centimes par demande, aucune erreur sur les correspondances de train."
+      },
+      "b": {
+        "label": "Version B",
+        "text": "89 % de réussite, p95 à 19 s, 6 centimes par demande, trois erreurs sur les correspondances."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car deux points ne compensent ni l'attente ni les correspondances manquées",
+          "correct": true,
+          "feedback": "Oui : on juge l'ensemble des critères."
+        },
+        {
+          "id": "b",
+          "text": "B, car la réussite est le seul critère qui compte vraiment",
+          "correct": false,
+          "feedback": "Une demande sur vingt attend 19 s ou plus, et une correspondance fausse fait rater un train."
+        },
+        {
+          "id": "c",
+          "text": "B, car un prix plus élevé indique un meilleur modèle",
+          "correct": false,
+          "feedback": "Le prix n'est pas une preuve."
+        },
+        {
+          "id": "d",
+          "text": "A, car la moins chère est toujours préférable",
+          "correct": false,
+          "feedback": "Elle est choisie ici pour plusieurs raisons à la fois."
+        }
+      ],
+      "explanation": "On pose les critères côte à côte : qualité, **gravité** des erreurs, attente, coût. Sur un quai de gare, une attente de 19 secondes pour une demande sur vingt et une correspondance fausse pèsent très lourd. Pour un rapport écrit la nuit, l'attente de B n'aurait aucune importance.",
+      "trap": "Il n'existe pas de meilleure version en général, seulement une meilleure version pour cet usage."
+    },
+    {
+      "id": "m06-n11-e07",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "boss-qualite",
+        "moyenne"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Deux services qui ont la même latence moyenne offrent la même expérience.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "La moyenne n'a aucun rapport avec l'expérience et ne doit jamais être calculée.",
+          "correct": false,
+          "feedback": "Elle donne une idée, incomplète."
+        },
+        {
+          "id": "b",
+          "text": "Oui, à condition que les deux services utilisent exactement le même modèle.",
+          "correct": false,
+          "feedback": "Deux répartitions différentes restent possibles."
+        },
+        {
+          "id": "c",
+          "text": "L'un peut être régulier, l'autre très rapide avec quelques attentes énormes.",
+          "correct": true
+        }
+      ],
+      "explanation": "Service 1 : toujours 3 s. Service 2 : 1 s le plus souvent, et 21 s une fois sur dix. Les deux ont une moyenne de **3 s**. Mais le p95 vaut 3 s pour le premier et 21 s pour le second : il fait apparaître la différence que la moyenne efface.",
+      "trap": "Demande toujours à voir la dispersion, pas seulement le centre."
+    },
+    {
+      "id": "m06-n11-e08",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "boss-qualite",
+        "signal"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Après une mise à jour, le taux de réussite des tests est inchangé. Mais le nombre de messages par conversation passe de 3 à 7.",
+      "question": "Quelle hypothèse vérifier en premier ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Les utilisateurs apprécient tellement l'assistant qu'ils discutent",
+          "correct": false,
+          "feedback": "Possible, mais ils venaient chercher une information."
+        },
+        {
+          "id": "b",
+          "text": "Les réponses obligent à reposer la question",
+          "correct": true,
+          "feedback": "Oui : on lit quelques conversations d'avant et d'après."
+        },
+        {
+          "id": "c",
+          "text": "Le compteur de messages est en panne",
+          "correct": false,
+          "feedback": "Le changement coïncide avec la mise à jour."
+        },
+        {
+          "id": "d",
+          "text": "Les tests sont faux et doivent être supprimés",
+          "correct": false,
+          "feedback": "Ils mesurent sans doute une seule question à la fois."
+        }
+      ],
+      "explanation": "Les tests vérifient des questions **isolées**, alors que la gêne apparaît dans l'échange. Peut-être que l'assistant pose trop de questions, ou oublie ce qui a été dit. On lit une dizaine de conversations, puis on ajoute des tests de dialogue complet.",
+      "trap": "Un même chiffre peut signifier plaisir ou frustration : va lire."
+    },
+    {
+      "id": "m06-n11-e09",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "boss-qualite",
+        "avant-service"
+      ],
+      "multiple": true,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Que faut-il avoir avant de mettre en service un assistant public ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un jeu de tests avec des cas bloquants",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Un moyen de retrouver la trace d'une réponse",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Une version précédente ou un arrêt rapide en cas de problème",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Un score de 100 % sur tous les cas imaginables",
+          "correct": false,
+          "feedback": "Inatteignable : on attendrait toujours."
+        },
+        {
+          "id": "e",
+          "text": "Un modèle classé premier dans les comparatifs publics",
+          "correct": false,
+          "feedback": "Utile pour choisir quoi essayer, pas pour lancer."
+        }
+      ],
+      "explanation": "Ces trois éléments répondent à : est-ce assez bon ? que s'est-il passé ? comment **s'arrêter** ? Ils demandent peu de temps au départ. Les ajouter pendant une crise est bien plus difficile, et parfois trop tard pour comprendre.",
+      "trap": "La mise en service n'est pas la fin de l'évaluation, c'est le début de la plus instructive."
+    },
+    {
+      "id": "m06-n11-e10",
+      "type": "diagnostic",
+      "difficulty": 4,
+      "tags": [
+        "boss-qualite",
+        "alerte"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle est la cause la plus probable ?",
+      "artifact": {
+        "label": "Journal du mardi",
+        "text": "09:00  version du prompt : 14 ; modèle : M-2 ; réussite : 91 %\n12:00  version du prompt : 14 ; modèle : M-2 ; réussite : 90 %\n12:30  index des documents reconstruit (412 documents au lieu de 1 180)\n13:00  version du prompt : 14 ; modèle : M-2 ; réussite : 58 %"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Le prompt 14 est mauvais",
+          "correct": false,
+          "feedback": "Il donnait 91 % le matin même."
+        },
+        {
+          "id": "b",
+          "text": "Le modèle M-2 s'est dégradé à l'heure du déjeuner",
+          "correct": false,
+          "feedback": "Un changement au même moment l'explique bien mieux."
+        },
+        {
+          "id": "c",
+          "text": "La reconstruction de l'index a perdu des documents",
+          "correct": true,
+          "feedback": "Oui : près des deux tiers ont disparu juste avant la chute."
+        },
+        {
+          "id": "d",
+          "text": "Les utilisateurs de l'après-midi posent des questions plus difficiles",
+          "correct": false,
+          "feedback": "Une chute de 32 points en une heure serait surprenante."
+        }
+      ],
+      "explanation": "Le prompt et le modèle sont **restés identiques** : ils sont écartés. On revient à l'ancien index, puis on cherche pourquoi 768 documents manquent. Le bon garde-fou : refuser automatiquement de publier un index qui a perdu plus de 5 % de ses documents.",
+      "trap": "Une chute brutale a presque toujours une cause datée : aligne la courbe et la liste des changements."
+    },
+    {
+      "id": "m06-n11-e11",
+      "type": "ordre",
+      "difficulty": 3,
+      "tags": [
+        "boss-qualite",
+        "evaluation"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un nouveau modèle est disponible. Remets les étapes dans l'ordre.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Lancer la suite de tests sur l'ancien et le nouveau modèle"
+        },
+        {
+          "id": "b",
+          "text": "Examiner les cas perdus et les cas bloquants"
+        },
+        {
+          "id": "c",
+          "text": "Adapter le prompt si nécessaire, puis tester de nouveau"
+        },
+        {
+          "id": "d",
+          "text": "Exposer une petite part des utilisateurs"
+        },
+        {
+          "id": "e",
+          "text": "Généraliser et garder l'ancien prêt pendant un temps"
+        }
+      ],
+      "explanation": "L'adaptation vient après la **première mesure** : on sait alors ce qui doit être adapté. On reteste ensuite, car corriger pour le nouveau modèle peut casser autre chose. Le retour en arrière reste possible jusqu'à ce que les mesures réelles soient stables.",
+      "trap": "Modifier le prompt en même temps que le modèle, dès le départ, mélange deux causes."
+    },
+    {
+      "id": "m06-n11-e12",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "boss-qualite",
+        "cout-reussite"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un traitement coûte 2 centimes par essai et réussit 4 fois sur 5. Chaque échec est repris par une personne, pour 1 €. Quel est le coût moyen par demande ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 2 centimes",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 2,5 centimes",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 22 centimes",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 1,02 €",
+          "correct": false
+        }
+      ],
+      "explanation": "2 centimes, plus 1 échec sur 5 × 100 centimes = 20 centimes : **22 centimes** au total. La reprise humaine représente l'essentiel du coût. Un modèle deux fois plus cher (4 centimes) mais réussissant 9 fois sur 10 coûterait 4 + 10 = 14 centimes.",
+      "trap": "Avant de discuter du prix des tokens, calcule le prix des échecs."
+    },
+    {
+      "id": "m06-n11-e13",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "boss-qualite",
+        "echantillon"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un échantillon de 200 demandes signalées par des utilisateurs mécontents permet d'estimer le taux d'erreur général.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Il contient surtout des échecs, et donnerait un taux bien trop élevé.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Il est trop petit : il faudrait lire toutes les demandes sans exception.",
+          "correct": false,
+          "feedback": "200 demandes tirées au hasard donneraient une bonne estimation."
+        },
+        {
+          "id": "c",
+          "text": "Il n'apprend rien, car les utilisateurs mécontents ont rarement raison.",
+          "correct": false,
+          "feedback": "Leurs cas sont très utiles pour trouver les défauts."
+        }
+      ],
+      "explanation": "Cet échantillon répond à « **comment** se trompe-t-on ? », pas à « **combien** de fois ? ». Pour le taux, on tire au hasard. Les deux lectures se complètent, à condition de ne jamais mélanger leurs chiffres.",
+      "trap": "La façon de choisir les cas décide de la question à laquelle on peut répondre."
+    },
+    {
+      "id": "m06-n11-e14",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "boss-qualite",
+        "pression"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Lancement prévu demain. Le test montre une erreur grave sur 100 cas : l'assistant invente un numéro d'urgence. Le chef de projet propose de lancer et de corriger la semaine prochaine.",
+      "question": "Quelle proposition est à la fois responsable et constructive ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Accepter : une erreur sur 100 est un excellent résultat",
+          "correct": false,
+          "feedback": "Un faux numéro d'urgence peut coûter une vie."
+        },
+        {
+          "id": "b",
+          "text": "Refuser tout lancement avant d'avoir testé 100 000 cas",
+          "correct": false,
+          "feedback": "On remplace un problème précis par une attente sans fin."
+        },
+        {
+          "id": "c",
+          "text": "Lancer, en ajoutant « les informations peuvent être fausses »",
+          "correct": false,
+          "feedback": "L'avertissement n'aide pas une personne en danger."
+        },
+        {
+          "id": "d",
+          "text": "Lancer sans ce sujet : le numéro vient d'un texte fixe, vérifié",
+          "correct": true,
+          "feedback": "Oui : le risque est retiré, le reste peut avancer."
+        }
+      ],
+      "explanation": "On **réduit le périmètre** au lieu de choisir entre tout et rien. Les demandes d'urgence sont détectées et reçoivent un message fixe, écrit et vérifié par des personnes. On teste ce chemin aujourd'hui, avec de nombreuses formulations. S'il laisse passer une seule urgence, on reporte le lancement.",
+      "trap": "Face à la pression, propose une version plus petite plutôt qu'une version plus risquée."
+    },
+    {
+      "id": "m06-n11-e15",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "boss-qualite",
+        "synthese"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète la synthèse du monde 6.",
+      "text": "Je décide des {{a}} avant de mesurer. Je lis le détail par {{b}}, je suis le temps d'attente avec un {{c}}, et chaque erreur réelle devient un {{d}}.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "critères",
+            "résultats",
+            "graphiques"
+          ],
+          "answer": "critères"
+        },
+        {
+          "id": "b",
+          "options": [
+            "catégorie",
+            "date de création",
+            "longueur"
+          ],
+          "answer": "catégorie"
+        },
+        {
+          "id": "c",
+          "options": [
+            "percentile",
+            "score moyen",
+            "total mensuel"
+          ],
+          "answer": "percentile"
+        },
+        {
+          "id": "d",
+          "options": [
+            "cas de test",
+            "exemple du prompt",
+            "motif de changer de modèle"
+          ],
+          "answer": "cas de test"
+        }
+      ],
+      "explanation": "Tu peux maintenant répondre à la question la plus importante d'un projet d'IA : « **Comment savez-vous que ça marche ?** » Peu d'équipes ont une réponse précise. Celles qui en ont une progressent plus vite, car chaque changement leur apprend quelque chose.",
+      "trap": "Une réponse honnête peut être « nous ne le savons pas encore » : c'est le meilleur point de départ."
+    }
+  ]
+}
