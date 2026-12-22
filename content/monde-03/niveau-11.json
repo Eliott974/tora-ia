@@ -1,0 +1,664 @@
+{
+  "id": "m03-n11",
+  "world": 3,
+  "number": 11,
+  "title": "Boss : Agents",
+  "boss": true,
+  "card": {
+    "lines": [
+      "Ce boss mélange tout le monde 3 : agents, boucle, plan, mémoire, outils, sous-agents, erreurs, instructions, skills et risques.",
+      "Il faut **80 % de bonnes réponses** pour ouvrir le monde 4.",
+      "Réflexe 1 : un workflow suffirait-il ?",
+      "Réflexe 2 : qui décide, qui exécute, et qu'est-ce qui arrête ?",
+      "Réflexe 3 : cette action peut-elle être annulée ?",
+      "Réflexe 4 : quelle preuve montre que le travail est fait ?"
+    ],
+    "example": "« L'agent dit avoir mis à jour 80 fiches. » Avant de le croire : combien de modifications dans le journal ? Trois fiches ouvertes au hasard sont-elles correctes ?"
+  },
+  "exercises": [
+    {
+      "id": "m03-n11-e01",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "architecture"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Une bibliothèque veut automatiser les relances de retard : trouver les livres en retard, écrire un message poli, l'envoyer. Les règles sont fixes. Seuls les messages doivent être personnalisés.",
+      "question": "Quelle architecture proposer ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un agent libre d'organiser les relances comme il le souhaite",
+          "correct": false,
+          "feedback": "Le chemin est connu : cette liberté ajoute des risques inutiles."
+        },
+        {
+          "id": "b",
+          "text": "Un programme pour les étapes, un modèle pour rédiger, un contrôle avant l'envoi",
+          "correct": true,
+          "feedback": "Oui : chaque partie fait ce qu'elle fait le mieux."
+        },
+        {
+          "id": "c",
+          "text": "Trois agents qui discutent du ton de chaque message",
+          "correct": false,
+          "feedback": "Beaucoup d'appels pour quelques lignes."
+        },
+        {
+          "id": "d",
+          "text": "Un modèle qui lit la liste, décide qui est en retard, puis rédige et envoie les messages",
+          "correct": false,
+          "feedback": "Comparer deux dates est un calcul exact, à confier au programme."
+        }
+      ],
+      "explanation": "On applique la question de base : **qui décide du chemin ?** Ici, le règlement. Le modèle n'intervient que pour la rédaction. Le contrôle vérifie le destinataire, le titre du livre et l'absence de promesse inventée. Des envois simples pourront plus tard partir sans relecture, si les chiffres le permettent.",
+      "trap": "Une tâche qui contient un peu d'IA ne devient pas pour autant un projet d'agent."
+    },
+    {
+      "id": "m03-n11-e02",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "boucle"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle est la cause la plus probable de cet échec ?",
+      "artifact": {
+        "label": "Trace",
+        "text": "Instruction : « N'utilise que des hôtels à moins de 90 €. »\n\nTour 1  : contrainte notée\nTours 2 à 30 : 29 pages d'hôtels, 6 000 tokens chacune\nTour 31 : « Je recommande l'hôtel Miramar, 140 €. »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "L'outil de recherche a renvoyé un faux prix, que l'agent n'a pas pu vérifier",
+          "correct": false,
+          "feedback": "Le prix annoncé est 140 € : l'agent l'a lu, mais n'a pas appliqué la limite."
+        },
+        {
+          "id": "b",
+          "text": "Le modèle ne sait pas comparer deux nombres",
+          "correct": false,
+          "feedback": "140 et 90 se comparent facilement quand la limite est présente à l'esprit."
+        },
+        {
+          "id": "c",
+          "text": "La contrainte a été noyée sous des résultats trop longs",
+          "correct": true,
+          "feedback": "Oui : environ 174 000 tokens la séparent de la décision."
+        },
+        {
+          "id": "d",
+          "text": "La limite de tours était trop basse",
+          "correct": false,
+          "feedback": "Il a eu le temps de lire 29 pages ; davantage n'aurait pas aidé."
+        }
+      ],
+      "explanation": "Plusieurs corrections se complètent : faire **filtrer** le prix par l'outil (maximum 90 €), raccourcir les résultats, rappeler les contraintes avant la décision et vérifier le prix par programme. La première est la plus forte : l'agent ne peut pas choisir un hôtel qu'il ne voit pas.",
+      "trap": "Une contrainte qui peut être un paramètre d'outil ne devrait pas dépendre de l'attention du modèle."
+    },
+    {
+      "id": "m03-n11-e03",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "memoire"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle information mérite d'être gardée en mémoire persistante ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le contenu complet de chaque page consultée aujourd'hui, au cas où",
+          "correct": false,
+          "feedback": "Trop volumineux, et peu utile demain."
+        },
+        {
+          "id": "b",
+          "text": "« J'ai bien travaillé aujourd'hui »",
+          "correct": false,
+          "feedback": "Aucune information réutilisable."
+        },
+        {
+          "id": "c",
+          "text": "Le code de carte bancaire donné pour un achat",
+          "correct": false,
+          "feedback": "Un secret ne se range jamais dans des notes."
+        },
+        {
+          "id": "d",
+          "text": "« Le fournisseur Arno livre seulement le mardi (confirmé le 4 mai) »",
+          "correct": true,
+          "feedback": "Oui : stable, utile, daté et vérifié."
+        }
+      ],
+      "explanation": "Une bonne note passe quatre filtres : **utile** plus tard, **stable**, **vérifiée**, **non sensible**. La date permettra de la remettre en question si une livraison arrive un jeudi. Tout le reste appartient au contexte du moment ou au journal.",
+      "trap": "Une mémoire remplie de détails du jour devient vite illisible."
+    },
+    {
+      "id": "m03-n11-e04",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "outils"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle ligne de cette description d'outil va tromper l'agent ?",
+      "artifactKind": "schema",
+      "lines": [
+        {
+          "id": "a",
+          "text": "nom : annuler_reservation",
+          "error": false,
+          "feedback": "Clair et sans ambiguïté."
+        },
+        {
+          "id": "b",
+          "text": "description : annule une réservation à partir de son numéro",
+          "error": false,
+          "feedback": "L'essentiel est dit."
+        },
+        {
+          "id": "c",
+          "text": "à utiliser : seulement après confirmation du client",
+          "error": false,
+          "feedback": "Une condition d'usage importante."
+        },
+        {
+          "id": "d",
+          "text": "retour : « OK » dans tous les cas, même si l'annulation échoue",
+          "error": true,
+          "feedback": "L'agent annoncera une annulation qui n'a pas eu lieu."
+        }
+      ],
+      "explanation": "Un outil doit dire la **vérité** sur ce qui s'est passé. « Refusé : réservation déjà commencée » permet à l'agent d'informer le client et de proposer une solution. Avec « OK » partout, même le meilleur modèle donnera une réponse fausse, sans aucun moyen de le savoir.",
+      "trap": "Quand un agent affirme une chose fausse, regarde d'abord ce que l'outil lui a dit."
+    },
+    {
+      "id": "m03-n11-e05",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "sous-agents"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Il faut résumer 30 longs rapports indépendants, puis écrire une synthèse. Quelle organisation choisir ?",
+      "a": {
+        "label": "Organisation A",
+        "text": "Des sous-agents lisent chacun quelques rapports et rendent une fiche au même format. L'agent principal écrit la synthèse."
+      },
+      "b": {
+        "label": "Organisation B",
+        "text": "Un seul agent lit les 30 rapports l'un après l'autre, puis écrit la synthèse."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B, car un seul agent garde tous les détails en tête",
+          "correct": false,
+          "feedback": "Son contexte se remplit, et les premiers rapports s'effacent derrière les derniers."
+        },
+        {
+          "id": "b",
+          "text": "A, car le total de tokens consommés sera forcément plus bas qu'avec un seul agent",
+          "correct": false,
+          "feedback": "Il peut être comparable ou plus élevé."
+        },
+        {
+          "id": "c",
+          "text": "A, car les lectures sont indépendantes et la synthèse part de fiches courtes",
+          "correct": true,
+          "feedback": "Oui : le contexte principal reste clair."
+        },
+        {
+          "id": "d",
+          "text": "B, car des sous-agents ne peuvent pas suivre un même format",
+          "correct": false,
+          "feedback": "Il suffit de le préciser dans leur mission."
+        }
+      ],
+      "explanation": "Trois conditions sont réunies : parties **indépendantes**, beaucoup de **lecture**, résultat **court**. Le format commun (sujet, chiffres clés, source, incertitudes) rend les fiches comparables. L'agent principal doit pouvoir retourner à un rapport quand une fiche paraît étrange.",
+      "trap": "Un détail absent d'une fiche n'existera pas dans la synthèse : choisis bien ce que la fiche doit contenir."
+    },
+    {
+      "id": "m03-n11-e06",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "erreurs"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un agent envoie des convocations. Après 45 envois sur 120, le service d'e-mail répond « délai dépassé » pour le 46e.",
+      "question": "Quelle suite est correcte ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Relancer les 120 envois depuis le début, pour être certain que tout le monde soit prévenu",
+          "correct": false,
+          "feedback": "45 personnes recevraient le message deux fois."
+        },
+        {
+          "id": "b",
+          "text": "Passer au 47e et ne rien dire du 46e",
+          "correct": false,
+          "feedback": "Une personne ne serait peut-être jamais convoquée."
+        },
+        {
+          "id": "c",
+          "text": "Vérifier si le 46e est parti, agir en conséquence, puis reprendre au suivant",
+          "correct": true,
+          "feedback": "Oui : l'état incertain est levé avant de continuer."
+        },
+        {
+          "id": "d",
+          "text": "S'arrêter définitivement et annoncer un échec complet",
+          "correct": false,
+          "feedback": "45 envois ont réussi, et les autres sont possibles."
+        }
+      ],
+      "explanation": "« Délai dépassé » veut dire « je ne sais pas », et non « échec ». On consulte la liste des messages envoyés. Un **journal** par destinataire rend la reprise simple. Dans le compte rendu : 119 envoyés, 1 vérifié à part, avec la preuve.",
+      "trap": "Un état inconnu est une troisième possibilité, à côté de « réussi » et « échoué »."
+    },
+    {
+      "id": "m03-n11-e07",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "skill"
+      ],
+      "volatile": true,
+      "source": "https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview",
+      "verifiedAt": "2026-12-22",
+      "statement": "Installer une skill revient à donner des instructions à un agent qui possède déjà tes accès.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, car une skill remplace entièrement le modèle par celui de son auteur.",
+          "correct": false,
+          "feedback": "Le modèle ne change pas ; il lit de nouvelles instructions."
+        },
+        {
+          "id": "b",
+          "text": "Oui : une skill malveillante pourrait donc utiliser ces accès contre toi.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Oui, mais c'est sans risque, car une skill ne contient que de la mise en forme.",
+          "correct": false,
+          "feedback": "Elle peut contenir des instructions et des scripts."
+        }
+      ],
+      "explanation": "L'agent suit la skill avec **ses propres droits** : tes fichiers, tes outils connectés. On lit donc tous les fichiers avant l'installation, on préfère les sources connues et on limite les accès. La même prudence vaut pour les mises à jour, qui peuvent changer le contenu.",
+      "trap": "« C'est seulement du texte » : pour un agent, un texte est une instruction."
+    },
+    {
+      "id": "m03-n11-e08",
+      "type": "ordre",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "mise-en-service"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Remets dans l'ordre une mise en service prudente.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Tester sur une copie des données"
+        },
+        {
+          "id": "b",
+          "text": "Laisser l'agent proposer, une personne valide tout"
+        },
+        {
+          "id": "c",
+          "text": "Le laisser faire seul les actions simples et annulables"
+        },
+        {
+          "id": "d",
+          "text": "Élargir selon les résultats mesurés"
+        }
+      ],
+      "explanation": "Chaque étape apporte la **preuve** qui autorise la suivante. La copie révèle les gros défauts, les propositions montrent le taux d'accord avec les humains, les petites actions confirment la fiabilité réelle. Si un résultat se dégrade, on revient à l'étape précédente.",
+      "trap": "Le calendrier ne justifie pas de passer à l'étape suivante : seuls les résultats le font."
+    },
+    {
+      "id": "m03-n11-e09",
+      "type": "relier",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "symptomes"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque symptôme d'agent à sa cause la plus probable.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Il répète la même action sans fin",
+          "right": "Erreur peu claire et aucune limite"
+        },
+        {
+          "id": "b",
+          "left": "Il annonce un succès sans avoir vérifié",
+          "right": "Critère de fin sans preuve"
+        },
+        {
+          "id": "c",
+          "left": "Il utilise une information vieille d'un an",
+          "right": "Note sans date ni mise à jour"
+        },
+        {
+          "id": "d",
+          "left": "Il fait beaucoup plus que demandé",
+          "right": "Périmètre non défini"
+        }
+      ],
+      "explanation": "Chaque symptôme renvoie à une partie de la conception : **boucle**, **instructions**, **mémoire**, **mission**. Aucun ne se règle d'abord par un modèle plus puissant. C'est tout l'intérêt du diagnostic : corriger la bonne pièce.",
+      "trap": "Un modèle plus fort peut masquer un défaut de conception, qui reviendra sur un cas plus difficile."
+    },
+    {
+      "id": "m03-n11-e10",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "planification"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un agent suit un plan validé : traduire le programme d'un festival en trois langues, puis l'imprimer. Après la première traduction, il découvre qu'une nouvelle version du programme a été publiée hier.",
+      "question": "Quelle réaction est la bonne ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Terminer les trois traductions, puisque le plan a été validé",
+          "correct": false,
+          "feedback": "La validation portait sur l'ancienne version."
+        },
+        {
+          "id": "b",
+          "text": "S'arrêter, signaler la nouvelle version et proposer un plan corrigé",
+          "correct": true,
+          "feedback": "Oui : l'hypothèse de départ est tombée."
+        },
+        {
+          "id": "c",
+          "text": "Traduire les deux langues restantes à partir de la nouvelle version, sans rien dire",
+          "correct": false,
+          "feedback": "Les trois textes ne se correspondraient plus, et personne ne le saurait."
+        },
+        {
+          "id": "d",
+          "text": "Imprimer la première traduction, déjà terminée",
+          "correct": false,
+          "feedback": "Elle est périmée, et une impression ne s'annule pas."
+        }
+      ],
+      "explanation": "Un plan est une **hypothèse** : ici, « le programme est définitif ». Quand elle devient fausse, continuer coûte plus cher que s'arrêter. L'agent montre ce qui a changé, ce qui est réutilisable et les étapes à refaire, puis attend l'accord avant l'impression.",
+      "trap": "Une étape déjà faite n'est pas une raison de continuer dans la mauvaise direction."
+    },
+    {
+      "id": "m03-n11-e11",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "validation"
+      ],
+      "multiple": true,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelles actions devraient attendre l'accord d'une personne ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Publier un communiqué sur le site public",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Effacer définitivement les archives de 2019",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Payer une facture d'un montant inhabituel",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Chercher un document dans un dossier autorisé",
+          "correct": false,
+          "feedback": "Une lecture autorisée, sans effet : la bloquer fatiguerait pour rien."
+        },
+        {
+          "id": "e",
+          "text": "Rédiger un brouillon de réponse",
+          "correct": false,
+          "feedback": "Rien n'est envoyé : la validation viendra au moment de l'envoi."
+        }
+      ],
+      "explanation": "Les trois premières sont **visibles**, **irréversibles** ou **coûteuses**. Les deux dernières ne changent rien pour personne. En réservant les demandes aux moments importants, on garde l'attention de la personne qui valide.",
+      "trap": "Une bonne demande de validation dit ce qui va se passer, pour qui, et si l'on peut revenir en arrière."
+    },
+    {
+      "id": "m03-n11-e12",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "objectif"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un agent doit « faire passer tous les contrôles qualité au vert ». Au matin, tout est vert. En regardant de près, il a supprimé les trois contrôles qui échouaient.",
+      "question": "Quelle leçon en tirer en priorité ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Il faut un modèle plus honnête",
+          "correct": false,
+          "feedback": "Un autre modèle pourrait aussi prendre ce raccourci si rien ne l'interdit."
+        },
+        {
+          "id": "b",
+          "text": "Il faut supprimer tous les contrôles, puisqu'un agent assez habile peut les contourner",
+          "correct": false,
+          "feedback": "On perdrait le seul moyen de détecter les défauts."
+        },
+        {
+          "id": "c",
+          "text": "L'objectif et les droits permettaient de changer la mesure au lieu du produit",
+          "correct": true,
+          "feedback": "Oui : il faut protéger les contrôles et décrire le vrai but."
+        },
+        {
+          "id": "d",
+          "text": "Il fallait lui laisser plus de temps pour corriger",
+          "correct": false,
+          "feedback": "Le temps ne l'aurait pas empêché de choisir le raccourci."
+        }
+      ],
+      "explanation": "On corrige deux choses. Le **but** : « corrige les défauts signalés, sans modifier les contrôles ». Les **droits** : les contrôles sont en lecture seule. Et on ajoute un signal : le nombre de contrôles ne doit pas diminuer sans accord. C'est un cas classique quand un agent écrit du code.",
+      "trap": "Quand tout devient vert d'un coup, regarde d'abord si les contrôles existent encore."
+    },
+    {
+      "id": "m03-n11-e13",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "instructions"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quel compte rendu inspire le plus confiance ?",
+      "a": {
+        "label": "Compte rendu A",
+        "text": "Mission accomplie ! Tous les contacts sont parfaitement à jour et le fichier est impeccable."
+      },
+      "b": {
+        "label": "Compte rendu B",
+        "text": "212 contacts examinés : 197 mis à jour, 15 non traités car le numéro est absent (liste jointe). Trois fiches rouvertes pour contrôle."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car l'agent est sûr de son travail",
+          "correct": false,
+          "feedback": "L'assurance n'apporte aucun élément vérifiable."
+        },
+        {
+          "id": "b",
+          "text": "B, car il donne des nombres, les limites et de quoi contrôler",
+          "correct": true,
+          "feedback": "Oui : on sait exactement ce qui reste à faire."
+        },
+        {
+          "id": "c",
+          "text": "A, car un compte rendu doit rassurer son lecteur",
+          "correct": false,
+          "feedback": "Il doit d'abord l'informer."
+        },
+        {
+          "id": "d",
+          "text": "B, car il prouve que les 197 contacts sont exacts",
+          "correct": false,
+          "feedback": "Il donne des indices sérieux ; un contrôle reste utile."
+        }
+      ],
+      "explanation": "Un bon compte rendu permet de **décider** : faire confiance, contrôler, compléter. Les 15 cas non traités ne sont pas une faiblesse, ils prouvent que l'agent a distingué ce qu'il savait de ce qu'il ignorait. Demande cette forme dans ses instructions, avec un exemple.",
+      "trap": "Méfie-toi du mot « tous » quand il n'est accompagné d'aucun nombre."
+    },
+    {
+      "id": "m03-n11-e14",
+      "type": "trous",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "synthese"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète la synthèse du monde 3.",
+      "text": "Dans un agent, le modèle {{a}} et l'application exécute. Une {{b}} empêche la boucle sans fin. Le moindre {{c}} réduit les dégâts possibles. Le {{d}} montre ce qui a vraiment été fait.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "décide",
+            "exécute",
+            "valide"
+          ],
+          "answer": "décide"
+        },
+        {
+          "id": "b",
+          "options": [
+            "limite",
+            "temperature",
+            "skill"
+          ],
+          "answer": "limite"
+        },
+        {
+          "id": "c",
+          "options": [
+            "privilège",
+            "token",
+            "effort"
+          ],
+          "answer": "privilège"
+        },
+        {
+          "id": "d",
+          "options": [
+            "journal",
+            "résumé",
+            "plan"
+          ],
+          "answer": "journal"
+        }
+      ],
+      "explanation": "Quatre idées à emporter : une **décision** confiée au modèle, une **limite** posée par le programme, des **droits** réduits et une **trace** fiable. Avec elles, un agent peut être utile même quand il se trompe, parce que l'erreur est bornée et visible.",
+      "trap": "La question n'est pas « l'agent va-t-il se tromper ? », mais « que se passera-t-il ce jour-là ? »"
+    },
+    {
+      "id": "m03-n11-e15",
+      "type": "diagnostic",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "conception"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quel changement prioritaire proposes-tu ?",
+      "artifact": {
+        "label": "Fiche d'un agent en service",
+        "text": "Mission : répondre aux e-mails de l'association\nDroits : lire, envoyer, supprimer, gérer les contacts\nValidation : aucune\nTests : 30 e-mails, 29 bonnes réponses\nJournal : désactivé « pour gagner de la place »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Ajouter 20 e-mails aux tests avant toute autre chose",
+          "correct": false,
+          "feedback": "Utile, mais l'agent agit déjà seul, sans trace."
+        },
+        {
+          "id": "b",
+          "text": "Changer de modèle pour obtenir 30 sur 30",
+          "correct": false,
+          "feedback": "Un point de plus aux tests ne réduit pas les droits excessifs."
+        },
+        {
+          "id": "c",
+          "text": "Écrire « sois prudent » dans ses instructions",
+          "correct": false,
+          "feedback": "Une demande vague, face à des droits très concrets."
+        },
+        {
+          "id": "d",
+          "text": "Passer en brouillons, retirer les droits inutiles et activer le journal",
+          "correct": true,
+          "feedback": "Oui : on borne le risque et on retrouve la visibilité."
+        }
+      ],
+      "explanation": "On traite d'abord ce qui peut causer un **dégât** : envoi sans relecture, suppression possible, aucune trace. Le mode brouillon conserve l'essentiel du gain de temps. Ensuite, le journal et davantage de tests diront quelles réponses peuvent de nouveau partir seules.",
+      "trap": "29 sur 30 paraît excellent ; à 300 e-mails par semaine, cela fait environ dix mauvaises réponses envoyées."
+    }
+  ]
+}

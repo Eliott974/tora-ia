@@ -1,0 +1,480 @@
+{
+  "id": "m03-n02",
+  "world": 3,
+  "number": 2,
+  "title": "La boucle agentique",
+  "boss": false,
+  "card": {
+    "lines": [
+      "La boucle : le modèle **décide** d'une action, l'application l'**exécute**, le résultat est **ajouté au contexte**, et on recommence.",
+      "Le modèle n'exécute rien lui-même : il **demande** un appel d'outil, sous une forme que le programme sait lire.",
+      "À chaque tour, l'historique grandit : décisions, appels et résultats sont relus au tour suivant.",
+      "La boucle s'arrête quand le modèle répond sans demander d'outil, ou quand une **limite** est atteinte (tours, temps, budget).",
+      "Le modèle doit voir les échecs : une erreur renvoyée clairement lui permet de changer de méthode.",
+      "Sans limite extérieure, un agent bloqué peut répéter la même action très longtemps."
+    ],
+    "example": "Tour 1 : « chercher le client Moreau » → 2 résultats. Tour 2 : « ouvrir la fiche du Moreau de Lille » → adresse. Tour 3 : plus d'outil demandé, il rédige la réponse."
+  },
+  "exercises": [
+    {
+      "id": "m03-n02-e01",
+      "type": "ordre",
+      "difficulty": 2,
+      "tags": [
+        "boucle",
+        "etapes"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Remets dans l'ordre un tour de la boucle agentique.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Le modèle lit le but et l'historique"
+        },
+        {
+          "id": "b",
+          "text": "Il demande un appel d'outil"
+        },
+        {
+          "id": "c",
+          "text": "L'application exécute l'outil"
+        },
+        {
+          "id": "d",
+          "text": "Le résultat est ajouté au contexte"
+        },
+        {
+          "id": "e",
+          "text": "Le modèle lit ce résultat, puis décide de continuer ou de répondre"
+        }
+      ],
+      "explanation": "Le point clé est l'**aller-retour** : le modèle propose, l'application dispose. Entre la demande et l'exécution, le programme peut vérifier les droits, demander une confirmation ou refuser. C'est là que se placent les protections les plus solides.",
+      "trap": "Si tu imagines que le modèle « va lui-même » sur Internet, tu oublies le programme qui peut l'en empêcher."
+    },
+    {
+      "id": "m03-n02-e02",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "boucle",
+        "execution"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un agent « envoie un e-mail ». Qui effectue réellement l'envoi ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le modèle, grâce à une connexion ouverte pendant la génération",
+          "correct": false,
+          "feedback": "Il ne produit que du texte ou une demande structurée."
+        },
+        {
+          "id": "b",
+          "text": "Le fournisseur du modèle, à partir de l'adresse trouvée dans la réponse",
+          "correct": false,
+          "feedback": "Il ne le fait que si un tel service a été prévu et branché ; ce n'est pas le cas général."
+        },
+        {
+          "id": "c",
+          "text": "La personne, qui recopie toujours le message elle-même",
+          "correct": false,
+          "feedback": "Ce serait une aide à la rédaction, pas une action d'agent."
+        },
+        {
+          "id": "d",
+          "text": "L'application, qui reçoit la demande du modèle et l'exécute",
+          "correct": true,
+          "feedback": "Oui : c'est elle qui possède les droits et peut refuser."
+        }
+      ],
+      "explanation": "Le modèle écrit une demande du type « envoyer_email, destinataire, texte ». Le programme la reçoit et décide. Certains fournisseurs proposent aussi des outils exécutés chez eux, comme une recherche web, mais le principe reste le même : un **programme** exécute, jamais le modèle.",
+      "trap": "Une règle de sécurité écrite dans le prompt est une demande ; une règle écrite dans l'application est un verrou."
+    },
+    {
+      "id": "m03-n02-e03",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "boucle",
+        "blocage"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Que manque-t-il surtout à cet agent ?",
+      "artifact": {
+        "label": "Trace",
+        "text": "Tour 7  : lire_fichier(\"rapport.pdf\") → Erreur : fichier introuvable\nTour 8  : lire_fichier(\"rapport.pdf\") → Erreur : fichier introuvable\nTour 9  : lire_fichier(\"rapport.pdf\") → Erreur : fichier introuvable\n…\nTour 60 : lire_fichier(\"rapport.pdf\") → Erreur : fichier introuvable"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Un modèle plus rapide, pour que les 60 tours durent moins longtemps",
+          "correct": false,
+          "feedback": "Il se bloquerait simplement plus vite."
+        },
+        {
+          "id": "b",
+          "text": "Une limite et une réaction prévue quand la même action échoue plusieurs fois",
+          "correct": true,
+          "feedback": "Oui : le programme doit repérer la répétition et changer de voie."
+        },
+        {
+          "id": "c",
+          "text": "Un message d'erreur en majuscules, afin que le modèle le remarque",
+          "correct": false,
+          "feedback": "Le message est lu ; il ne propose simplement aucune suite."
+        },
+        {
+          "id": "d",
+          "text": "Une fenêtre de contexte plus grande, pour que les erreurs précédentes restent visibles",
+          "correct": false,
+          "feedback": "Elles sont visibles juste au-dessus."
+        }
+      ],
+      "explanation": "Soixante essais **identiques** ne peuvent pas donner un autre résultat. Le programme peut compter les répétitions et interrompre au bout de deux ou trois. L'outil peut aussi aider : « introuvable. Fichiers disponibles : rapport_mars.pdf ». L'agent a alors une piste.",
+      "trap": "Une limite de tours évite la catastrophe ; un bon message d'erreur évite d'en avoir besoin."
+    },
+    {
+      "id": "m03-n02-e04",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "boucle",
+        "contexte"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Au dixième tour, le modèle relit en général les échanges des neuf tours précédents.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Il ne relit que le dernier résultat, car les autres sont stockés dans ses paramètres.",
+          "correct": false,
+          "feedback": "Ses paramètres ne changent pas pendant l'utilisation."
+        },
+        {
+          "id": "b",
+          "text": "Il ne relit rien, car un agent garde une connexion permanente avec le modèle.",
+          "correct": false,
+          "feedback": "Chaque appel est indépendant : le contexte doit être fourni."
+        },
+        {
+          "id": "c",
+          "text": "Chaque appel repart du contexte, qui contient l'historique.",
+          "correct": true
+        }
+      ],
+      "explanation": "Le modèle n'a pas de souvenir entre deux appels. L'application lui **renvoie** donc l'historique, sauf ce qu'elle a résumé ou retiré. C'est pourquoi un résultat énorme reçu au tour 2 pèse encore au tour 20. Le cache de prompt réduit le coût de cette relecture sans la supprimer.",
+      "trap": "Un outil bavard se paie plusieurs fois : à l'arrivée, puis à chaque tour suivant."
+    },
+    {
+      "id": "m03-n02-e05",
+      "type": "estimation",
+      "difficulty": 4,
+      "tags": [
+        "boucle",
+        "tokens"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un agent part de 2 000 tokens de contexte et en ajoute 1 000 à chaque tour. Combien de tokens d'entrée sont lus au total sur 10 appels, sans cache ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 12 000",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 20 000",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 30 000",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 65 000",
+          "correct": true
+        }
+      ],
+      "explanation": "Les appels lisent 2 000, 3 000, 4 000… jusqu'à 11 000 tokens. La moyenne est de 6 500, multipliée par 10 appels : **65 000**. Le contexte final n'est pourtant que de 11 000. Ce total augmente bien plus vite que le nombre de tours : 20 appels en liraient 230 000.",
+      "trap": "Doubler le nombre de tours fait bien plus que doubler le coût d'entrée."
+    },
+    {
+      "id": "m03-n02-e06",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "boucle",
+        "arret"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un agent de veille cherche « tous les articles importants » sur un sujet. Il ne s'arrête jamais de lui-même : il trouve toujours un nouvel article à lire.",
+      "question": "Quelle modification est la plus efficace ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Écrire « arrête-toi au bon moment » dans ses instructions",
+          "correct": false,
+          "feedback": "Il n'a toujours aucun moyen de reconnaître ce moment."
+        },
+        {
+          "id": "b",
+          "text": "Couper l'agent à la main quand il a l'air d'avoir fini",
+          "correct": false,
+          "feedback": "Cela marche une fois, mais ne peut pas être automatisé."
+        },
+        {
+          "id": "c",
+          "text": "Fixer un nombre d'articles et de recherches, et une définition d'« important »",
+          "correct": true,
+          "feedback": "Oui : un but mesurable et une limite."
+        },
+        {
+          "id": "d",
+          "text": "Lui retirer l'outil de recherche après le premier article",
+          "correct": false,
+          "feedback": "Il s'arrêterait, mais sans avoir rempli sa mission."
+        }
+      ],
+      "explanation": "« Tous les articles importants » n'a pas de **fin** vérifiable. « Les 8 articles des 30 derniers jours qui annoncent un changement de prix, en 20 recherches maximum » en a une. On ajoute quoi faire si la limite arrive avant : rendre ce qui est trouvé, et dire que la recherche est incomplète.",
+      "trap": "Une limite atteinte doit produire un résultat partiel annoncé comme tel, pas un silence."
+    },
+    {
+      "id": "m03-n02-e07",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "boucle",
+        "garde-fous"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle ligne de cette configuration est dangereuse ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "tours_max : 25",
+          "error": false,
+          "feedback": "Une limite claire contre les boucles."
+        },
+        {
+          "id": "b",
+          "text": "budget_max : 0,50 € par tâche",
+          "error": false,
+          "feedback": "Le coût est borné, même en cas de blocage."
+        },
+        {
+          "id": "c",
+          "text": "en_cas_d_erreur : ignorer et continuer sans le signaler au modèle",
+          "error": true,
+          "feedback": "L'agent croira que l'action a réussi et construira la suite sur du vide."
+        },
+        {
+          "id": "d",
+          "text": "journal : conserver chaque appel et son résultat",
+          "error": false,
+          "feedback": "Indispensable pour comprendre un échec."
+        }
+      ],
+      "explanation": "Cacher une erreur est pire que s'arrêter : l'agent peut annoncer « le fichier est enregistré » alors qu'il ne l'est pas. L'erreur doit lui être **renvoyée**, avec assez de détails pour réagir. S'il ne peut rien y faire, il doit la mentionner dans son compte rendu.",
+      "trap": "« Ça continue de tourner » n'est pas une preuve que ça marche."
+    },
+    {
+      "id": "m03-n02-e08",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "boucle",
+        "erreurs"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "L'agent appelle un outil en écrivant la date « 3 mai ». Quelle réponse de l'outil l'aidera le plus ?",
+      "a": {
+        "label": "Réponse A",
+        "text": "Erreur 400."
+      },
+      "b": {
+        "label": "Réponse B",
+        "text": "Date refusée : format attendu AAAA-MM-JJ, par exemple 2026-05-03."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car un code court consomme moins de tokens",
+          "correct": false,
+          "feedback": "L'économie est minuscule face aux essais inutiles qu'il va provoquer."
+        },
+        {
+          "id": "b",
+          "text": "A, car le modèle connaît la signification de tous les codes",
+          "correct": false,
+          "feedback": "400 dit que la demande est mauvaise, pas ce qui ne va pas."
+        },
+        {
+          "id": "c",
+          "text": "B, car elle dit ce qui est faux et comment le corriger",
+          "correct": true,
+          "feedback": "Oui : l'essai suivant a toutes les chances de réussir."
+        },
+        {
+          "id": "d",
+          "text": "B, car un message long est toujours mieux compris",
+          "correct": false,
+          "feedback": "C'est l'information utile qui compte, pas la longueur."
+        }
+      ],
+      "explanation": "Pour un agent, un message d'erreur est une **consigne** pour le tour suivant. Il doit dire ce qui a échoué, pourquoi, et la forme attendue. On évite d'y mettre des détails internes sensibles, comme un mot de passe ou l'adresse d'un serveur.",
+      "trap": "Écris les erreurs de tes outils comme si tu aidais un nouveau collègue, pas un spécialiste."
+    },
+    {
+      "id": "m03-n02-e09",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "boucle",
+        "parallele"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un agent peut demander plusieurs outils dans le même tour.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Si les actions sont indépendantes, l'application peut les exécuter ensemble.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Oui, car chaque outil dispose de son propre modèle, qui choisit seul quand s'exécuter.",
+          "correct": false,
+          "feedback": "Les demandes viennent du même modèle ; les outils sont de simples programmes."
+        },
+        {
+          "id": "c",
+          "text": "Oui, mais seulement quand le premier outil demandé a déjà renvoyé une erreur.",
+          "correct": false,
+          "feedback": "Aucune erreur n'est nécessaire."
+        }
+      ],
+      "explanation": "Beaucoup de modèles savent demander par exemple la météo de trois villes en une fois. On gagne des **tours**, donc du temps et des relectures d'historique. À éviter quand une action dépend de l'autre : on ne peut pas ouvrir une fiche avant de connaître son numéro.",
+      "trap": "Deux écritures sur le même fichier ne sont pas indépendantes, même si elles paraissent séparées."
+    },
+    {
+      "id": "m03-n02-e10",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "boucle",
+        "diagnostic"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un agent réussit 95 % des tâches de 5 tours et seulement 50 % des tâches de 40 tours. Dans les échecs longs, il oublie souvent une contrainte donnée au départ.",
+      "question": "Quelle piste est la plus prometteuse ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Retirer la limite de tours pour lui laisser le temps de se rattraper",
+          "correct": false,
+          "feedback": "Plus de tours aggraveraient probablement l'oubli."
+        },
+        {
+          "id": "b",
+          "text": "Baisser la temperature pour qu'il soit plus attentif",
+          "correct": false,
+          "feedback": "Ce réglage agit sur le choix des tokens, pas sur l'attention portée au début."
+        },
+        {
+          "id": "c",
+          "text": "Alléger l'historique et rappeler les contraintes à jour en cours de route",
+          "correct": true,
+          "feedback": "Oui : l'essentiel reste visible au lieu d'être noyé."
+        },
+        {
+          "id": "d",
+          "text": "Répéter dix fois la contrainte dans le premier message",
+          "correct": false,
+          "feedback": "Elle reste au même endroit, de plus en plus loin."
+        }
+      ],
+      "explanation": "Au fil des tours, les résultats d'outils **noient** les consignes de départ. On peut résumer les anciens échanges, retirer les résultats devenus inutiles et tenir une courte liste « but, contraintes, avancement » remise à jour. On peut aussi découper la tâche. Les traces longues diront si cela suffit.",
+      "trap": "Un agent qui réussit les tâches courtes n'est pas encore testé pour les longues."
+    },
+    {
+      "id": "m03-n02-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "boucle",
+        "vocabulaire"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète la description de la boucle.",
+      "text": "Le modèle {{a}} un appel d'outil, l'application l'{{b}}, puis le {{c}} rejoint le contexte. Une {{d}} arrête la boucle si le but n'est pas atteint à temps.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "demande",
+            "exécute",
+            "supprime"
+          ],
+          "answer": "demande"
+        },
+        {
+          "id": "b",
+          "options": [
+            "exécute",
+            "invente",
+            "oublie"
+          ],
+          "answer": "exécute"
+        },
+        {
+          "id": "c",
+          "options": [
+            "résultat",
+            "prompt système",
+            "coût"
+          ],
+          "answer": "résultat"
+        },
+        {
+          "id": "d",
+          "options": [
+            "limite",
+            "description",
+            "mémoire"
+          ],
+          "answer": "limite"
+        }
+      ],
+      "explanation": "Cette phrase contient les quatre points de contrôle d'un agent : ce qu'il peut **demander**, ce que l'application accepte d'**exécuter**, ce qui lui **revient**, et ce qui l'**arrête**. Quand un agent se comporte mal, cherche d'abord lequel des quatre est en cause.",
+      "trap": "On améliore souvent le prompt alors que le problème vient du résultat d'un outil."
+    }
+  ]
+}

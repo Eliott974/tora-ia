@@ -1,0 +1,471 @@
+{
+  "id": "m03-n01",
+  "world": 3,
+  "number": 1,
+  "title": "Qu'est-ce qu'un agent",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Un **appel simple** : une question, une réponse. Rien d'autre ne se passe.",
+      "Un **workflow** : des étapes fixées d'avance par une personne ou un programme, dont certaines utilisent un modèle.",
+      "Un **agent** : le modèle choisit lui-même la prochaine action, observe le résultat et recommence jusqu'au but.",
+      "La différence n'est pas l'intelligence du modèle, mais **qui décide du chemin**.",
+      "Un agent est souple, mais plus lent, plus coûteux et moins prévisible qu'un workflow.",
+      "Règle pratique : prends la solution la plus simple qui réussit tes tests."
+    ],
+    "example": "« Lire chaque e-mail, choisir une des 4 boîtes, puis l'y ranger » : workflow. « Trouver pourquoi la commande 812 n'est pas partie » : agent, car chaque indice décide de la recherche suivante."
+  },
+  "exercises": [
+    {
+      "id": "m03-n01-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "agent",
+        "definition"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Qu'est-ce qui distingue le mieux un agent d'un workflow ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "L'agent utilise un modèle plus récent, capable de raisonner plus longtemps",
+          "correct": false,
+          "feedback": "Un même modèle peut servir dans les deux."
+        },
+        {
+          "id": "b",
+          "text": "Dans un agent, le modèle décide de la prochaine étape",
+          "correct": true,
+          "feedback": "Oui : le chemin n'est pas écrit d'avance."
+        },
+        {
+          "id": "c",
+          "text": "L'agent tient une conversation, alors que le workflow travaille en silence",
+          "correct": false,
+          "feedback": "Un agent peut travailler sans jamais discuter, et un workflow peut répondre à quelqu'un."
+        },
+        {
+          "id": "d",
+          "text": "Le workflow n'a pas le droit d'appeler un modèle de langage",
+          "correct": false,
+          "feedback": "Beaucoup de workflows en appellent un à certaines étapes."
+        }
+      ],
+      "explanation": "Dans un workflow, le programme dit : étape 1, puis 2, puis 3. Dans un agent, le modèle reçoit un but et des outils, puis choisit quoi faire selon ce qu'il **observe**. C'est ce qui le rend utile quand on ne peut pas prévoir le chemin, et plus difficile à tester.",
+      "trap": "Le mot « agent » est utilisé partout : demande toujours « qui choisit l'étape suivante ? »"
+    },
+    {
+      "id": "m03-n01-e02",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "agent",
+        "choix"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Chaque nuit, il faut lire 200 factures, en extraire cinq champs, vérifier le total et les ranger dans un tableau. Les étapes sont toujours les mêmes.",
+      "question": "Quelle solution proposer en premier ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un agent autonome qui décide pour chaque facture de la meilleure méthode",
+          "correct": false,
+          "feedback": "Il pourrait y arriver, mais tu paies une liberté dont la tâche n'a pas besoin."
+        },
+        {
+          "id": "b",
+          "text": "Une équipe de cinq agents, un par champ à extraire",
+          "correct": false,
+          "feedback": "Beaucoup de coordination pour une lecture unique."
+        },
+        {
+          "id": "c",
+          "text": "Un workflow fixe, avec un modèle pour la seule extraction",
+          "correct": true,
+          "feedback": "Oui : le chemin est connu, donc prévisible et facile à tester."
+        },
+        {
+          "id": "d",
+          "text": "Une conversation où une personne colle les factures une par une",
+          "correct": false,
+          "feedback": "Cela marche pour trois factures, pas pour 200 par nuit."
+        }
+      ],
+      "explanation": "Quand les étapes sont **connues et stables**, les écrire dans un programme apporte en général une qualité comparable avec moins de coût et de surprises. Le modèle n'intervient que là où il faut comprendre un document. On pourra confier à un agent les seules factures que ce circuit n'arrive pas à traiter.",
+      "trap": "L'autonomie n'est pas un niveau de qualité : c'est une réponse à l'imprévu."
+    },
+    {
+      "id": "m03-n01-e03",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "agent",
+        "definition"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un chatbot qui répond à des questions sans utiliser aucun outil est un agent.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Il répond, mais ne peut ni agir ni observer l'effet de ses actions.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Un chatbot devient un agent dès qu'il garde l'historique de la conversation.",
+          "correct": false,
+          "feedback": "Se souvenir des échanges ne donne aucune capacité d'action."
+        },
+        {
+          "id": "c",
+          "text": "Un agent doit obligatoirement fonctionner sans aucune intervention humaine.",
+          "correct": false,
+          "feedback": "Beaucoup d'agents demandent une validation à certaines étapes."
+        }
+      ],
+      "explanation": "Les définitions varient un peu, mais un élément revient toujours : l'agent **agit** sur un environnement (chercher, écrire, exécuter) et se sert du résultat pour continuer. Un chatbot sans outil ne fait que produire du texte. En lui donnant une recherche et le droit de l'utiliser plusieurs fois, on s'approche d'un agent.",
+      "trap": "Une conversation longue n'est pas une boucle d'actions."
+    },
+    {
+      "id": "m03-n01-e04",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "agent",
+        "niveaux"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque besoin à la forme la plus adaptée.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Traduire un paragraphe",
+          "right": "Appel simple"
+        },
+        {
+          "id": "b",
+          "left": "Extraire, contrôler puis ranger, toujours dans le même ordre",
+          "right": "Workflow fixe"
+        },
+        {
+          "id": "c",
+          "left": "Chercher la cause d'une panne inconnue",
+          "right": "Agent avec outils de recherche"
+        },
+        {
+          "id": "d",
+          "left": "Additionner 10 000 montants",
+          "right": "Programme sans modèle"
+        }
+      ],
+      "explanation": "On monte en complexité seulement quand c'est nécessaire. Un **calcul** n'a pas besoin de modèle. Une tâche unique tient dans un **appel**. Des étapes connues forment un **workflow**. L'**agent** se justifie quand la suite dépend de découvertes impossibles à prévoir.",
+      "trap": "La première question n'est pas « quel agent ? », mais « faut-il un modèle ? »"
+    },
+    {
+      "id": "m03-n01-e05",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "agent",
+        "trace"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Que montre cette trace ?",
+      "artifact": {
+        "label": "Trace",
+        "text": "But : trouver l'adresse du fournisseur Belmont.\n\n1. Recherche « Belmont adresse » → 0 résultat\n2. Recherche « Belmont » → « Belmont, voir Groupe Arva »\n3. Recherche « Groupe Arva adresse » → 12 rue des Forges\n4. Réponse : 12 rue des Forges (adresse du Groupe Arva)"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Un workflow : les trois recherches étaient prévues dans cet ordre",
+          "correct": false,
+          "feedback": "Personne ne pouvait prévoir l'étape « Groupe Arva »."
+        },
+        {
+          "id": "b",
+          "text": "Un échec : la première recherche n'a rien donné et l'agent aurait dû s'arrêter",
+          "correct": false,
+          "feedback": "Il a changé de méthode avec raison, et trouvé une piste."
+        },
+        {
+          "id": "c",
+          "text": "Un appel simple, car il n'y a qu'une seule question",
+          "correct": false,
+          "feedback": "Une question, mais plusieurs actions et observations."
+        },
+        {
+          "id": "d",
+          "text": "Un agent : chaque résultat a décidé de la recherche suivante",
+          "correct": true,
+          "feedback": "Oui : c'est la boucle action, observation, nouvelle décision."
+        }
+      ],
+      "explanation": "L'étape 3 n'existe que grâce à l'observation de l'étape 2 : le chemin s'est **construit en route**. Remarque aussi la réponse finale, qui précise que l'adresse est celle du groupe. C'est honnête et utile : la personne peut vérifier si cela lui convient.",
+      "trap": "Un résultat vide n'est pas un échec pour un agent : c'est une information."
+    },
+    {
+      "id": "m03-n01-e06",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "agent",
+        "cout"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un appel simple coûte 1 centime. Un agent fait en moyenne 12 appels, et chacun coûte environ 3 fois plus à cause de l'historique accumulé. Combien coûte une tâche, environ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 3 centimes",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 12 centimes",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 36 centimes",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 4 euros",
+          "correct": false
+        }
+      ],
+      "explanation": "12 appels × 3 centimes = **36 centimes**, soit 36 fois l'appel simple. Ce n'est pas forcément trop : si la tâche évite vingt minutes de recherche, c'est très rentable. Mais pour 100 000 tâches par mois, la même somme devient 36 000 €. Le coût se juge avec le volume et la valeur.",
+      "trap": "On pense souvent au nombre d'appels et on oublie qu'ils grossissent au fil de la tâche."
+    },
+    {
+      "id": "m03-n01-e07",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "agent",
+        "choix"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "On veut répondre aux demandes « Où est ma commande ? », qui suivent toutes le même parcours. Quelle solution est préférable ?",
+      "a": {
+        "label": "Solution A",
+        "text": "Lire le numéro, interroger le suivi, rédiger la réponse : trois étapes fixes."
+      },
+      "b": {
+        "label": "Solution B",
+        "text": "Un agent avec accès au suivi, aux stocks, aux e-mails et aux remboursements, libre de sa méthode."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B, car il pourra aussi traiter les cas que l'on n'a pas prévus",
+          "correct": false,
+          "feedback": "Peut-être, mais avec des accès larges et inutiles pour cette demande."
+        },
+        {
+          "id": "b",
+          "text": "A, car le parcours est connu et les accès restent limités",
+          "correct": true,
+          "feedback": "Oui : plus rapide, testable, et rien d'inutile n'est exposé."
+        },
+        {
+          "id": "c",
+          "text": "A, car un agent ne sait pas consulter un suivi de commande",
+          "correct": false,
+          "feedback": "Il le peut avec l'outil adapté ; ce n'est simplement pas nécessaire."
+        },
+        {
+          "id": "d",
+          "text": "B, car un workflow ne peut pas rédiger de réponse naturelle",
+          "correct": false,
+          "feedback": "Sa troisième étape peut utiliser un modèle pour écrire."
+        }
+      ],
+      "explanation": "La solution A fait exactement le nécessaire. La B ajoute des **pouvoirs** (rembourser, lire les e-mails) qui augmentent les risques sans améliorer cette tâche. On peut combiner : le parcours fixe traite la majorité, et les cas inhabituels partent vers une personne ou un agent plus équipé.",
+      "trap": "Un outil accordé « au cas où » est un risque présent tous les jours."
+    },
+    {
+      "id": "m03-n01-e08",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "agent",
+        "criteres"
+      ],
+      "multiple": true,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelles conditions sont favorables à l'utilisation d'un agent ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le nombre d'étapes change beaucoup d'un cas à l'autre",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "La prochaine action dépend de ce qu'on vient de découvrir",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Une erreur est facile à repérer et à corriger",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Le résultat doit être produit en moins d'une seconde",
+          "correct": false,
+          "feedback": "Plusieurs tours de boucle prennent du temps : c'est un argument contre."
+        },
+        {
+          "id": "e",
+          "text": "Le processus est réglementé et doit suivre des étapes imposées",
+          "correct": false,
+          "feedback": "Un parcours imposé appelle un workflow."
+        }
+      ],
+      "explanation": "Un agent est à sa place quand le chemin est **imprévisible** et que l'erreur est **rattrapable**. Le troisième critère est souvent oublié : même si le chemin est imprévisible, un agent est risqué là où une erreur passe inaperçue ou ne peut pas être annulée.",
+      "trap": "« C'est complexe » ne suffit pas : une tâche peut être longue et parfaitement prévisible."
+    },
+    {
+      "id": "m03-n01-e09",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "agent",
+        "hybride"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "On peut placer un agent à l'intérieur d'une étape d'un workflow fixe.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "L'agent transforme alors tout le workflow en agent, et les autres étapes ne sont plus fixes.",
+          "correct": false,
+          "feedback": "Le programme garde la main avant et après cette étape."
+        },
+        {
+          "id": "b",
+          "text": "Le cadre reste fixe, et la liberté est réservée à l'étape qui en a besoin.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "C'est possible seulement si toutes les autres étapes sont supprimées.",
+          "correct": false,
+          "feedback": "L'intérêt est justement de les conserver."
+        }
+      ],
+      "explanation": "C'est une architecture courante : recevoir une demande (fixe), enquêter (**agent**), contrôler le résultat (fixe), faire valider (humain), envoyer (fixe). On obtient la souplesse là où elle sert, et des contrôles sûrs autour. L'agent reçoit une mission bornée et rend un résultat dans un format prévu.",
+      "trap": "Agent ou workflow n'est pas un choix pour tout le système : décide étape par étape."
+    },
+    {
+      "id": "m03-n01-e10",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "agent",
+        "conception"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle ligne de cette fiche de projet est la plus fragile ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Besoin : retrouver l'origine d'une erreur de stock",
+          "error": false,
+          "feedback": "Un chemin difficile à prévoir : un agent se justifie."
+        },
+        {
+          "id": "b",
+          "text": "Outils : lecture des mouvements et des inventaires",
+          "error": false,
+          "feedback": "Accès en lecture seule, suffisants pour enquêter."
+        },
+        {
+          "id": "c",
+          "text": "Résultat : une cause probable et les lignes qui la prouvent",
+          "error": false,
+          "feedback": "Le résultat pourra être vérifié."
+        },
+        {
+          "id": "d",
+          "text": "Fin : l'agent continue tant qu'il n'est pas certain",
+          "error": true,
+          "feedback": "Il peut tourner sans fin : il faut un budget et le droit de conclure « non trouvé »."
+        }
+      ],
+      "explanation": "« Être certain » n'est pas une condition d'arrêt **mesurable**. On écrit par exemple : « arrête-toi quand deux sources concordent, ou après 15 actions, et présente alors les pistes restantes ». Un agent doit pouvoir s'arrêter honnêtement sans avoir réussi.",
+      "trap": "Avant de lancer un agent, écris la phrase « il s'arrête quand… » : si tu n'y arrives pas, le but est flou."
+    },
+    {
+      "id": "m03-n01-e11",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "agent",
+        "migration"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un agent traite les demandes de congé : il lit la demande, vérifie le solde, puis accepte ou transmet. En relisant 500 traces, tu vois que 490 suivent exactement le même chemin. Les 10 autres sont des demandes mal rédigées.",
+      "question": "Quelle évolution proposes-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Garder l'agent pour tout, puisqu'il réussit",
+          "correct": false,
+          "feedback": "Il réussit, mais tu paies plus cher et tu gardes une part d'imprévu sur 98 % de cas identiques."
+        },
+        {
+          "id": "b",
+          "text": "Donner plus d'outils à l'agent pour qu'il aille plus vite",
+          "correct": false,
+          "feedback": "Il n'en manque pas : davantage de choix peut même le ralentir."
+        },
+        {
+          "id": "c",
+          "text": "Faire un workflow du chemin commun, et n'envoyer ailleurs que les 10 cas",
+          "correct": true,
+          "feedback": "Oui : les traces ont révélé une procédure stable."
+        },
+        {
+          "id": "d",
+          "text": "Supprimer l'automatisation, car 10 demandes ont posé problème",
+          "correct": false,
+          "feedback": "2 % de cas particuliers ne condamnent pas le reste."
+        }
+      ],
+      "explanation": "Un agent peut servir à **découvrir** le chemin, puis on fige ce qui se répète. Les 98 % deviennent rapides, peu coûteux et testables. Les demandes mal rédigées partent vers une personne ou un traitement plus souple. Relire les traces est ce qui permet cette décision.",
+      "trap": "Un agent qui fait toujours la même chose est un workflow qui coûte trop cher."
+    }
+  ]
+}
