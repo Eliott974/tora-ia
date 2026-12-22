@@ -480,14 +480,48 @@ test('une double tape sur Vérifier ne saute pas l\'explication', async ({ page 
 });
 
 /** Glisse le doigt horizontalement sur la zone de lecture. */
-async function swipe(page: Page, dx: number, dy = 0) {
+async function swipe(page: Page, dx: number, dy = 0, pause = 400) {
   const cdp = await page.context().newCDPSession(page);
   const x = dx < 0 ? 320 : 80;
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: 300 }] });
   for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / 6, y: 300 + (dy * i) / 6 }] });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(pause);
 }
+
+test('juste après un balayage, le bouton et les réponses réagissent dès la première tape', async ({ page }) => {
+  await page.goto('/#/niveau/m01-n01');
+  const dots = page.locator('.pager__dots');
+  await expect(dots).toContainText('Page 1 sur');
+  const pages = await dots.locator('i').count();
+  for (let i = 1; i < pages; i++) await swipe(page, -200, 0, i < pages - 1 ? 400 : 0);
+  const start = (await page.getByRole('button', { name: /C'est parti/ }).boundingBox())!;
+  await page.touchscreen.tap(start.x + start.width / 2, start.y + start.height / 2);
+  await expect(page.locator('.choices')).toBeVisible({ timeout: 1000 });
+  await page.waitForTimeout(400);
+  await swipe(page, -150, 0, 0);
+  const choice = (await page.locator('.choice').first().boundingBox())!;
+  await page.touchscreen.tap(choice.x + choice.width / 2, choice.y + choice.height / 2);
+  await expect(page.locator('.choice.is-selected')).toHaveCount(1);
+});
+
+test("appli installée sur iPhone : aucun historique, le geste retour d'iOS n'a rien à faire glisser", async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+  await page.goto('/');
+  const start = await page.evaluate(() => history.length);
+  await page.getByRole('link', { name: 'Profil' }).click();
+  await page.getByRole('link', { name: /Badges/ }).click();
+  await page.getByRole('button', { name: 'Retour au profil' }).click();
+  await page.getByRole('link', { name: 'Parcours' }).click();
+  await page.getByRole('button', { name: /Monde 1, niveau 1 :/ }).click();
+  await begin(page);
+  await expect(page.getByText(/Question 1 \/ \d+/)).toBeVisible();
+  await page.getByRole('button', { name: 'Quitter' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Quitter' }).click();
+  await expect(page.getByRole('heading', { name: 'Fondations des LLM' })).toBeVisible();
+  // Chromium compte aussi la page vide de départ : `Runner` peut donc ajouter sa seule entrée de garde.
+  expect(await page.evaluate(() => history.length) - start).toBeLessThanOrEqual(1);
+});
 
 test('le cours se balaye au doigt, sans jamais défiler vers le bas', async ({ page }) => {
   await page.goto('/#/niveau/m01-n01');

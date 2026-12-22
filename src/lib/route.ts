@@ -17,7 +17,23 @@ export function parseHash(hash: string): Route {
   return { name: 'map' };
 }
 
+// Appli installée sur iPhone : on n'empile aucun historique. Sinon le geste « retour » d'iOS fait glisser
+// une vieille image de l'écran précédent et quitte la partie avant que l'appli puisse demander confirmation.
+let backless = false;
+export const isBackless = (): boolean => backless;
+
 export function go(path: string): void {
-  window.location.hash = path;
+  if (backless) window.location.replace(`#${path}`);
+  else window.location.hash = path;
+}
+
+export function disableHistory(): void {
+  backless = true;
+  document.addEventListener('click', (e) => {
+    const href = (e.target as Element | null)?.closest?.('a')?.getAttribute('href');
+    if (!href?.startsWith('#') || e.defaultPrevented) return;
+    e.preventDefault();
+    go(href.slice(1));
+  });
 }
 

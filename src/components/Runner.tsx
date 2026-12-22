@@ -5,6 +5,7 @@ import type { Exercise, Outcome } from '../lib/types';
 import { newTally, tallyAnswer, type PlayMode, type SessionTally } from '../lib/xp';
 import { ExerciseView, TYPE_LABEL } from '../screens/ExerciseView';
 import { playFx } from '../lib/fx';
+import { isBackless } from '../lib/route';
 import { Icon } from './Icon';
 import { Modal, ProgressBar } from './ui';
 
@@ -65,8 +66,10 @@ export function Runner({ exercises, mode, label, reminder, reminderTitle, onQuit
     return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
-  // Geste « retour » d'iOS (balayage depuis le bord) : on demande confirmation au lieu de perdre la partie.
+  // Retour du navigateur : on demande confirmation au lieu de perdre la partie.
+  // Inutile dans l'appli installée sur iPhone, qui n'a pas d'historique (sauf reste d'une version précédente).
   useLayoutEffect(() => {
+    if (isBackless() && window.history.length <= 1) return;
     const here = window.location.hash;
     window.history.pushState(null, '', window.location.href);
     const onPop = () => {

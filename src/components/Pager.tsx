@@ -5,14 +5,16 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { Ref } from 'preact';
 import { playFx } from '../lib/fx';
+import { isBackless } from '../lib/route';
 import { Icon } from './Icon';
 
 /** Espace entre deux pages (identique à `column-gap` dans la feuille de style). */
 export const PAGE_GAP = 32;
 const SWIPE_MIN = 45;
-/** Après un changement de page, une tape trop rapide sur le même bouton ne doit pas en déclencher un autre. */
+/** Après un changement de page par un bouton, une seconde tape immédiate au même endroit ne doit pas en déclencher un autre.
+ *  Ne concerne jamais le balayage : on touche souvent « Continuer » juste après avoir lâché la page. */
 const TAP_GUARD = 350;
-const EDGE = 24; // le bord gauche est réservé au geste « retour » d'iOS
+const EDGE = 24; // dans Safari, le bord gauche est réservé au geste « retour » d'iOS
 
 export interface PagerState { page: number; pages: number; last: boolean; seenAll: boolean; next: () => void; prev: () => void }
 export interface PagerHandle { show: (el: Element | null | undefined) => void; go: (page: number) => void; pageCount: () => number }
@@ -51,7 +53,7 @@ export function Pager({ children, footer, left, right, dockRef, handle }: Props)
     t.style.transition = live ? 'none' : '';
     t.style.transform = `translate3d(${-pageRef.current * step() + dx}px,0,0)`;
   };
-  const go = (n: number) => {
+  const go = (n: number, swiped = false) => {
     const to = Math.max(0, Math.min(pagesRef.current - 1, n));
     const moved = to !== pageRef.current;
     pageRef.current = to;
@@ -59,7 +61,7 @@ export function Pager({ children, footer, left, right, dockRef, handle }: Props)
     setSeen((s) => Math.max(s, to));
     place();
     if (moved) {
-      turnedAt.current = Date.now();
+      turnedAt.current = swiped ? 0 : Date.now();
       playFx('page');
     }
   };
@@ -92,7 +94,7 @@ export function Pager({ children, footer, left, right, dockRef, handle }: Props)
     measure();
     go(Math.floor((r.left - t.getBoundingClientRect().left + 1) / step()));
   };
-  useImperativeHandle(handle, () => ({ show, go, pageCount: () => (measure(), pagesRef.current) }), []);
+  useImperativeHandle(handle, () => ({ show, go: (n) => go(n), pageCount: () => (measure(), pagesRef.current) }), []);
 
   useLayoutEffect(measure);
   useEffect(() => {
@@ -111,9 +113,10 @@ export function Pager({ children, footer, left, right, dockRef, handle }: Props)
   const drag = useRef<{ x: number; y: number; dx: number; on: boolean } | null>(null);
   const swallowClickUntil = useRef(0);
   const start = (e: TouchEvent) => {
+    swallowClickUntil.current = 0; // nouveau toucher : c'est une vraie tape, pas la fin du balayage précédent
     if (drag.current?.on) place(); // un second doigt annule le balayage en cours
     const p = e.touches[0];
-    drag.current = e.touches.length === 1 && p.clientX > EDGE ? { x: p.clientX, y: p.clientY, dx: 0, on: false } : null;
+    drag.current = e.touches.length === 1 && p.clientX > (isBackless() ? 0 : EDGE) ? { x: p.clientX, y: p.clientY, dx: 0, on: false } : null;
   };
   const move = (e: TouchEvent) => {
     const d = drag.current;
@@ -122,6 +125,7 @@ export function Pager({ children, footer, left, right, dockRef, handle }: Props)
     const dy = e.touches[0].clientY - d.y;
     if (!d.on && Math.abs(d.dx) > 10 && Math.abs(d.dx) > Math.abs(dy)) d.on = true;
     if (!d.on) return;
+    if (e.cancelable) e.preventDefault(); // le geste est à nous : iOS ne doit pas y voir aussi un défilement
     const blocked = (d.dx > 0 && pageRef.current === 0) || (d.dx < 0 && pageRef.current === pagesRef.current - 1);
     place(blocked ? d.dx / 4 : d.dx, true);
   };
@@ -130,7 +134,7 @@ export function Pager({ children, footer, left, right, dockRef, handle }: Props)
     drag.current = null;
     if (!d?.on) return;
     swallowClickUntil.current = Date.now() + 350; // un balayage ne doit pas choisir une réponse
-    go(e.type === 'touchcancel' || Math.abs(d.dx) < SWIPE_MIN ? pageRef.current : pageRef.current + (d.dx < 0 ? 1 : -1));
+    go(e.type === 'touchcancel' || Math.abs(d.dx) < SWIPE_MIN ? pageRef.current : pageRef.current + (d.dx < 0 ? 1 : -1), true);
   };
 
   const state: PagerState = {

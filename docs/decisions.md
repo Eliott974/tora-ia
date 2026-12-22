@@ -84,3 +84,5 @@ Format : date — décision — pourquoi — alternatives écartées.
 60. **Vibrations sur iPhone sans garantie** : elles reposent sur un interrupteur natif caché, qu'iOS peut ignorer selon la version.
 61. **Rappel quotidien par le Calendrier** (fichier `.ics`), et message sur la carte si la série du jour n'est pas encore assurée après l'heure choisie.
 62. **Outil de mesure `#/mesure`** (développement uniquement) : affiche chaque cours et chaque exercice dans tous ses états et signale tout texte coupé.
+63. **Pas d'historique de navigation dans l'appli installée sur iPhone** (test du propriétaire) : iOS faisait glisser une vieille image de l'écran précédent puis quittait la partie. Le geste depuis le bord gauche tourne maintenant la page précédente, comme un balayage normal ; on quitte avec la croix, qui demande confirmation. Dans Safari et sur Android, l'historique est conservé.
+64. **La protection contre la double tape ne s'applique plus après un balayage** : elle avalait la première tape sur « Continuer ».
