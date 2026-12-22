@@ -1,0 +1,463 @@
+{
+  "id": "m05-n09",
+  "world": 5,
+  "number": 9,
+  "title": "Fiabilité des appels",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Tout appel à un service peut **échouer**, être lent, ou réussir sans que tu reçoives la réponse.",
+      "**Délai d'expiration** (timeout) : combien de temps on attend avant d'abandonner.",
+      "**Nouvel essai** : seulement si l'erreur est passagère, avec une attente croissante et un nombre limité.",
+      "**Disjoncteur** : après plusieurs échecs, on cesse d'appeler pendant un moment.",
+      "**File d'attente** : les demandes patientent au lieu d'être perdues.",
+      "**Journal** : quoi, quand, résultat, durée, identifiant. Jamais de secret."
+    ],
+    "example": "Service lent → abandon après 10 s → essais après 1 s, 2 s puis 4 s → toujours en échec → la demande reste en file et une alerte part."
+  },
+  "exercises": [
+    {
+      "id": "m05-n09-e01",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "fiabilite",
+        "mecanismes"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque mécanisme de fiabilité à ce qu'il évite.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Délai d'expiration",
+          "right": "Attendre sans fin une réponse"
+        },
+        {
+          "id": "b",
+          "left": "Disjoncteur",
+          "right": "Insister sur un service déjà en panne"
+        },
+        {
+          "id": "c",
+          "left": "File d'attente",
+          "right": "Perdre des demandes pendant une panne"
+        },
+        {
+          "id": "d",
+          "left": "Clé d'idempotence",
+          "right": "Exécuter deux fois la même action"
+        }
+      ],
+      "explanation": "Chaque mécanisme répond à une panne **différente**, et ils se complètent. Un délai sans nouvel essai abandonne trop vite. Des essais sans clé d'idempotence créent des doublons. Commence par le délai d'expiration : sans lui, un seul service lent peut bloquer tout le reste.",
+      "trap": "Installer tous les mécanismes sans savoir quelle panne tu crains ajoute surtout de la complexité."
+    },
+    {
+      "id": "m05-n09-e02",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "fiabilite",
+        "timeout"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un appel sans délai d'expiration vise un service qui ne répond plus. Que risque ton programme ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "De recevoir automatiquement une erreur 404 au bout de quelques secondes",
+          "correct": false,
+          "feedback": "404 est une réponse ; ici, il n'y en a aucune."
+        },
+        {
+          "id": "b",
+          "text": "De rester bloqué, avec les demandes suivantes derrière lui",
+          "correct": true,
+          "feedback": "Oui : il attend une réponse qui ne vient pas."
+        },
+        {
+          "id": "c",
+          "text": "De recevoir la réponse d'un autre service disponible à la place",
+          "correct": false,
+          "feedback": "Rien ne redirige l'appel tout seul."
+        },
+        {
+          "id": "d",
+          "text": "De perdre sa clé d'API, supprimée par le service en panne",
+          "correct": false,
+          "feedback": "Une panne ne supprime pas les clés."
+        }
+      ],
+      "explanation": "Sans délai, « lent » devient « **bloqué** ». On choisit la valeur d'après les durées observées : si presque toutes les réponses arrivent en moins de 3 secondes, 10 secondes laissent de la marge. Un modèle qui rédige un long texte demande bien plus qu'une lecture de stock.",
+      "trap": "Vérifie la valeur par défaut de ton outil : elle est parfois de plusieurs minutes, ou absente."
+    },
+    {
+      "id": "m05-n09-e03",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "fiabilite",
+        "tentatives"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Pourquoi le service de paiement reçoit-il autant d'appels pendant sa panne ?",
+      "artifact": {
+        "label": "Trois couches, trois réglages",
+        "text": "Site web : 3 essais par demande\nServeur : 3 essais vers le service interne\nService interne : 3 essais vers le paiement\n\nMesure pendant la panne : 27 appels pour 1 achat"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Le client a appuyé 27 fois sur le bouton",
+          "correct": false,
+          "feedback": "Un seul achat a été demandé."
+        },
+        {
+          "id": "b",
+          "text": "Le service de paiement s'appelle lui-même en boucle",
+          "correct": false,
+          "feedback": "Les réglages suffisent à expliquer le nombre."
+        },
+        {
+          "id": "c",
+          "text": "Le délai d'expiration est trop long à chaque étape",
+          "correct": false,
+          "feedback": "Il changerait la durée, pas ce nombre exact."
+        },
+        {
+          "id": "d",
+          "text": "Les essais se multiplient d'une couche à l'autre",
+          "correct": true,
+          "feedback": "Oui : 3 × 3 × 3 = 27."
+        }
+      ],
+      "explanation": "Chaque couche croit bien faire. Ensemble, elles **aggravent** la panne au moment où le service essaie de repartir. On confie les nouveaux essais à une seule couche, en général la plus proche du service, et les autres transmettent simplement l'échec.",
+      "trap": "Avant d'ajouter un nouvel essai, cherche s'il n'y en a pas déjà un ailleurs."
+    },
+    {
+      "id": "m05-n09-e04",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "fiabilite",
+        "regles"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle règle de nouvel essai faut-il retirer ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "503 : réessayer, en respectant Retry-After",
+          "error": false,
+          "feedback": "Une indisponibilité souvent passagère."
+        },
+        {
+          "id": "b",
+          "text": "Délai dépassé sur une lecture : réessayer",
+          "error": false,
+          "feedback": "Relire est sans danger."
+        },
+        {
+          "id": "c",
+          "text": "403 : réessayer dix fois",
+          "error": true,
+          "feedback": "L'accès est refusé : insister ne donnera pas le droit."
+        },
+        {
+          "id": "d",
+          "text": "Après 4 essais : garder la demande et alerter",
+          "error": false,
+          "feedback": "Rien n'est perdu et quelqu'un est prévenu."
+        }
+      ],
+      "explanation": "On réessaie ce qui peut **changer tout seul** : surcharge, coupure, redémarrage. Un droit refusé ou une demande mal formée ne changera pas. Dix essais inutiles ralentissent la file et peuvent même faire bloquer le compte pour comportement suspect.",
+      "trap": "« Réessayer sur toute erreur » est le réglage le plus simple, et l'un des plus nuisibles."
+    },
+    {
+      "id": "m05-n09-e05",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "fiabilite",
+        "degrade"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Le service qui recommande des produits est en panne. Que doit faire la page d'achat ?",
+      "a": {
+        "label": "Page A",
+        "text": "Afficher une erreur générale et bloquer l'achat jusqu'au retour du service."
+      },
+      "b": {
+        "label": "Page B",
+        "text": "Masquer les recommandations, laisser acheter et enregistrer l'incident."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car une page incomplète donne toujours une mauvaise image au client",
+          "correct": false,
+          "feedback": "Une boutique fermée en donne une bien pire."
+        },
+        {
+          "id": "b",
+          "text": "B, car les recommandations ne sont pas indispensables pour acheter",
+          "correct": true,
+          "feedback": "Oui : on garde l'essentiel."
+        },
+        {
+          "id": "c",
+          "text": "A, car il est dangereux de continuer quand un service est en panne",
+          "correct": false,
+          "feedback": "Cela dépend du service : celui-ci est facultatif."
+        },
+        {
+          "id": "d",
+          "text": "B, car un service en panne n'a pas besoin d'être signalé",
+          "correct": false,
+          "feedback": "Il faut au contraire enregistrer l'incident pour le réparer."
+        }
+      ],
+      "explanation": "C'est le **mode dégradé** : la fonction secondaire disparaît, la principale continue. Pour chaque service, demande : « Sans lui, peut-on encore faire l'essentiel ? » Pour le paiement, la réponse est non : là, il faut arrêter proprement et le dire clairement.",
+      "trap": "Un mode dégradé silencieux peut durer des semaines : affiche-le au moins à l'équipe."
+    },
+    {
+      "id": "m05-n09-e06",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "fiabilite",
+        "en-cours"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Ton programme demande un virement et le délai expire. Il cherche la référence : la banque répond « en cours de traitement ».",
+      "question": "Que doit faire le programme de ce virement ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le renvoyer avec une nouvelle référence, pour accélérer le traitement",
+          "correct": false,
+          "feedback": "Il pourrait partir deux fois."
+        },
+        {
+          "id": "b",
+          "text": "Le noter comme échoué, puisqu'il n'est pas terminé",
+          "correct": false,
+          "feedback": "En cours ne veut pas dire échoué."
+        },
+        {
+          "id": "c",
+          "text": "Le noter comme réussi, puisque la banque le connaît",
+          "correct": false,
+          "feedback": "Il peut encore être refusé."
+        },
+        {
+          "id": "d",
+          "text": "Le garder « à vérifier » et consulter de nouveau plus tard",
+          "correct": true,
+          "feedback": "Oui : on attend un état final, sans rien renvoyer."
+        }
+      ],
+      "explanation": "Entre réussi et échoué, il existe un troisième état : **inconnu ou en cours**. On consulte de nouveau à intervalles raisonnables, puis on alerte une personne si l'état ne change pas.",
+      "trap": "Prévois un état « à vérifier » : entre réussi et échoué, c'est le plus dangereux à ignorer."
+    },
+    {
+      "id": "m05-n09-e07",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "fiabilite",
+        "disponibilite"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Ton service dépend de 5 autres, chacun disponible 99 % du temps, indépendamment. Pendant quelle part du temps tous fonctionnent-ils ensemble ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 99 %",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 95 %",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "≈ 80 %",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 50 %",
+          "correct": false
+        }
+      ],
+      "explanation": "0,99 multiplié cinq fois par lui-même donne environ **0,951**. Il manque donc au moins un service pendant près de 5 % du temps, soit environ 36 heures par mois. Chaque dépendance ajoutée réduit le total, sauf si l'on peut s'en passer un moment.",
+      "trap": "« 99 % » rassure tant qu'on oublie de compter combien de services on enchaîne."
+    },
+    {
+      "id": "m05-n09-e08",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "fiabilite",
+        "journal"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Pour comprendre une panne, il est conseillé d'enregistrer les clés d'API dans le journal.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "C'est acceptable seulement si le journal est effacé au bout d'une semaine.",
+          "correct": false,
+          "feedback": "Une semaine suffit largement pour copier une clé."
+        },
+        {
+          "id": "b",
+          "text": "Il ne faut rien enregistrer du tout, car tout journal est dangereux.",
+          "correct": false,
+          "feedback": "Sans journal, on ne peut plus expliquer un incident."
+        },
+        {
+          "id": "c",
+          "text": "Le journal est lu par beaucoup de monde : on masque les secrets.",
+          "correct": true
+        }
+      ],
+      "explanation": "Un journal circule : équipe, outils de suivi, copies de sauvegarde. On garde ce qui aide : heure, service, code de réponse, durée, **identifiant** de la demande. Pour savoir quelle clé a servi, ses quatre derniers caractères ou son nom suffisent.",
+      "trap": "Les en-têtes complets d'une demande contiennent souvent le jeton : masque-les avant d'enregistrer."
+    },
+    {
+      "id": "m05-n09-e09",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "fiabilite",
+        "disjoncteur"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un disjoncteur ouvert empêche volontairement certains appels.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui : il laisse le service se remettre et évite d'attendre pour rien.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Oui, et il faut toujours une intervention humaine pour le refermer.",
+          "correct": false,
+          "feedback": "Il laisse en général passer un essai de temps en temps, puis se referme si tout va bien."
+        },
+        {
+          "id": "c",
+          "text": "Oui, mais uniquement pour les utilisateurs qui n'ont pas payé leur abonnement.",
+          "correct": false,
+          "feedback": "Il réagit aux échecs, pas au statut des clients."
+        }
+      ],
+      "explanation": "Comme dans une maison, il coupe pour **protéger**. Après un certain nombre d'échecs, les demandes reçoivent aussitôt une réponse de secours, sans attendre 10 secondes. Après un délai, un appel d'essai vérifie si le service est revenu.",
+      "trap": "Un disjoncteur sans réponse de secours prévue remplace une attente par une erreur : pense aux deux."
+    },
+    {
+      "id": "m05-n09-e10",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "fiabilite",
+        "file"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Après deux heures de panne, 6 000 demandes attendent dans la file. Le service revient, reçoit tout d'un coup et retombe en panne.",
+      "question": "Comment organiser la reprise ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Vider la file et demander aux clients de recommencer leurs demandes",
+          "correct": false,
+          "feedback": "On perdrait 6 000 demandes, et la vague reviendrait."
+        },
+        {
+          "id": "b",
+          "text": "Envoyer les demandes deux fois plus vite, pour finir avant la prochaine panne",
+          "correct": false,
+          "feedback": "C'est ce qui a provoqué la rechute."
+        },
+        {
+          "id": "c",
+          "text": "Traiter la file à un rythme limité, les plus urgentes d'abord",
+          "correct": true,
+          "feedback": "Oui : le service absorbe le retard sans être submergé."
+        },
+        {
+          "id": "d",
+          "text": "Attendre encore deux heures, sans rien changer au rythme d'envoi",
+          "correct": false,
+          "feedback": "La même vague partirait simplement plus tard."
+        }
+      ],
+      "explanation": "Si le service accepte 100 demandes par minute, les 6 000 passent en **une heure**, sans compter les nouvelles. On vérifie aussi l'âge des demandes : un code de connexion demandé il y a deux heures ne sert plus à rien et peut être abandonné.",
+      "trap": "La reprise après une panne est un moment à risque : prépare-la avant d'en avoir besoin."
+    },
+    {
+      "id": "m05-n09-e11",
+      "type": "ordre",
+      "difficulty": 3,
+      "tags": [
+        "fiabilite",
+        "incident"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Une intégration échoue ce matin. Remets les étapes dans l'ordre, de la constatation à la prévention.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Confirmer l'incident : l'échec est-il réel, et sur quel service ?"
+        },
+        {
+          "id": "b",
+          "text": "Limiter les dégâts : suspendre ou passer en mode dégradé"
+        },
+        {
+          "id": "c",
+          "text": "Corriger la cause trouvée dans les journaux"
+        },
+        {
+          "id": "d",
+          "text": "Lister les demandes restées en échec et les retraiter"
+        },
+        {
+          "id": "e",
+          "text": "Ajouter une alerte ou un test pour la prochaine fois"
+        }
+      ],
+      "explanation": "On confirme d'abord que la panne est réelle, puis on limite les dégâts **avant** de chercher la cause. Le retraitement vient après la correction, sinon les demandes échouent encore. La dernière étape est souvent sautée, car tout remarche : c'est pourtant elle qui évite de revivre la même matinée.",
+      "trap": "« Ça remarche » n'est pas la fin de l'incident : il reste les demandes perdues."
+    }
+  ]
+}

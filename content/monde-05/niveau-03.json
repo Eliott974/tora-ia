@@ -1,0 +1,463 @@
+{
+  "id": "m05-n03",
+  "world": 5,
+  "number": 3,
+  "title": "API REST",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Une **API** permet à deux programmes de communiquer. **REST** organise les échanges autour de ressources : /clients/42.",
+      "Verbes : **GET** lire, **POST** créer ou déclencher, **PUT** remplacer, **PATCH** modifier en partie, **DELETE** supprimer.",
+      "Codes : **2xx** réussi, **4xx** problème dans la demande, **5xx** problème côté serveur.",
+      "**Pagination** : les longues listes arrivent page par page.",
+      "**Limite de débit** : trop de demandes → code **429**, il faut attendre.",
+      "**Idempotent** : répéter la demande a le même effet qu'une seule fois. GET, PUT et DELETE le sont ; POST et PATCH ne le garantissent pas."
+    ],
+    "example": "GET /commandes?statut=ouverte&page=2 → 200, avec 50 commandes et l'adresse de la page 3."
+  },
+  "exercises": [
+    {
+      "id": "m05-n03-e01",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "rest",
+        "verbes"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque action au verbe HTTP habituel.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Consulter la fiche d'un client",
+          "right": "GET"
+        },
+        {
+          "id": "b",
+          "left": "Créer une nouvelle commande",
+          "right": "POST"
+        },
+        {
+          "id": "c",
+          "left": "Changer seulement le téléphone d'un client",
+          "right": "PATCH"
+        },
+        {
+          "id": "d",
+          "left": "Supprimer un brouillon",
+          "right": "DELETE"
+        }
+      ],
+      "explanation": "Ces verbes sont des **conventions** : une API bien conçue les respecte, mais certaines utilisent POST pour presque tout. La documentation a toujours le dernier mot. Leur grand intérêt est de savoir au premier regard si une demande lit ou modifie.",
+      "trap": "Un GET ne devrait jamais modifier de donnée : méfie-toi des API qui font autrement."
+    },
+    {
+      "id": "m05-n03-e02",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "rest",
+        "codes"
+      ],
+      "volatile": true,
+      "source": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status",
+      "verifiedAt": "2026-12-22",
+      "question": "Relie chaque code de statut à sa signification.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "201",
+          "right": "Une ressource a été créée"
+        },
+        {
+          "id": "b",
+          "left": "401",
+          "right": "Il faut s'authentifier"
+        },
+        {
+          "id": "c",
+          "left": "403",
+          "right": "Identité connue, mais droit insuffisant"
+        },
+        {
+          "id": "d",
+          "left": "404",
+          "right": "Ressource introuvable"
+        }
+      ],
+      "explanation": "401 et 403 sont souvent confondus. **401** : « Qui es-tu ? » (clé absente ou expirée). **403** : « Je sais qui tu es, mais tu n'as pas le droit. » Les remèdes sont différents : renouveler la connexion dans un cas, demander une autorisation dans l'autre.",
+      "trap": "Certaines API répondent 404 au lieu de 403, pour ne pas révéler qu'une ressource existe."
+    },
+    {
+      "id": "m05-n03-e03",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "rest",
+        "reaction"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Une API répond 429. Quelle est la bonne réaction ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Envoyer aussitôt la même demande, plusieurs fois, pour passer en priorité",
+          "correct": false,
+          "feedback": "Cela prolonge le blocage."
+        },
+        {
+          "id": "b",
+          "text": "Demander une nouvelle clé, car l'ancienne a été supprimée",
+          "correct": false,
+          "feedback": "Une clé invalide donnerait plutôt 401."
+        },
+        {
+          "id": "c",
+          "text": "Corriger le format de la demande, qui contient sûrement une erreur",
+          "correct": false,
+          "feedback": "Ce serait plutôt 400 ou 422."
+        },
+        {
+          "id": "d",
+          "text": "Attendre, selon le délai indiqué s'il y en a un, puis réessayer",
+          "correct": true,
+          "feedback": "Oui : trop de demandes ont été envoyées."
+        }
+      ],
+      "explanation": "429 veut dire « trop de demandes ». La réponse contient parfois un en-tête **Retry-After**, qui indique combien de temps patienter. À plus long terme, on espace les demandes, on les regroupe, ou l'on garde en mémoire les réponses qui changent peu.",
+      "trap": "Créer plusieurs clés pour contourner la limite est souvent interdit par les conditions du service."
+    },
+    {
+      "id": "m05-n03-e04",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "rest",
+        "pagination"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Pourquoi le total est-il faux ?",
+      "artifact": {
+        "label": "Appel et réponse",
+        "text": "GET /factures?annee=2026\n→ 200\n→ { \"resultats\": [100 factures], \"total\": 1240, \"page_suivante\": \"/factures?annee=2026&page=2\" }\n\nRapport produit : « 100 factures en 2026 »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "L'API est en panne, car elle n'a renvoyé que 100 factures",
+          "correct": false,
+          "feedback": "Elle fonctionne normalement, page par page."
+        },
+        {
+          "id": "b",
+          "text": "Il fallait utiliser POST pour recevoir toutes les factures",
+          "correct": false,
+          "feedback": "Le verbe ne change pas la pagination."
+        },
+        {
+          "id": "c",
+          "text": "Seule la première page a été lue",
+          "correct": true,
+          "feedback": "Oui : il y a une page suivante et un total de 1 240."
+        },
+        {
+          "id": "d",
+          "text": "Le code 200 indique que 200 factures auraient dû arriver",
+          "correct": false,
+          "feedback": "200 signifie « réussi », rien à voir avec un nombre."
+        }
+      ],
+      "explanation": "La réponse donnait deux indices : « total » et « page_suivante ». Il faut **boucler** jusqu'à ce qu'il n'y ait plus de page, avec une limite de sécurité. Si l'on veut seulement le nombre, le champ total suffit et évite douze appels de plus.",
+      "trap": "Un résultat rond (100, 50, 1 000) doit te faire penser à une page incomplète."
+    },
+    {
+      "id": "m05-n03-e05",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "rest",
+        "statut"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un code 200 garantit que la réponse contient ce que tu voulais.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Un code 200 signifie au contraire qu'aucune donnée n'a été trouvée par le serveur.",
+          "correct": false,
+          "feedback": "Il signifie que la demande a été traitée avec succès."
+        },
+        {
+          "id": "b",
+          "text": "Il dit que la demande a été traitée ; le contenu reste à vérifier.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Un code 200 ne veut rien dire, et il faut toujours l'ignorer.",
+          "correct": false,
+          "feedback": "C'est une information utile, mais incomplète."
+        }
+      ],
+      "explanation": "Une recherche sans résultat peut répondre 200 avec une liste **vide**. Certaines API renvoient même 200 avec « erreur » dans le texte. Le programme vérifie donc le code, puis la présence des champs attendus, puis leur plausibilité.",
+      "trap": "« Ça répond » et « ça marche » sont deux constats différents."
+    },
+    {
+      "id": "m05-n03-e06",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "rest",
+        "idempotence"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Une demande POST /commandes expire sans réponse. Le programme la renvoie automatiquement. Certains clients reçoivent deux commandes.",
+      "question": "Quelle solution est la plus solide, si l'API la propose ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ne jamais renvoyer une demande, même en cas de panne",
+          "correct": false,
+          "feedback": "Des commandes seraient perdues."
+        },
+        {
+          "id": "b",
+          "text": "Attendre une minute de plus avant de renvoyer",
+          "correct": false,
+          "feedback": "Le doublon arriverait simplement plus tard."
+        },
+        {
+          "id": "c",
+          "text": "Remplacer POST par GET, qui peut être répété sans danger",
+          "correct": false,
+          "feedback": "GET sert à lire, il ne créerait pas la commande."
+        },
+        {
+          "id": "d",
+          "text": "Joindre un identifiant unique, le même à chaque nouvel essai",
+          "correct": true,
+          "feedback": "Oui : l'API reconnaît la demande et ne crée qu'une commande."
+        }
+      ],
+      "explanation": "On parle de **clé d'idempotence**. Le programme la crée avant le premier essai et la garde pour les suivants. Si l'API n'en propose pas, on vérifie d'abord si la commande existe, par exemple grâce à une référence interne placée dans la demande.",
+      "trap": "Une clé différente à chaque essai annule complètement la protection."
+    },
+    {
+      "id": "m05-n03-e07",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "rest",
+        "programme"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle ligne de ce programme de synchronisation est risquée ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Lire les clients page par page, jusqu'à la dernière",
+          "error": false,
+          "feedback": "Rien n'est oublié."
+        },
+        {
+          "id": "b",
+          "text": "Si 429 : attendre le délai indiqué, puis reprendre",
+          "error": false,
+          "feedback": "La limite est respectée."
+        },
+        {
+          "id": "c",
+          "text": "Si 404 sur un client : le recréer automatiquement",
+          "error": true,
+          "feedback": "Il a peut-être été supprimé exprès, ou fusionné avec un autre."
+        },
+        {
+          "id": "d",
+          "text": "Si 500 : réessayer trois fois, puis signaler",
+          "error": false,
+          "feedback": "Un nombre d'essais limité, avec une alerte."
+        }
+      ],
+      "explanation": "404 dit que la ressource est **introuvable**, pas pourquoi. La recréer peut faire revenir une personne qui a demandé l'effacement de ses données. On note le cas, on cherche la raison, et l'on décide d'une règle : quel système fait autorité ?",
+      "trap": "Une réaction automatique à une absence est une décision, pas un détail technique."
+    },
+    {
+      "id": "m05-n03-e08",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "rest",
+        "debit"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Une API accepte 60 demandes par minute. Tu dois lire 9 000 fiches, une par demande. Combien de temps au minimum ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 9 minutes",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 90 minutes",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 2 heures et demie",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 15 heures",
+          "correct": false
+        }
+      ],
+      "explanation": "9 000 ÷ 60 = 150 minutes, soit **2 h 30**. Si l'API permet de lire 100 fiches par demande, 90 demandes suffisent : une minute et demie. Avant d'optimiser le programme, on cherche donc dans la documentation une lecture **groupée** ou un export.",
+      "trap": "Calcule la durée avant de lancer : tu éviteras de découvrir le problème au bout d'une heure."
+    },
+    {
+      "id": "m05-n03-e09",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "rest",
+        "delta"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Chaque nuit, on synchronise 80 000 produits, dont environ 200 ont changé. Quelle méthode choisir ?",
+      "a": {
+        "label": "Méthode A",
+        "text": "Demander tous les produits, puis comparer chacun avec la copie locale."
+      },
+      "b": {
+        "label": "Méthode B",
+        "text": "Demander les produits modifiés depuis la dernière synchronisation réussie."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car relire tout chaque nuit est la seule façon d'être exact",
+          "correct": false,
+          "feedback": "C'est sûr, mais très lourd ; un contrôle complet peut se faire plus rarement."
+        },
+        {
+          "id": "b",
+          "text": "A, car les comparaisons locales ne coûtent rien",
+          "correct": false,
+          "feedback": "La lecture de 80 000 produits, elle, coûte du temps et des demandes."
+        },
+        {
+          "id": "c",
+          "text": "B, car on ne transporte que ce qui a changé",
+          "correct": true,
+          "feedback": "Oui : environ 200 produits au lieu de 80 000."
+        },
+        {
+          "id": "d",
+          "text": "B, car une synchronisation partielle ne peut rien manquer",
+          "correct": false,
+          "feedback": "Elle peut manquer des suppressions : il faut les prévoir."
+        }
+      ],
+      "explanation": "On garde la date de la dernière synchronisation **réussie**, pas simplement la dernière tentative : sinon, une panne crée un trou. On prévoit aussi les suppressions, et une comparaison complète de temps en temps, par exemple chaque mois.",
+      "trap": "Noter la date avant de vérifier la réussite est une façon classique de perdre des données."
+    },
+    {
+      "id": "m05-n03-e10",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "rest",
+        "erreurs"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Face à une erreur 400, renvoyer exactement la même demande finira par fonctionner.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Le problème est dans la demande : il faut la corriger.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Une erreur 400 indique que le serveur est en maintenance, il faut donc attendre.",
+          "correct": false,
+          "feedback": "Une maintenance donne plutôt 503."
+        },
+        {
+          "id": "c",
+          "text": "Une erreur 400 signifie que la demande a réussi, mais plus lentement que prévu.",
+          "correct": false,
+          "feedback": "Les codes 4xx signalent un échec."
+        }
+      ],
+      "explanation": "Règle simple : **4xx**, je regarde ma demande ; **5xx**, le problème est probablement en face et un nouvel essai peut aider. L'exception importante est 429, où la demande est correcte mais arrive trop tôt. Le texte de la réponse précise souvent le champ fautif.",
+      "trap": "Lis le corps de l'erreur avant de chercher ailleurs : la solution y est souvent écrite."
+    },
+    {
+      "id": "m05-n03-e11",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "rest",
+        "agent"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un agent doit utiliser une API interne de 120 points d'accès. Un collègue propose de créer automatiquement 120 outils, un par point d'accès.",
+      "question": "Quelle est la meilleure approche ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Créer les 120 outils, pour ne limiter aucune possibilité",
+          "correct": false,
+          "feedback": "Trop de choix, et des suppressions accessibles sans nécessité."
+        },
+        {
+          "id": "b",
+          "text": "Donner à l'agent un outil unique, capable d'appeler n'importe quelle adresse",
+          "correct": false,
+          "feedback": "Encore plus large, et presque impossible à contrôler."
+        },
+        {
+          "id": "c",
+          "text": "Copier la documentation des 120 points d'accès dans le prompt",
+          "correct": false,
+          "feedback": "Un contexte énorme, sans aucune limite de droits."
+        },
+        {
+          "id": "d",
+          "text": "Partir des tâches réelles et créer quelques outils ciblés",
+          "correct": true,
+          "feedback": "Oui : par exemple « trouver une commande et son suivi »."
+        }
+      ],
+      "explanation": "On observe les **demandes** : dix tâches couvrent souvent l'essentiel. Un outil peut réunir trois appels d'API et ne renvoyer que les champs utiles. Les actions de modification sont ajoutées une par une, avec leurs contrôles.",
+      "trap": "Une API est faite pour des programmeurs ; un outil d'agent est fait pour une intention."
+    }
+  ]
+}

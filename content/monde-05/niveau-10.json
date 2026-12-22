@@ -1,0 +1,490 @@
+{
+  "id": "m05-n10",
+  "world": 5,
+  "number": 10,
+  "title": "Concevoir une intégration",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Commence par le **besoin** : qui fait quoi aujourd'hui, à quelle fréquence, avec quelles exceptions ?",
+      "Pour chaque donnée, désigne une **source de vérité** : le système qui a raison en cas de désaccord.",
+      "Choisis le plus simple qui convient : export, automatisation visuelle, API, puis agent si des décisions l'exigent.",
+      "Décris les **échecs** avant de construire : donnée absente, doublon, service en panne.",
+      "Teste avec des données fictives, puis sur un petit groupe, avec un retour en arrière possible.",
+      "Désigne un **responsable** et des mesures : volume, échecs, temps gagné."
+    ],
+    "example": "« Une nouvelle commande crée une fiche de livraison. La boutique fait foi pour l'adresse. En cas d'échec : alerte à la logistique, nouvel essai manuel. »"
+  },
+  "exercises": [
+    {
+      "id": "m05-n10-e01",
+      "type": "ordre",
+      "difficulty": 2,
+      "tags": [
+        "conception",
+        "etapes"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Remets dans l'ordre la construction d'une intégration.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Observer comment le travail se fait aujourd'hui"
+        },
+        {
+          "id": "b",
+          "text": "Écrire les règles, les exceptions et les échecs prévus"
+        },
+        {
+          "id": "c",
+          "text": "Construire une première version limitée"
+        },
+        {
+          "id": "d",
+          "text": "L'essayer avec un petit groupe"
+        },
+        {
+          "id": "e",
+          "text": "L'étendre à tous et suivre les mesures"
+        }
+      ],
+      "explanation": "L'**observation** révèle ce que personne ne pense à dire : « le vendredi, on fait autrement ». Le petit groupe révèle ce que l'observation a manqué. Chaque étape rend la suivante moins risquée, et corriger une règle écrite coûte bien moins cher que corriger une intégration en service.",
+      "trap": "Commencer par choisir l'outil donne une solution qui cherche son problème."
+    },
+    {
+      "id": "m05-n10-e02",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "conception",
+        "source-verite"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "L'adresse d'un client diffère entre la boutique et la comptabilité. Que faut-il décider en premier ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Quelle adresse est la plus longue, donc sans doute la plus complète",
+          "correct": false,
+          "feedback": "La longueur ne prouve rien."
+        },
+        {
+          "id": "b",
+          "text": "Quel modèle d'IA pourra deviner la bonne adresse",
+          "correct": false,
+          "feedback": "Il ne connaît pas l'adresse réelle du client."
+        },
+        {
+          "id": "c",
+          "text": "À quelle heure de la nuit copier les données dans les deux sens",
+          "correct": false,
+          "feedback": "Sans règle, chaque copie peut écraser la bonne valeur."
+        },
+        {
+          "id": "d",
+          "text": "Quel système fait foi pour cette donnée",
+          "correct": true,
+          "feedback": "Oui : c'est la source de vérité."
+        }
+      ],
+      "explanation": "La réponse peut varier **selon la donnée** : la boutique pour l'adresse de livraison, la comptabilité pour l'adresse de facturation. On modifie à un seul endroit, puis on copie vers les autres. Les différences deviennent alors des erreurs à corriger, pas des mystères.",
+      "trap": "Une copie dans les deux sens sans règle finit toujours par effacer une correction."
+    },
+    {
+      "id": "m05-n10-e03",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "conception",
+        "simplicite"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Une fois par trimestre, un responsable transmet 40 lignes de chiffres à un autre service. Que proposes-tu ?",
+      "a": {
+        "label": "Proposition A",
+        "text": "Un serveur MCP, un agent et un suivi en temps réel des chiffres."
+      },
+      "b": {
+        "label": "Proposition B",
+        "text": "Un modèle de fichier clair, avec une courte liste de vérification."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car une solution moderne sera plus facile à faire évoluer",
+          "correct": false,
+          "feedback": "Elle demanderait surtout de l'entretien pour quatre envois par an."
+        },
+        {
+          "id": "b",
+          "text": "A, car un envoi manuel est toujours une erreur",
+          "correct": false,
+          "feedback": "Pour un envoi rare et relu, il est parfaitement raisonnable."
+        },
+        {
+          "id": "c",
+          "text": "B, car l'effort reste proportionné à quatre envois par an",
+          "correct": true,
+          "feedback": "Oui : simple, fiable et compris de tous."
+        },
+        {
+          "id": "d",
+          "text": "B, car quarante lignes dépassent ce qu'une API peut transmettre",
+          "correct": false,
+          "feedback": "C'est au contraire un très petit volume."
+        }
+      ],
+      "explanation": "Si l'envoi prend 20 minutes, il coûte 1 h 20 **par an**. Aucune intégration ne sera rentable avant longtemps. En revanche, si l'envoi devenait quotidien ou si les erreurs étaient graves, la question se poserait autrement.",
+      "trap": "Savoir dire « pas besoin d'automatiser » fait partie du métier."
+    },
+    {
+      "id": "m05-n10-e04",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "conception",
+        "cahier"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle ligne de ce cahier des charges est trop vague pour être construite et testée ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Déclencheur : commande payée dans la boutique",
+          "error": false,
+          "feedback": "Un événement précis."
+        },
+        {
+          "id": "b",
+          "text": "Traiter correctement les cas particuliers",
+          "error": true,
+          "feedback": "Lesquels, et comment ? Chacun imaginera autre chose."
+        },
+        {
+          "id": "c",
+          "text": "Adresse incomplète : ne pas créer la fiche, prévenir la logistique",
+          "error": false,
+          "feedback": "Un cas et une réaction."
+        },
+        {
+          "id": "d",
+          "text": "Objectif : fiche créée en moins de 5 minutes",
+          "error": false,
+          "feedback": "Une mesure vérifiable."
+        }
+      ],
+      "explanation": "On remplace la phrase par une **liste** : commande à l'étranger, produit épuisé, livraison en deux colis, annulation. Pour chacun : que fait-on, et qui décide ? Les cas non prévus vont vers une personne. Une bonne ligne se transforme directement en test.",
+      "trap": "Si deux personnes comprennent une règle différemment, le programme en choisira une troisième."
+    },
+    {
+      "id": "m05-n10-e05",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "conception",
+        "boucle-synchro"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Pourquoi le numéro de téléphone corrigé redevient-il faux chaque jour ?",
+      "artifact": {
+        "label": "Observations",
+        "text": "Mardi 14:00  numéro corrigé dans le logiciel de contacts\nMardi 23:00  copie nocturne : comptabilité → contacts\nMercredi 08:00  l'ancien numéro est de retour dans les contacts"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "La personne a mal enregistré sa correction mardi",
+          "correct": false,
+          "feedback": "Le numéro était bien corrigé avant la copie."
+        },
+        {
+          "id": "b",
+          "text": "Le logiciel de contacts limite le nombre de modifications",
+          "correct": false,
+          "feedback": "Rien ne l'indique."
+        },
+        {
+          "id": "c",
+          "text": "La copie nocturne est tombée en panne",
+          "correct": false,
+          "feedback": "Elle fonctionne au contraire, et c'est elle qui écrase la correction."
+        },
+        {
+          "id": "d",
+          "text": "La comptabilité écrase les contacts avec sa propre valeur",
+          "correct": true,
+          "feedback": "Oui : la correction a été faite du mauvais côté de la copie."
+        }
+      ],
+      "explanation": "La copie traite la comptabilité comme la **source de vérité**. Il faut soit corriger là-bas, soit changer la règle pour ce champ. L'équipe doit surtout le savoir : un champ copié devrait être affiché en lecture seule dans le système qui le reçoit.",
+      "trap": "Corriger une copie donne l'impression d'avoir réparé, jusqu'à la prochaine synchronisation."
+    },
+    {
+      "id": "m05-n10-e06",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "conception",
+        "agent-ou-regles"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Des factures arrivent en PDF, avec des mises en page très variées. Il faut extraire le montant, puis lancer le paiement si le bon de commande correspond.",
+      "question": "Quelle répartition est la plus solide ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un modèle extrait les champs, des règles comparent, une personne valide avant le paiement",
+          "correct": true,
+          "feedback": "Oui : chacun fait ce qu'il sait faire."
+        },
+        {
+          "id": "b",
+          "text": "Un agent fait tout, du PDF jusqu'au paiement, pour éviter les transferts entre étapes",
+          "correct": false,
+          "feedback": "Une erreur de lecture deviendrait directement un paiement."
+        },
+        {
+          "id": "c",
+          "text": "Des règles fixes lisent chaque PDF selon la position exacte du montant",
+          "correct": false,
+          "feedback": "Les mises en page varient trop."
+        },
+        {
+          "id": "d",
+          "text": "Une personne ressaisit tout, car aucun modèle ne sait lire un PDF",
+          "correct": false,
+          "feedback": "L'extraction est un bon usage, si elle est contrôlée."
+        }
+      ],
+      "explanation": "Le modèle traite la **variété**, les règles assurent l'**exactitude**, la personne prend les cas douteux et engage l'argent. On vérifie l'extraction par des calculs : lignes additionnées = total ? On peut alléger la validation plus tard, si les mesures le justifient.",
+      "trap": "Place la frontière juste avant l'action irréversible, pas après."
+    },
+    {
+      "id": "m05-n10-e07",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "conception",
+        "rentabilite"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Une tâche prend 6 minutes, 50 fois par semaine. L'automatiser demande 60 heures de travail. Après combien de semaines le temps est-il récupéré, sans compter l'entretien ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 2 semaines",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 12 semaines",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "≈ 50 semaines",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 3 ans",
+          "correct": false
+        }
+      ],
+      "explanation": "6 × 50 = 300 minutes, soit **5 heures par semaine**. 60 ÷ 5 = 12 semaines. Avec une heure d'entretien hebdomadaire, le gain tombe à 4 heures et il faut 15 semaines. Le calcul ne dit pas tout : moins d'erreurs ou une réponse plus rapide comptent aussi.",
+      "trap": "L'entretien est presque toujours oublié : ajoute-le avant de promettre un gain."
+    },
+    {
+      "id": "m05-n10-e08",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "conception",
+        "test-reel"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Tester une intégration directement sur les vraies données est la méthode la plus sûre.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Une erreur toucherait de vrais clients : on commence avec des données fictives.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Les vraies données ne doivent jamais être utilisées, même une fois l'intégration en service.",
+          "correct": false,
+          "feedback": "Elle est justement faite pour les traiter."
+        },
+        {
+          "id": "c",
+          "text": "Il ne faut pas tester, car un test ne reproduit jamais exactement la réalité.",
+          "correct": false,
+          "feedback": "Il est incomplet, mais trouve beaucoup d'erreurs."
+        }
+      ],
+      "explanation": "On crée des cas **fictifs** variés : accents, champ vide, montant nul, doublon. Puis on observe l'intégration en vrai sans la laisser agir : elle écrit ce qu'elle aurait fait. Enfin, on l'active pour un petit groupe. Chaque étape élargit la confiance.",
+      "trap": "Le bouton « tester » de certains outils exécute vraiment l'action : vérifie-le avant de cliquer."
+    },
+    {
+      "id": "m05-n10-e09",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "conception",
+        "mise-en-service"
+      ],
+      "multiple": true,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Que faut-il avoir prêt avant de mettre une intégration en service ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le nom de la personne responsable",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Une façon de l'arrêter rapidement",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Une alerte en cas d'échec",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "La garantie écrite qu'aucune erreur ne se produira",
+          "correct": false,
+          "feedback": "Personne ne peut l'assurer ; on se prépare plutôt à réagir."
+        },
+        {
+          "id": "e",
+          "text": "La suppression de l'ancienne méthode, dès le premier jour",
+          "correct": false,
+          "feedback": "Garde-la quelque temps, pour pouvoir revenir en arrière."
+        }
+      ],
+      "explanation": "Ces trois points se préparent en **une heure** et changent tout le jour d'un problème : on sait vite, on sait qui, on sait arrêter. L'ancienne méthode reste disponible pendant la période d'essai, puis on la retire pour de bon, afin de ne pas entretenir deux systèmes.",
+      "trap": "Essaie vraiment le bouton d'arrêt une fois : un arrêt jamais testé réserve des surprises."
+    },
+    {
+      "id": "m05-n10-e10",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "conception",
+        "demande-floue"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un directeur te dit : « Je veux connecter l'IA à tous nos logiciels avant la fin du mois. »",
+      "question": "Quelle est ta première réponse utile ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "« D'accord, je demande un accès complet à tous les logiciels dès aujourd'hui. »",
+          "correct": false,
+          "feedback": "Beaucoup de droits, sans aucun usage défini."
+        },
+        {
+          "id": "b",
+          "text": "« Impossible, il faut au moins deux ans pour un tel projet. »",
+          "correct": false,
+          "feedback": "Un refus sans analyse n'aide personne."
+        },
+        {
+          "id": "c",
+          "text": "« Je compare d'abord tous les modèles du marché, puis je reviens vers vous. »",
+          "correct": false,
+          "feedback": "Le modèle n'est pas la première question."
+        },
+        {
+          "id": "d",
+          "text": "« Quelles sont les deux ou trois tâches qui vous coûtent le plus aujourd'hui ? »",
+          "correct": true,
+          "feedback": "Oui : on ramène la demande à un besoin concret."
+        }
+      ],
+      "explanation": "« Connecter l'IA » est un **moyen**. La question fait apparaître un objectif : répondre plus vite, éviter une double saisie. On choisit alors une tâche fréquente, peu risquée et mesurable. Une petite réussite avant la fin du mois vaut mieux que dix connexions sans usage.",
+      "trap": "Une demande formulée comme une solution cache souvent un problème que personne n'a encore décrit."
+    },
+    {
+      "id": "m05-n10-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "conception",
+        "fiche"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète la fiche d'une intégration.",
+      "text": "Elle démarre sur un {{a}}. En cas de désaccord, la {{b}} l'emporte. Après un échec, une {{c}} part vers le {{d}}.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "événement précis",
+            "horaire approximatif",
+            "besoin général"
+          ],
+          "answer": "événement précis"
+        },
+        {
+          "id": "b",
+          "options": [
+            "source de vérité",
+            "valeur la plus longue",
+            "copie la plus récente"
+          ],
+          "answer": "source de vérité"
+        },
+        {
+          "id": "c",
+          "options": [
+            "alerte",
+            "facture",
+            "sauvegarde"
+          ],
+          "answer": "alerte"
+        },
+        {
+          "id": "d",
+          "options": [
+            "responsable",
+            "client",
+            "fournisseur du modèle"
+          ],
+          "answer": "responsable"
+        }
+      ],
+      "explanation": "Ces quatre réponses tiennent sur une **demi-page**. Elles permettent à une autre personne de comprendre, de dépanner ou d'arrêter l'intégration. Remarque que la copie la plus récente n'est pas forcément la bonne : elle peut avoir été écrasée par une synchronisation.",
+      "trap": "Si la fiche ne tient pas sur une page, l'intégration fait peut-être trop de choses."
+    }
+  ]
+}

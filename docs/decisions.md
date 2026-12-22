@@ -58,3 +58,9 @@ Format : date — décision — pourquoi — alternatives écartées.
 43. **Bandeaux importants collés en haut de l'écran** (mise à jour, erreur de stockage, messages des réglages) : la carte défile toute seule et les cachait.
 44. **Espaces insécables ajoutés à l'affichage** (`src/lib/typo.ts`), jamais dans le contenu ni dans les extraits de code.
 45. **Comparaisons : réponses numérotées 1, 2, 3**, car A et B désignent déjà les deux versions comparées.
+
+## 2026-12-22 — Phase 4 : contenu des mondes 1 à 5
+
+46. **Deux contrôles contre les réponses devinables**, bloquants dans `npm run validate` : par niveau, la bonne réponse ne peut être la plus longue que dans la moitié des questions à choix unique ; par monde, au plus 70 % de bonnes justifications plus longues (vrai-faux) et 70 % de réponses « A » ou « B » (comparaisons). En cas d'alerte, on allonge les mauvaises réponses, on n'assouplit pas la règle.
+47. **MCP : on enseigne la version de juillet 2026** (sans session). Les parties dépréciées (roots, sampling) et les prix des outils d'automatisation ne sont pas enseignés.
+48. **Règles enseignées « par défaut »** quand un fournisseur prévoit une exception (ex. modèles d'embeddings annoncés compatibles) : l'exception est citée et l'exercice marqué `volatile`.

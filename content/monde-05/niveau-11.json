@@ -1,0 +1,637 @@
+{
+  "id": "m05-n11",
+  "world": 5,
+  "number": 11,
+  "title": "Boss : Intégrations",
+  "boss": true,
+  "card": {
+    "lines": [
+      "Le modèle **demande**, l'application **contrôle et exécute**.",
+      "Schéma respecté ne veut pas dire action permise : règles et droits se vérifient ensuite.",
+      "Réflexe devant un code : **4xx**, ma demande ; **5xx**, le service ; **429**, j'attends.",
+      "Secrets hors du code, du prompt et des journaux ; droits **minimaux** ; clé exposée = clé révoquée.",
+      "MCP standardise la connexion, pas la confiance.",
+      "Prévois toujours : doublon, panne, silence. Et un responsable."
+    ],
+    "example": "Devant un problème d'intégration : quelle étape a échoué, qui devait la contrôler, et qu'est-ce qui aurait dû nous prévenir ?"
+  },
+  "exercises": [
+    {
+      "id": "m05-n11-e01",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "outils"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle correction empêche le plus sûrement cet incident de se reproduire ?",
+      "artifact": {
+        "label": "Trace",
+        "text": "Utilisateur : « Annule ma commande 512 »\nDemande du modèle : annuler_commande(numero = 521)\nApplication : exécution → réussie\nRéponse : « Votre commande 512 est annulée. »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Demander au modèle de relire deux fois chaque numéro",
+          "correct": false,
+          "feedback": "Utile parfois, mais sans garantie."
+        },
+        {
+          "id": "b",
+          "text": "Vérifier que la commande appartient au client et faire confirmer",
+          "correct": true,
+          "feedback": "Oui : l'inversion 521 serait arrêtée avant l'exécution."
+        },
+        {
+          "id": "c",
+          "text": "Remplacer les numéros par des noms de produits, plus faciles à retenir",
+          "correct": false,
+          "feedback": "Plusieurs commandes peuvent contenir le même produit."
+        },
+        {
+          "id": "d",
+          "text": "Supprimer la phrase finale, puisqu'elle est inexacte",
+          "correct": false,
+          "feedback": "L'annulation erronée aurait quand même eu lieu."
+        }
+      ],
+      "explanation": "Deux contrôles auraient suffi : l'**appartenance** (521 est-elle à ce client ?) et un **récapitulatif** (« Annuler la commande 521, 2 livres, 34 € ? »). Si 521 appartient aussi au client, seul le récapitulatif protège. Le modèle, lui, a annoncé ce qui était demandé, pas ce qui a été fait.",
+      "trap": "Fais rédiger la confirmation à partir du résultat de l'outil, jamais à partir de la demande."
+    },
+    {
+      "id": "m05-n11-e02",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "boss",
+        "codes-reaction"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque réponse d'une API à la première réaction adaptée.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "400",
+          "right": "Corriger la demande"
+        },
+        {
+          "id": "b",
+          "left": "401",
+          "right": "Renouveler l'authentification"
+        },
+        {
+          "id": "c",
+          "left": "429",
+          "right": "Ralentir et attendre"
+        },
+        {
+          "id": "d",
+          "left": "503",
+          "right": "Réessayer un peu plus tard"
+        }
+      ],
+      "explanation": "Les codes orientent l'**enquête**. 400 et 401 demandent un changement de ta part. 429 et 503 demandent surtout du temps, avec un en-tête Retry-After parfois fourni. Un programme qui traite les quatre de la même façon insiste là où il devrait corriger, ou abandonne là où il devrait patienter.",
+      "trap": "Enregistre le code et le message : « erreur API » dans un journal n'aide personne."
+    },
+    {
+      "id": "m05-n11-e03",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "jeton-prompt"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Pour aller vite, un collègue a mis le jeton d'accès de la messagerie dans les instructions de l'assistant. L'assistant est utilisé par 60 personnes.",
+      "question": "Quelle suite donner ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ajouter « ne révèle jamais ce jeton » juste après le jeton",
+          "correct": false,
+          "feedback": "Une consigne n'est pas une protection fiable."
+        },
+        {
+          "id": "b",
+          "text": "Le garder, mais le réécrire à l'envers pour le cacher",
+          "correct": false,
+          "feedback": "Facile à deviner, et l'assistant pourrait l'expliquer."
+        },
+        {
+          "id": "c",
+          "text": "Le déplacer dans la description d'un outil, moins visible",
+          "correct": false,
+          "feedback": "La description fait aussi partie du contexte."
+        },
+        {
+          "id": "d",
+          "text": "Le révoquer, puis placer le nouveau hors du contexte",
+          "correct": true,
+          "feedback": "Oui : l'application l'ajoutera au moment de l'appel."
+        }
+      ],
+      "explanation": "Le jeton a pu être **lu** ou enregistré : on le considère comme exposé. Le nouveau est rangé dans un coffre, avec des droits réduits. On vérifie aussi l'utilisation récente de la messagerie. Le modèle n'a besoin que d'un outil, pas du secret qui l'ouvre.",
+      "trap": "Si le modèle peut lire un secret, considère que ses utilisateurs le peuvent aussi."
+    },
+    {
+      "id": "m05-n11-e04",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "mcp"
+      ],
+      "multiple": false,
+      "volatile": true,
+      "source": "https://modelcontextprotocol.io/docs/learn/architecture",
+      "verifiedAt": "2026-12-22",
+      "question": "Quelle phrase décrit correctement MCP ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un service en ligne qui héberge et vérifie tous les outils disponibles",
+          "correct": false,
+          "feedback": "MCP n'est pas un hébergeur et ne certifie rien."
+        },
+        {
+          "id": "b",
+          "text": "Un protocole commun entre des applications d'IA et des serveurs d'outils",
+          "correct": true,
+          "feedback": "Oui : une façon standard de se relier."
+        },
+        {
+          "id": "c",
+          "text": "Une technique d'entraînement qui apprend au modèle à appeler des API",
+          "correct": false,
+          "feedback": "Aucun entraînement n'est en jeu."
+        },
+        {
+          "id": "d",
+          "text": "Un format de fichier destiné à ranger les prompts d'une équipe",
+          "correct": false,
+          "feedback": "Des prompts peuvent être proposés, mais ce n'est pas sa définition."
+        }
+      ],
+      "explanation": "Un **serveur** MCP peut proposer des outils, des ressources et des prompts. L'**hôte** reste responsable de ce qu'il autorise. Le bénéfice est la réutilisation : un même serveur peut servir plusieurs applications.",
+      "trap": "Demande « de quel côté est le contrôle ? » : pour MCP, c'est d'abord l'hôte, puis le serveur pour ses propres accès."
+    },
+    {
+      "id": "m05-n11-e05",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "schema"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Cet outil envoie un bon d'achat. Quelle ligne corriger en priorité ?",
+      "artifactKind": "schema",
+      "lines": [
+        {
+          "id": "a",
+          "text": "client_id : identifiant donné par chercher_client",
+          "error": false,
+          "feedback": "Une provenance claire."
+        },
+        {
+          "id": "b",
+          "text": "motif : \"retard\" | \"produit_abime\" | \"autre\"",
+          "error": false,
+          "feedback": "Une liste fermée, avec une issue."
+        },
+        {
+          "id": "c",
+          "text": "montant : nombre, sans unité ni maximum",
+          "error": true,
+          "feedback": "Euros ou centimes ? 5 ou 5 000 ? Rien n'est précisé."
+        },
+        {
+          "id": "d",
+          "text": "message : texte court, relu avant envoi",
+          "error": false,
+          "feedback": "Un contrôle est prévu."
+        }
+      ],
+      "explanation": "On écrit par exemple « montant_euros : entier de 1 à 30 ». Le **maximum** est aussi vérifié par l'application, car le schéma seul ne suffit pas. Ici, une confusion entre euros et centimes multiplierait le bon par cent.",
+      "trap": "Pour tout champ qui touche à l'argent : unité, minimum, maximum."
+    },
+    {
+      "id": "m05-n11-e06",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "pages"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Une API renvoie 200 fiches par page et accepte 30 demandes par minute. Combien de temps faut-il au minimum pour lire 48 000 fiches ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 1 minute",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 8 minutes",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "≈ 80 minutes",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 27 heures",
+          "correct": false
+        }
+      ],
+      "explanation": "48 000 ÷ 200 = 240 pages. 240 ÷ 30 = **8 minutes**. Le dernier choix correspond à une lecture fiche par fiche : 48 000 ÷ 30 = 1 600 minutes, soit presque 27 heures. La taille de page change donc tout.",
+      "trap": "Vérifie la taille de page maximale : la valeur par défaut est souvent bien plus petite."
+    },
+    {
+      "id": "m05-n11-e07",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "evenements"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un entrepôt doit préparer chaque commande dans les dix minutes. Quel dispositif est le plus solide ?",
+      "a": {
+        "label": "Dispositif A",
+        "text": "Webhook signé, puis comparaison toutes les cinq minutes avec la liste des commandes."
+      },
+      "b": {
+        "label": "Dispositif B",
+        "text": "Webhook seul, sans vérification, car il n'a jamais échoué pendant les tests."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B, car un contrôle régulier ferait double emploi avec le webhook",
+          "correct": false,
+          "feedback": "Il sert justement quand le webhook n'arrive pas."
+        },
+        {
+          "id": "b",
+          "text": "B, car une semaine de tests réussis prouve qu'aucun message ne se perdra",
+          "correct": false,
+          "feedback": "Une panne future reste possible."
+        },
+        {
+          "id": "c",
+          "text": "A, car il combine la rapidité et le rattrapage des pertes",
+          "correct": true,
+          "feedback": "Oui : une commande oubliée est retrouvée en cinq minutes environ."
+        },
+        {
+          "id": "d",
+          "text": "A, car la comparaison régulière permet de se passer de la signature",
+          "correct": false,
+          "feedback": "La signature répond à un autre risque : les faux messages."
+        }
+      ],
+      "explanation": "Le webhook tient le délai de dix minutes dans le cas **normal**. La comparaison limite les conséquences du cas **anormal**. Il faut encore éviter les doublons : une commande retrouvée par le contrôle ne doit pas être préparée une seconde fois si le webhook arrive en retard.",
+      "trap": "Pour chaque message attendu, demande : comment saurai-je qu'il n'est pas arrivé ?"
+    },
+    {
+      "id": "m05-n11-e08",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "oauth"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Avec OAuth, retirer l'accès d'une application oblige à changer son mot de passe.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Il faut même changer le mot de passe de toutes les autres applications reliées.",
+          "correct": false,
+          "feedback": "Chaque autorisation est indépendante."
+        },
+        {
+          "id": "b",
+          "text": "On révoque l'autorisation de cette application, sans toucher au reste.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Un accès accordé avec OAuth ne peut plus jamais être retiré.",
+          "correct": false,
+          "feedback": "Il peut l'être, en général depuis les réglages du compte."
+        }
+      ],
+      "explanation": "L'application n'a jamais eu le mot de passe : elle possède un **jeton** à elle. On coupe ce jeton, et les autres applications continuent. Selon le service, un jeton d'accès déjà délivré peut rester valable quelques minutes, jusqu'à son expiration.",
+      "trap": "Regarde une fois par an la liste des applications reliées à tes comptes : elle surprend souvent."
+    },
+    {
+      "id": "m05-n11-e09",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "serveur-tiers"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un serveur MCP très pratique convertit des documents. Il est distant, son auteur est inconnu, et tu veux lui envoyer des contrats confidentiels.",
+      "question": "Quelle décision est la plus raisonnable ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "L'utiliser, puisque la connexion est chiffrée de bout en bout",
+          "correct": false,
+          "feedback": "Le chiffrement protège le trajet, pas ce que le serveur fait ensuite."
+        },
+        {
+          "id": "b",
+          "text": "L'utiliser en demandant au serveur de ne rien conserver",
+          "correct": false,
+          "feedback": "Tu n'as aucun moyen de le vérifier."
+        },
+        {
+          "id": "c",
+          "text": "Chercher une conversion locale ou un fournisseur vérifié",
+          "correct": true,
+          "feedback": "Oui : les contrats ne partent pas chez un inconnu."
+        },
+        {
+          "id": "d",
+          "text": "L'utiliser seulement le soir, quand il y a moins de trafic",
+          "correct": false,
+          "feedback": "L'heure ne change rien au risque."
+        }
+      ],
+      "explanation": "Un serveur distant **reçoit** ce que tu lui envoies. Pour des documents confidentiels, il faut savoir qui le gère, où vont les données et combien de temps elles restent. Pour des documents publics, le même serveur pourrait être acceptable : la réponse dépend de la donnée.",
+      "trap": "« Pratique » et « de confiance » se jugent séparément, et le premier fait oublier le second."
+    },
+    {
+      "id": "m05-n11-e10",
+      "type": "ordre",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "conception"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un formulaire doit créer un ticket. Remets dans l'ordre les étapes suivies à la réception de chaque envoi.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Vérifier l'origine de l'envoi"
+        },
+        {
+          "id": "b",
+          "text": "Écarter les doublons et les champs invalides"
+        },
+        {
+          "id": "c",
+          "text": "Créer le ticket"
+        },
+        {
+          "id": "d",
+          "text": "Enregistrer le résultat, réussite ou échec"
+        },
+        {
+          "id": "e",
+          "text": "Alerter le responsable si la création a échoué"
+        }
+      ],
+      "explanation": "Un envoi d'origine inconnue ne mérite aucune analyse. Les contrôles passent tous **avant** l'action. Le résultat est enregistré dans tous les cas, puis l'alerte part s'il y a eu un échec.",
+      "trap": "Placer l'action avant un contrôle revient à ne pas avoir ce contrôle."
+    },
+    {
+      "id": "m05-n11-e11",
+      "type": "diagnostic",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "doublons"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quel défaut explique les deux remboursements ?",
+      "artifact": {
+        "label": "Journal",
+        "text": "14:02:00  remboursement demandé, clé = a81f\n14:02:10  délai dépassé, aucune réponse\n14:02:11  remboursement demandé, clé = c290\n14:02:12  réponse : réussi\nRelevé bancaire : 2 remboursements"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Le délai de dix secondes était trop long",
+          "correct": false,
+          "feedback": "Un délai plus court aurait produit la même situation."
+        },
+        {
+          "id": "b",
+          "text": "La banque a ignoré la clé d'idempotence reçue",
+          "correct": false,
+          "feedback": "Elle a reçu deux clés différentes, donc deux demandes."
+        },
+        {
+          "id": "c",
+          "text": "Le nouvel essai est parti trop tard",
+          "correct": false,
+          "feedback": "Une seconde plus tôt ou plus tard ne change rien."
+        },
+        {
+          "id": "d",
+          "text": "Le second essai a utilisé une nouvelle clé",
+          "correct": true,
+          "feedback": "Oui : a81f aurait permis de reconnaître la même demande."
+        }
+      ],
+      "explanation": "La première demande avait **réussi**, mais la réponse s'est perdue. Avec la même clé, la banque aurait renvoyé le résultat du premier remboursement. La clé doit être créée une fois par **intention** (« rembourser cette commande »), pas une fois par essai.",
+      "trap": "Cherche où la clé est créée : si c'est à l'intérieur de la boucle d'essais, le défaut est là."
+    },
+    {
+      "id": "m05-n11-e12",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "no-code"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Une automatisation visuelle relie le formulaire de contact au logiciel client. Son auteur est parti. Elle échoue une fois sur vingt et personne ne sait pourquoi.",
+      "question": "Par quoi commencer ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tout réécrire en code cette semaine, sans regarder l'existant",
+          "correct": false,
+          "feedback": "On risquerait de perdre des règles que personne n'a écrites."
+        },
+        {
+          "id": "b",
+          "text": "Augmenter le nombre d'essais jusqu'à ce que les échecs disparaissent",
+          "correct": false,
+          "feedback": "On cacherait la cause."
+        },
+        {
+          "id": "c",
+          "text": "Ouvrir l'historique et comparer les échecs entre eux",
+          "correct": true,
+          "feedback": "Oui : un point commun apparaît souvent vite."
+        },
+        {
+          "id": "d",
+          "text": "Désactiver les messages d'erreur, puisqu'ils sont rares",
+          "correct": false,
+          "feedback": "Un contact sur vingt serait perdu en silence."
+        }
+      ],
+      "explanation": "Les échecs ont peut-être tous un téléphone **vide** ou un nom avec apostrophe. Une fois la cause trouvée, on la corrige, on retraite les contacts perdus, puis on désigne un responsable et on rédige une demi-page d'explication. La question du code se posera ensuite, avec des faits.",
+      "trap": "Une panne régulière mais partielle dépend presque toujours des données : compare les cas."
+    },
+    {
+      "id": "m05-n11-e13",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "reduire-risque"
+      ],
+      "multiple": true,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un agent lit des e-mails d'inconnus et peut consulter la base clients. Quelles mesures réduisent vraiment le risque de fuite ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Limiter la lecture de la base au client concerné",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Faire valider tout envoi vers l'extérieur",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Présenter le contenu des e-mails comme des données",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Choisir un modèle plus grand, qui ne se fait jamais tromper",
+          "correct": false,
+          "feedback": "Aucun modèle n'offre cette garantie."
+        },
+        {
+          "id": "e",
+          "text": "Écrire les instructions de sécurité en majuscules",
+          "correct": false,
+          "feedback": "La mise en forme ne crée pas une barrière."
+        }
+      ],
+      "explanation": "On agit sur les trois éléments dangereux : moins de **données** accessibles, une **sortie** contrôlée, un **contenu** inconnu séparé des consignes. La troisième mesure aide sans suffire. Les deux premières tiennent même si le modèle se laisse tromper.",
+      "trap": "Évalue chaque protection en supposant que le modèle a déjà été trompé."
+    },
+    {
+      "id": "m05-n11-e14",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "succes"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Une intégration qui n'a signalé aucune erreur depuis un mois fonctionne forcément.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Au contraire, un mois sans erreur prouve qu'elle est en panne depuis le début.",
+          "correct": false,
+          "feedback": "Elle peut très bien fonctionner : l'absence d'erreur ne prouve rien dans un sens ni dans l'autre."
+        },
+        {
+          "id": "b",
+          "text": "Elle a pu s'arrêter, ou échouer sans prévenir : on vérifie aussi le volume traité.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Il suffit d'attendre un deuxième mois pour en être tout à fait certain.",
+          "correct": false,
+          "feedback": "Attendre n'apporte pas de preuve."
+        }
+      ],
+      "explanation": "On suit un signe d'**activité** : nombre de commandes copiées hier, comparé au nombre de commandes reçues. Zéro erreur et zéro commande traitée est une panne. Zéro erreur et 120 commandes sur 120 est une bonne nouvelle.",
+      "trap": "Mesure ce qui réussit, pas seulement ce qui échoue."
+    },
+    {
+      "id": "m05-n11-e15",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "proposition"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Une école veut un assistant qui répond aux parents : horaires, menus, absences. Les absences sont dans un logiciel avec API. Les horaires et les menus sont sur le site public.",
+      "question": "Quelle première version proposes-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Donner à l'assistant un accès complet au logiciel, pour répondre à tout dès le premier jour",
+          "correct": false,
+          "feedback": "Les dossiers de tous les élèves seraient exposés à la moindre erreur."
+        },
+        {
+          "id": "b",
+          "text": "Horaires et menus d'abord, puis les absences une fois la connexion des parents en place",
+          "correct": true,
+          "feedback": "Oui : utile vite, sans données personnelles au départ."
+        },
+        {
+          "id": "c",
+          "text": "Un agent autonome qui modifie aussi les absences signalées par e-mail",
+          "correct": false,
+          "feedback": "Un e-mail ne prouve pas qui écrit, et l'action touche un enfant."
+        },
+        {
+          "id": "d",
+          "text": "Attendre de pouvoir tout traiter en une seule fois, pour ne pas décevoir",
+          "correct": false,
+          "feedback": "On retarde un service simple et on apprend trop tard."
+        }
+      ],
+      "explanation": "Les informations **publiques** ne demandent aucun droit et couvrent sans doute beaucoup de questions. Les absences exigent d'authentifier le parent et de limiter l'accès à **son** enfant, avec un outil en lecture seule. On mesure la première version avant d'ajouter la seconde.",
+      "trap": "Classe les fonctions par risque autant que par utilité : l'ordre de construction en découle."
+    }
+  ]
+}
