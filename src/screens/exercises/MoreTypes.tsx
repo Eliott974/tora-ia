@@ -1,10 +1,12 @@
 // Types d'exercices « interactifs » : remettre dans l'ordre, relier, texte à trous, repère l'erreur.
 // Tout se fait au toucher (pas de glisser-déposer), avec des repères textuels en plus des couleurs.
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { RefObject } from 'preact';
+import { createPortal } from 'preact/compat';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Answer } from '../../lib/grade';
 import type { ErreurEx, OrdreEx, RelierEx, TrousEx } from '../../lib/types';
 import { shuffle, shuffleNotIdentity, type Rng } from '../../lib/random';
-import { prefersReducedMotion } from '../../lib/platform';
+import type { PagerHandle } from '../../components/Pager';
 import { RichText } from '../../components/RichText';
 import { Icon } from '../../components/Icon';
 
@@ -21,8 +23,6 @@ export function derangeAgainst<T extends { id: string }>(items: readonly T[], re
   return [...reference.slice(1), reference[0]].map((r) => items.find((x) => x.id === r.id)!);
 }
 
-const reveal = (el: Element | null | undefined) =>
-  el?.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 interface BodyProps<T> { ex: T; answer: Answer; setAnswer: SetAnswer; checked: boolean }
 
 // ---------------- Remettre dans l'ordre ----------------
@@ -36,7 +36,7 @@ export function OrdreBody({ ex, answer, setAnswer, checked }: BodyProps<OrdreEx>
     if (checked) return;
     setAnswer({ kind: 'order', ids: [...seq, id] });
     // VoiceOver : le bouton touché disparaît, on place le focus sur l'élément suivant à placer.
-    setTimeout(() => (poolRef.current?.querySelector('button') as HTMLElement | null)?.focus(), 0);
+    setTimeout(() => (poolRef.current?.querySelector('button') as HTMLElement | null)?.focus({ preventScroll: true }), 0);
   };
   const remove = (id: string) => !checked && setAnswer({ kind: 'order', ids: seq.filter((x) => x !== id) });
   return (
@@ -46,8 +46,8 @@ export function OrdreBody({ ex, answer, setAnswer, checked }: BodyProps<OrdreEx>
       <ol class="order-seq" aria-label="Ta séquence">
         {ex.items.map((_, i) => {
           const id = seq[i];
-          // Une seule case vide à la fois : les éléments à placer restent visibles à l'écran.
-          if (!checked && i > seq.length) return null;
+          // Seule la toute première case vide est montrée : ensuite, la place sert aux éléments à placer.
+          if (!checked && i >= Math.max(1, seq.length)) return null;
           const item = id ? byId.get(id) : undefined;
           const ok = checked && id === ex.items[i].id;
           return (
@@ -91,16 +91,19 @@ export function OrdreDetails({ ex }: { ex: OrdreEx }) {
 
 const PAIR_COLORS = ['#2563EB', '#C2410C', '#7C3AED', '#0E9F8E', '#B91C1C', '#CA8A04'];
 
-export function RelierBody({ ex, answer, setAnswer, checked }: BodyProps<RelierEx>) {
+export function RelierBody({ ex, answer, setAnswer, checked, pager }: BodyProps<RelierEx> & { pager: RefObject<PagerHandle | null> }) {
   const pairs = answer.kind === 'match' ? answer.pairs : {};
   const lefts = useMemo(() => shuffle(ex.pairs), [ex.id]);
   const rights = useMemo(() => derangeAgainst(ex.pairs, lefts), [ex.id]);
   const [active, setActive] = useState<string | null>(null);
-  const rightCol = useRef<HTMLDivElement>(null);
-  // En une colonne (petit écran, grand texte), on fait apparaître les définitions après le choix d'un terme.
-  useEffect(() => {
-    if (active && rightCol.current && getComputedStyle(rightCol.current.parentElement!).gridTemplateColumns.split(' ').length === 1) reveal(rightCol.current);
-  }, [active]);
+  // Deux colonnes si tout tient sur l'écran ; sinon un terme à la fois, avec toutes les définitions dessous.
+  const [oneByOne, setOneByOne] = useState(false);
+  useLayoutEffect(() => {
+    if (!oneByOne && !checked && (pager.current?.pageCount() ?? 1) > 1) {
+      setOneByOne(true);
+      setActive((a) => a ?? lefts[0].id);
+    }
+  });
   const numOf = (leftId: string) => lefts.findIndex((p) => p.id === leftId) + 1;
   const leftOfRight = (rightId: string) => Object.keys(pairs).find((l) => pairs[l] === rightId);
 
@@ -135,6 +138,51 @@ export function RelierBody({ ex, answer, setAnswer, checked }: BodyProps<RelierE
     setActive(lefts.find((p) => p.id !== active && next[p.id] === undefined)?.id ?? null);
   };
 
+  const rightItem = (p: (typeof rights)[number]) => {
+    const owner = leftOfRight(p.id);
+    const n = owner ? numOf(owner) : null;
+    return (
+      <button
+        key={p.id}
+        class={`match__item match__item--right ${owner ? 'is-paired' : ''}`}
+        style={n ? { '--pair': PAIR_COLORS[(n - 1) % PAIR_COLORS.length] } : undefined}
+        aria-disabled={checked}
+        onClick={() => tapRight(p.id)}
+      >
+        <span class="match__n" aria-hidden="true">{n ?? '·'}</span>
+        <RichText text={p.right} as="span" />
+        {n && <span class="sr-only">, reliée au terme {n}</span>}
+      </button>
+    );
+  };
+
+  if (oneByOne && !checked) {
+    const current = lefts.find((p) => p.id === active);
+    return (
+      <>
+        <RichText class="question" text={ex.question} />
+        <div class="match-steps" role="group" aria-label="Termes">
+          {lefts.map((p, i) => (
+            <button
+              key={p.id}
+              class={`match-steps__n ${active === p.id ? 'is-active' : ''} ${pairs[p.id] !== undefined ? 'is-paired' : ''}`}
+              style={{ '--pair': PAIR_COLORS[i % PAIR_COLORS.length] }}
+              aria-pressed={active === p.id}
+              aria-label={`Terme ${i + 1} : ${p.left}${pairs[p.id] !== undefined ? ', déjà relié' : ''}`}
+              onClick={() => setActive(p.id)}
+            >
+              {i + 1}
+            </button>
+          ))}
+        </div>
+        <div class="match-term" aria-live="polite">
+          {current ? <RichText text={current.left} as="span" /> : 'Tout est relié. Touche un numéro pour corriger.'}
+        </div>
+        <div class="match__col" role="group" aria-label="Définitions">{rights.map(rightItem)}</div>
+      </>
+    );
+  }
+
   return (
     <>
       <RichText class="question" text={ex.question} />
@@ -161,24 +209,8 @@ export function RelierBody({ ex, answer, setAnswer, checked }: BodyProps<RelierE
             );
           })}
         </div>
-        <div class="match__col" role="group" aria-label="Définitions" ref={rightCol}>
-          {rights.map((p) => {
-            const owner = leftOfRight(p.id);
-            const n = owner ? numOf(owner) : null;
-            return (
-              <button
-                key={p.id}
-                class={`match__item match__item--right ${owner ? 'is-paired' : ''}`}
-                style={n ? { '--pair': PAIR_COLORS[(n - 1) % PAIR_COLORS.length] } : undefined}
-                aria-disabled={checked}
-                onClick={() => tapRight(p.id)}
-              >
-                <span class="match__n" aria-hidden="true">{n ?? '·'}</span>
-                <RichText text={p.right} as="span" />
-                {n && <span class="sr-only">, reliée au terme {n}</span>}
-              </button>
-            );
-          })}
+        <div class="match__col" role="group" aria-label="Définitions">
+          {rights.map(rightItem)}
         </div>
       </div>
     </>
@@ -200,7 +232,7 @@ export function RelierDetails({ ex }: { ex: RelierEx }) {
 
 // ---------------- Texte à trous ----------------
 
-export function TrousBody({ ex, answer, setAnswer, checked }: BodyProps<TrousEx>) {
+export function TrousBody({ ex, answer, setAnswer, checked, pager, dock }: BodyProps<TrousEx> & { pager: RefObject<PagerHandle | null>; dock: HTMLElement | null }) {
   const values = answer.kind === 'blanks' ? answer.values : {};
   const order = useMemo(() => [...ex.text.matchAll(/\{\{([a-z0-9]+)\}\}/g)].map((m) => m[1]), [ex.id]);
   const opts = useMemo(() => Object.fromEntries(ex.blanks.map((b) => [b.id, shuffle(b.options)])), [ex.id]);
@@ -208,14 +240,15 @@ export function TrousBody({ ex, answer, setAnswer, checked }: BodyProps<TrousEx>
   const blank = (id: string) => ex.blanks.find((b) => b.id === id)!;
   const optsRef = useRef<HTMLDivElement>(null);
   const firstRender = useRef(true);
-  // Les choix doivent rester visibles au-dessus du bouton fixe « Vérifier ».
+  const textRef = useRef<HTMLParagraphElement>(null);
+  // Les choix sont dans la zone fixe, toujours visibles ; on tourne la page si le trou est plus loin.
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
     }
     if (!active) return;
-    reveal(optsRef.current);
+    pager.current?.show(textRef.current?.querySelectorAll('.blank')[order.indexOf(active)]);
     (optsRef.current?.querySelector('button') as HTMLElement | null)?.focus({ preventScroll: true });
   }, [active]);
   const choose = (v: string) => {
@@ -228,8 +261,8 @@ export function TrousBody({ ex, answer, setAnswer, checked }: BodyProps<TrousEx>
   return (
     <>
       <RichText class="question" text={ex.question} />
-      <p class="hint">Touche un trou, puis choisis le mot qui convient en dessous du texte.</p>
-      <p class="trous-text">
+      <p class="hint">Touche un trou, puis choisis le mot en bas de l'écran.</p>
+      <p class="trous-text" ref={textRef}>
         {parts.map((part, i) => {
           if (i % 2 === 0) return <RichText key={i} text={part} as="span" />;
           const id = part;
@@ -250,7 +283,7 @@ export function TrousBody({ ex, answer, setAnswer, checked }: BodyProps<TrousEx>
           );
         })}
       </p>
-      {!checked && active && (
+      {!checked && active && dock && createPortal(
         <div class="blank-options" ref={optsRef}>
           <p class="eyebrow">Trou {order.indexOf(active) + 1} : choisis le mot</p>
           <div class="chips" role="group" aria-label={`Choix pour le trou ${order.indexOf(active) + 1}`}>
@@ -258,7 +291,8 @@ export function TrousBody({ ex, answer, setAnswer, checked }: BodyProps<TrousEx>
               <button key={o} class={`chip-btn ${values[active] === o ? 'is-selected' : ''}`} onClick={() => choose(o)}>{o}</button>
             ))}
           </div>
-        </div>
+        </div>,
+        dock,
       )}
     </>
   );
@@ -313,9 +347,7 @@ export function ErreurDetails({ ex, answer }: { ex: ErreurEx; answer: Answer }) 
   const sel = answer.kind === 'lines' ? answer.selected : [];
   const shown = ex.lines.filter((l) => l.feedback && (l.error || sel.includes(l.id)));
   return (
-    <div class="feedback__block">
-      <h3>{shown.filter((l) => l.error).length > 1 ? 'Les lignes fautives' : 'La ligne fautive'}</h3>
-      <ul class="opt-feedback">
+    <ul class="opt-feedback">
         {shown.map((l) => (
           <li key={l.id} class={l.error ? 'is-wrong' : 'is-correct'}>
             <span class="opt-feedback__mark">
@@ -325,7 +357,6 @@ export function ErreurDetails({ ex, answer }: { ex: ErreurEx; answer: Answer }) 
             <RichText text={l.feedback!} />
           </li>
         ))}
-      </ul>
-    </div>
+    </ul>
   );
 }

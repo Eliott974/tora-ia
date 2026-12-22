@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { Exercise, Outcome } from '../lib/types';
 import { newTally, tallyAnswer, type PlayMode, type SessionTally } from '../lib/xp';
-import { ExerciseView } from '../screens/ExerciseView';
+import { ExerciseView, TYPE_LABEL } from '../screens/ExerciseView';
+import { playFx } from '../lib/fx';
 import { Icon } from './Icon';
 import { Modal, ProgressBar } from './ui';
 
@@ -66,7 +67,9 @@ export function Runner({ exercises, mode, label, reminder, reminderTitle, onQuit
 
   const onAnswered = (ex: Exercise, correct: boolean) => {
     addTime();
-    setTally((t) => tallyAnswer(t, correct, mode));
+    const next = tallyAnswer(tally, correct, mode);
+    playFx(!correct ? 'ko' : [3, 5, 10].includes(next.combo) || (next.combo > 10 && next.combo % 5 === 0) ? 'combo' : 'ok');
+    setTally(next);
     setOutcomes((o) => [...o, { exerciseId: ex.id, correct, type: ex.type }]);
   };
 
@@ -96,7 +99,8 @@ export function Runner({ exercises, mode, label, reminder, reminderTitle, onQuit
         )}
       </div>
       <div class="play__meta" ref={heading} tabIndex={-1}>
-        <span>{label ? `${label} · ` : ''}Question {index + 1} / {exercises.length}</span>
+        <span class="play__where">{label ? `${label} · ` : ''}Question {index + 1} / {exercises.length}</span>
+        {tally.combo < 3 && <span class="chip">{TYPE_LABEL[ex.type]}</span>}
         {tally.combo >= 3 && (
           <span class={`combo ${tally.combo >= 10 ? 'combo--max' : tally.combo >= 5 ? 'combo--hot' : ''}`} key={tally.combo} role="status">
             <Icon name="flame" size={18} /> Combo ×{tally.combo}
@@ -105,7 +109,7 @@ export function Runner({ exercises, mode, label, reminder, reminderTitle, onQuit
       </div>
       <ExerciseView key={`${index}-${ex.id}`} exercise={ex} onAnswered={onAnswered} onNext={onNext} isLast={index + 1 === exercises.length} />
       {showCard && reminder && (
-        <Modal title={reminderTitle ?? 'Rappel'} onClose={() => setShowCard(false)}>
+        <Modal title={reminderTitle ?? 'Rappel'} paged onClose={() => setShowCard(false)}>
           {reminder}
         </Modal>
       )}

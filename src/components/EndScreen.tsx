@@ -5,6 +5,9 @@ import type { SessionTally } from '../lib/xp';
 import { getSave } from '../lib/store';
 import { Tiger, type Mood } from './Tiger';
 import { Icon } from './Icon';
+import { Pager } from './Pager';
+import { Confetti } from './Confetti';
+import { playFx } from '../lib/fx';
 import { go } from '../lib/route';
 
 interface Props {
@@ -23,10 +26,20 @@ export function EndScreen({ title, message, outfit = 0, tally, summary, wrongCou
   const mood: Mood = summary.bossFailed ? 'encourage' : score === 1 ? 'fete' : score >= 0.6 ? 'content' : 'encourage';
   const { streak } = summary;
   const title_ = useRef<HTMLHeadingElement>(null);
-  useEffect(() => title_.current?.focus({ preventScroll: true }), []);
+  const party = !summary.bossFailed && (score >= 0.8 || summary.goalReachedNow || summary.badges.length > 0);
+  useEffect(() => {
+    title_.current?.focus({ preventScroll: true });
+    playFx(party ? 'win' : 'end');
+  }, []);
   return (
     <div class="end">
-      <Tiger size={150} outfit={outfit} mood={mood} fur={save.cosmetics.equipped.fur} accessory={save.cosmetics.equipped.accessory} />
+      {party && <Confetti />}
+      <Pager
+        footer={(p) => p.last
+          ? <button class="btn btn--primary btn--block" onClick={() => go('/')}>Continuer</button>
+          : <button class="btn btn--primary btn--block" onClick={p.next}>Suite <Icon name="arrow" /></button>}
+      >
+      <Tiger size={120} outfit={outfit} mood={mood} fur={save.cosmetics.equipped.fur} accessory={save.cosmetics.equipped.accessory} />
       <h1 ref={title_} tabIndex={-1} class="end__title">{title}</h1>
       <p class="lead">{message}</p>
       <div class="end__stats">
@@ -98,19 +111,22 @@ export function EndScreen({ title, message, outfit = 0, tally, summary, wrongCou
           {summary.replayHalved && <li><span>Déjà fait</span><b>÷ 2</b></li>}
         </ul>
       )}
-      <div class="end__actions">
-        {onReplayErrors && wrongCount > 0 && (
-          <button class="btn btn--block" onClick={onReplayErrors}>
-            <Icon name="refresh" /> Rejouer mes erreurs ({wrongCount})
-          </button>
-        )}
-        {save.chests > 0 && (
-          <button class="btn btn--block" onClick={() => go('/garde-robe')}>
-            <Icon name="chest" /> Ouvrir {save.chests > 1 ? `mes ${save.chests} coffres` : 'mon coffre'}
-          </button>
-        )}
-        <button class="btn btn--primary btn--block" onClick={() => go('/')}>Continuer</button>
-      </div>
+      {/* Dans les pages, pas dans le pied : la hauteur du pied ne doit pas dépendre de la page affichée. */}
+      {((onReplayErrors && wrongCount > 0) || save.chests > 0) && (
+        <div class="end__actions keep">
+          {onReplayErrors && wrongCount > 0 && (
+            <button class="btn btn--block" onClick={onReplayErrors}>
+              <Icon name="refresh" /> Rejouer mes erreurs ({wrongCount})
+            </button>
+          )}
+          {save.chests > 0 && (
+            <button class="btn btn--block" onClick={() => go('/garde-robe')}>
+              <Icon name="chest" /> Ouvrir {save.chests > 1 ? `mes ${save.chests} coffres` : 'mon coffre'}
+            </button>
+          )}
+        </div>
+      )}
+      </Pager>
     </div>
   );
 }

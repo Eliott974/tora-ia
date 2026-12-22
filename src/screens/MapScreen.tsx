@@ -8,6 +8,8 @@ import { TopStats } from '../components/TopStats';
 import { go } from '../app';
 import { diffDays, localDay } from '../lib/dates';
 import { dueIds } from '../lib/leitner';
+import { streakAtRisk } from '../lib/reminder';
+import { plural } from '../lib/typo';
 import { ProgressBar } from '../components/ui';
 
 // Décalage horizontal des pastilles pour dessiner un chemin sinueux.
@@ -121,6 +123,7 @@ function Today() {
   const reached = save.stats.goalMetDays.includes(today);
   const due = dueIds(save.answers, today).length;
   const challenge = save.stats.dailyChallenges[today];
+  const risk = streakAtRisk(save);
   return (
     <section class="today" aria-labelledby="today-title">
       <h2 id="today-title" class="sr-only">Aujourd'hui</h2>
@@ -139,6 +142,11 @@ function Today() {
           <span><b>Révisions</b><small>{due ? `${due} à revoir` : 'À jour'}</small></span>
         </button>
       </div>
+      {risk > 0 && (
+        <p class="today__risk" role="status">
+          <Icon name="flame" size={20} /> Ta série de {risk} {plural(risk, 'jour', 'jours')} t'attend : une seule partie suffit.
+        </p>
+      )}
       {save.chests > 0 && (
         <button class="today__chest" onClick={() => go('/garde-robe')}>
           <Icon name="chest" size={22} /> {save.chests > 1 ? `${save.chests} coffres à ouvrir` : '1 coffre à ouvrir'}

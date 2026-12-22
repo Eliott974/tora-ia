@@ -5,6 +5,7 @@ import { MapScreen } from './screens/MapScreen';
 import { LevelScreen } from './screens/LevelScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { ProfileScreen } from './screens/ProfileScreen';
+import { Mesure } from './screens/Mesure';
 import { Gallery } from './screens/Gallery';
 import { ReviewScreen } from './screens/ReviewScreen';
 import { ChallengeScreen } from './screens/ChallengeScreen';
@@ -50,7 +51,7 @@ export function App({ updateReady }: { updateReady: (() => Promise<void>) | null
 
   if (!isLoaded()) return <div class="loading" aria-busy="true">Chargement…</div>;
   const storageError = getStorageError();
-  const inLevel = route.name === 'level' || route.name === 'review' || route.name === 'challenge';
+  const inLevel = route.name === 'level' || route.name === 'review' || route.name === 'challenge' || (import.meta.env.DEV && route.name === 'mesure');
   const profileTab = route.name === 'profile' || route.name === 'badges' || route.name === 'wardrobe';
 
   const showUpdate = !!updateReady && !inLevel;
@@ -93,6 +94,7 @@ export function App({ updateReady }: { updateReady: (() => Promise<void>) | null
         {route.name === 'badges' && <BadgesScreen />}
         {route.name === 'wardrobe' && <WardrobeScreen />}
         {import.meta.env.DEV && route.name === 'gallery' && <Gallery />}
+        {import.meta.env.DEV && route.name === 'mesure' && <Mesure />}
       </main>
       {!inLevel && (
         <nav class="tabbar" aria-label="Navigation principale">

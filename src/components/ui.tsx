@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { Icon } from './Icon';
 
-export function Modal({ title, onClose, children, actions }: { title: string; onClose: () => void; children: ComponentChildren; actions?: ComponentChildren }) {
+export function Modal({ title, onClose, children, actions, paged = false }: { title: string; onClose: () => void; children: ComponentChildren; actions?: ComponentChildren; paged?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -17,7 +17,7 @@ export function Modal({ title, onClose, children, actions }: { title: string; on
   }, []);
   return (
     <div class="modal-backdrop" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div class="modal" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
+      <div class={`modal ${paged ? 'modal--paged' : ''}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
         <div class="modal__head">
           <h2>{title}</h2>
           <button class="icon-btn" onClick={onClose} aria-label="Fermer">

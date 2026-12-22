@@ -4,7 +4,9 @@ import { buildExport, defaultSave, exportFileName, parseExport } from '../lib/sa
 import type { Save, Settings } from '../lib/types';
 import { Modal, Segmented, Toggle } from '../components/ui';
 import { Icon } from '../components/Icon';
-import { isIos, isStandalone } from '../lib/platform';
+import { isIos, isStandalone, shareFile } from '../lib/platform';
+import { buildIcs } from '../lib/reminder';
+import { playFx } from '../lib/fx';
 import { WORLDS } from '../lib/content';
 import { unlockBadges } from '../lib/badges';
 import { plural } from '../lib/typo';
@@ -54,24 +56,25 @@ export function SettingsScreen() {
     const name = exportFileName();
     const file = new File([text], name, { type: 'application/json' });
     try {
-      if (navigator.canShare?.({ files: [file] })) {
-        // Pas de `title` : iOS l'enregistrerait comme un second fichier (« text.txt ») à côté de la sauvegarde.
-        await navigator.share({ files: [file] });
-      } else {
-        const url = URL.createObjectURL(file);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = name;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      }
+      await shareFile(file);
       update((s) => unlockBadges({ ...s, lastExportAt: now.toISOString() }, now).save);
       setMessage({ kind: 'ok', text: 'Sauvegarde exportée. Range-la dans Fichiers ou iCloud Drive.' });
     } catch (e) {
       if ((e as Error).name === 'AbortError') return; // l'utilisateur a annulé le partage
       setMessage({ kind: 'error', text: "L'export a échoué : " + (e as Error).message });
+    }
+  };
+
+  const addReminder = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await shareFile(new File([buildIcs(st.reminderTime)], 'rappel-tora-ia.ics', { type: 'text/calendar' }));
+      setMessage({ kind: 'ok', text: 'Fichier de rappel créé. Ouvre-le pour l\'ajouter à ton Calendrier.' });
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setMessage({ kind: 'error', text: 'Le rappel n\'a pas pu être créé : ' + (e as Error).message });
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -151,13 +154,34 @@ export function SettingsScreen() {
 
       <section class="panel">
         <h2>Sons et vibrations</h2>
-        <Toggle label="Effets sonores" checked={st.sound} onChange={(v) => setSetting('sound', v)} />
+        <Toggle label="Effets sonores" checked={st.sound} hint="Le bouton silencieux de l'iPhone les coupe aussi." onChange={(v) => { setSetting('sound', v); if (v) playFx('ok'); }} />
         <Toggle
           label="Retours haptiques"
           checked={st.haptics}
-          onChange={(v) => setSetting('haptics', v)}
-          hint={isIos() ? "Sur iPhone, Safari ne permet qu'un retour haptique léger (iOS 18 et plus)." : undefined}
+          onChange={(v) => { setSetting('haptics', v); if (v) playFx('ok'); }}
+          hint={isIos() ? "Sur iPhone : une petite vibration, seulement si ta version d'iOS le permet." : undefined}
         />
+      </section>
+
+      <section class="panel">
+        <h2><Icon name="calendar" /> Rappel quotidien</h2>
+        <p class="muted">
+          Sans serveur, Tora ne peut pas t'envoyer de notification. Ton iPhone peut le faire à sa place, avec un événement répété chaque jour.
+        </p>
+        <label class="row">
+          <span class="row__label">Heure du rappel</span>
+          <input class="time-input" type="time" value={st.reminderTime} onChange={(e) => { const v = (e.target as HTMLInputElement).value; if (v) setSetting('reminderTime', v); }} />
+        </label>
+        <button class="btn btn--block" onClick={addReminder} disabled={busy}><Icon name="calendar" /> Créer le rappel (Calendrier)</button>
+        <details class="help">
+          <summary>Comment l'ajouter, et l'autre solution</summary>
+          <ol>
+            <li>Touche « Créer le rappel », puis choisis « Enregistrer dans Fichiers ».</li>
+            <li>Ouvre le fichier depuis l'appli Fichiers et ajoute-le au Calendrier.</li>
+            <li>Pour changer d'heure, supprime l'ancien événement avant d'en créer un nouveau.</li>
+          </ol>
+          <p>Autre solution : dans l'appli Raccourcis, onglet Automatisation, crée une automatisation « Heure de la journée » avec l'action « Afficher la notification ».</p>
+        </details>
       </section>
 
       <section class="panel">

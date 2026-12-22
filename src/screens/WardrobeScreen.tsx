@@ -6,6 +6,7 @@ import { unlockBadges } from '../lib/badges';
 import { grantFreezes } from '../lib/streak';
 import { Tiger, FURS } from '../components/Tiger';
 import { Icon } from '../components/Icon';
+import { playFx } from '../lib/fx';
 import { go } from '../lib/route';
 
 export function WardrobeScreen() {
@@ -19,6 +20,7 @@ export function WardrobeScreen() {
     update(() => unlockBadges(grantFreezes(r.save).save, new Date()).save);
     void flush();
     setReward(r.reward);
+    playFx('chest');
   };
 
   const furs = ['fur-orange', ...COSMETICS.filter((c) => c.kind === 'fur').map((c) => c.id)];

@@ -12,10 +12,9 @@ export default defineConfig({
     serviceWorkers: 'allow',
     trace: 'off',
   },
-  webServer: {
-    command: 'npx vite preview --port 4174 --strictPort --bypass-lock',
-    url: 'http://localhost:4174/',
-    reuseExistingServer: false,
-    timeout: 30_000,
-  },
+  webServer: [
+    { command: 'npx vite preview --port 4174 --strictPort --bypass-lock', url: 'http://localhost:4174/', reuseExistingServer: false, timeout: 30_000 },
+    // Serveur de développement : seul lui contient l'écran de mesure (tests/e2e/pages.spec.ts).
+    { command: 'npx vite --port 4175 --strictPort', url: 'http://localhost:4175/', reuseExistingServer: false, timeout: 30_000 },
+  ],
 });

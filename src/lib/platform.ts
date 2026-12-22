@@ -26,6 +26,23 @@ export function prefersReducedMotion(): boolean {
   return document.documentElement.dataset.motion === 'reduced' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
 
+/** Propose un fichier : feuille de partage sur iPhone, téléchargement ailleurs. Lève AbortError si l'utilisateur annule. */
+export async function shareFile(file: File): Promise<void> {
+  if (navigator.canShare?.({ files: [file] })) {
+    // Pas de `title` : iOS l'enregistrerait comme un second fichier (« text.txt ») à côté.
+    await navigator.share({ files: [file] });
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = file.name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
 type UpdateListener = (apply: () => Promise<void>) => void;
 
 /** Enregistre le service worker et prévient quand une nouvelle version est prête. */

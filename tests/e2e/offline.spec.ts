@@ -1,10 +1,13 @@
 // Vérifie la promesse « 100 % local et hors ligne après la première installation ».
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
+
+// Les longs parcours se jouent sans animations (plus rapides) ; les tests de gestes, plus bas, les gardent.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 const DIST = join(process.cwd(), 'dist');
 // Identifiants d'espaces de noms XML : ce sont des chaînes, jamais des adresses contactées.
@@ -42,32 +45,85 @@ test('la politique de sécurité interdit les ressources externes', () => {
   expect(html).not.toMatch(/<link[^>]+href=["']https?:/);
 });
 
+/** Touche un élément en tournant d'abord les pages s'il n'est pas sur la page affichée. */
+async function tap(page: Page, target: Locator) {
+  const width = page.viewportSize()!.width;
+  // L'appli tourne parfois la page d'elle-même (élément suivant à placer) : le bouton visé peut alors changer
+  // pendant le geste. On remesure donc la position au lieu d'attendre ce bouton.
+  const turn = (name: string) => page.locator('.pager__footer').getByRole('button', { name }).click({ timeout: 1000 }).catch(() => {});
+  for (let i = 0; i < 8; i++) {
+    await page.waitForTimeout(i ? 320 : 60); // fin du glissement de page
+    const box = (await target.boundingBox())!;
+    if (box.x >= width) await turn('Suite');
+    else if (box.x + box.width <= 0) await turn('Page précédente');
+    else return target.click();
+  }
+  throw new Error('élément introuvable sur les pages');
+}
+
+/** Passe le cours et commence les questions. */
+async function begin(page: Page) {
+  await expect(page.locator('.card-screen')).toBeVisible();
+  const suite = page.getByRole('button', { name: 'Suite' });
+  while (await suite.count()) await suite.click();
+  await page.getByRole('button', { name: /C'est parti/ }).click();
+}
+
+/** Tourne les pages jusqu'à « Vérifier », puis vérifie. */
+async function check(page: Page) {
+  const suite = page.locator('.pager__footer').getByRole('button', { name: 'Suite' });
+  while (await suite.count()) await suite.click();
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: /Bonne réponse|Pas tout à fait/ })).toBeVisible();
+}
+
 /** Répond à la question affichée (n'importe quelle réponse complète), puis vérifie. */
 async function answerCurrent(page: Page) {
   const vf = page.getByRole('radio', { name: 'Vrai', exact: true });
   if (await vf.count()) {
-    await vf.click();
-    // Les justifications sont affichées : on ne peut plus changer Vrai en Faux.
-    await page.getByRole('radio', { name: 'Faux', exact: true }).click({ force: true });
+    await tap(page, vf);
+    const faux = page.getByRole('radio', { name: 'Faux', exact: true });
+    await page.waitForTimeout(320);
+    // Les justifications sont affichées (parfois sur la page suivante) : on ne peut plus changer Vrai en Faux.
+    if ((await faux.boundingBox())!.x < 0) await page.getByRole('button', { name: 'Page précédente' }).click();
+    await page.waitForTimeout(320);
+    await faux.click({ force: true });
     await expect(vf).toHaveAttribute('aria-checked', 'true');
-    await page.getByRole('radiogroup', { name: 'Justification' }).getByRole('radio').first().click();
+    await tap(page, page.getByRole('radiogroup', { name: 'Justification' }).getByRole('radio').first());
   } else if (await page.locator('.order-seq').count()) {
-    while (await page.locator('.chips .chip-btn').count()) await page.locator('.chips .chip-btn').first().click();
-  } else if (await page.locator('.match').count()) {
-    const lefts = page.locator('.match__col').first().locator('.match__item');
-    for (let i = 0; i < (await lefts.count()); i++) {
-      await lefts.nth(i).click();
-      await page.locator('.match__item--right:not(.is-paired)').first().click();
+    while (await page.locator('.chips .chip-btn').count()) await tap(page, page.locator('.chips .chip-btn').first());
+  } else if (await page.locator('.match__col').count()) {
+    const free = page.locator('.match__item--right:not(.is-paired)');
+    while (await free.count()) {
+      // Deux colonnes : on choisit un terme. Un terme à la fois : le suivant est proposé tout seul.
+      const left = page.locator('.match .match__col').first().locator('.match__item:not(.is-paired)').first();
+      if (await left.count()) await tap(page, left);
+      await tap(page, free.first());
     }
   } else if (await page.locator('.trous-text').count()) {
     while (await page.locator('.blank-options .chip-btn').count()) await page.locator('.blank-options .chip-btn').first().click();
   } else if (await page.locator('.lines').count()) {
-    await page.locator('.line').first().click();
+    await tap(page, page.locator('.line').first());
   } else {
-    await page.locator('.choices button').first().click();
+    await tap(page, page.locator('.choices button').first());
   }
-  await page.getByRole('button', { name: 'Vérifier' }).click();
-  await expect(page.getByRole('heading', { level: 2, name: /Bonne réponse|Pas tout à fait/ })).toBeVisible();
+  await check(page);
+}
+
+/** Lit toutes les pages de l'explication, puis passe à la suite. */
+async function nextQuestion(page: Page) {
+  await page.waitForTimeout(500); // protection contre la double tape
+  const suite = page.locator('.pager__footer').getByRole('button', { name: 'Suite' });
+  while (await suite.count()) await suite.click();
+  await page.locator('.pager__footer').getByRole('button', { name: /Continuer|Voir mon résultat/ }).click();
+}
+
+/** Écran de fin : tourne les pages puis « Continuer ». */
+async function leaveEnd(page: Page) {
+  await expect(page.locator('.end')).toBeVisible();
+  const suite = page.locator('.end').getByRole('button', { name: 'Suite' });
+  while (await suite.count()) await suite.click();
+  await page.getByRole('button', { name: 'Continuer' }).click();
 }
 
 /** Joue toute la partie en cours jusqu'à l'écran de fin. `tick` est appelé avant chaque réponse. */
@@ -78,8 +134,7 @@ async function playToEnd(page: Page, tick?: () => Promise<void>, answer: (p: Pag
     if (await page.locator('.end').count()) return;
     await tick?.();
     await answer(page);
-    await page.waitForTimeout(500); // protection contre la double tape
-    await page.getByRole('button', { name: /Continuer|Voir mon résultat/ }).first().click();
+    await nextQuestion(page);
   }
   throw new Error("La partie ne s'est pas terminée après 20 questions");
 }
@@ -109,10 +164,10 @@ test("fonctionne entièrement hors ligne après le premier chargement, sans requ
 
   // 3) Un niveau complet, hors ligne.
   await page.getByRole('button', { name: /Monde 1, niveau 1 : Ce qu'est un LLM/ }).click();
-  await page.getByRole('button', { name: /C'est parti/ }).click();
+  await begin(page);
   await playToEnd(page);
   await expect(page.getByRole('heading', { level: 1, name: /Niveau terminé/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Continuer' }).click();
+  await leaveEnd(page);
 
   // 4) La progression est conservée après rechargement, toujours hors ligne.
   await page.reload();
@@ -150,7 +205,7 @@ test('mise à jour publiée sous un sous-dossier, avec cache serveur : proposée
   });
   await new Promise<void>((r) => server.listen(0, r));
   const base = `http://localhost:${(server.address() as AddressInfo).port}/depot/`;
-  const context = await browser.newContext({ serviceWorkers: 'allow' });
+  const context = await browser.newContext({ serviceWorkers: 'allow', reducedMotion: 'reduce' });
   const page = await context.newPage();
   try {
     // Première visite, sans rechargement : la mise à jour arrive dans la même session.
@@ -159,10 +214,10 @@ test('mise à jour publiée sous un sous-dossier, avec cache serveur : proposée
 
     // Un niveau complet avant la mise à jour.
     await page.getByRole('button', { name: /Monde 1, niveau 1 : Ce qu'est un LLM/ }).click();
-    await page.getByRole('button', { name: /C'est parti/ }).click();
+    await begin(page);
     await playToEnd(page);
     await expect(page.getByRole('heading', { level: 1, name: /Niveau terminé/ })).toBeVisible();
-    await page.getByRole('button', { name: 'Continuer' }).click();
+    await leaveEnd(page);
 
     // « Publication » d'une nouvelle version : le fichier principal change de nom et l'ancien disparaît.
     const oldJs = readdirSync(join(dir, 'assets')).find((f) => /^index-.*\.js$/.test(f))!;
@@ -208,23 +263,11 @@ test("un niveau verrouillé reste inaccessible par son adresse directe", async (
   await expect(page.getByRole('button', { name: /C'est parti/ })).toHaveCount(0);
 });
 
-test('une double tape sur Vérifier ne saute pas l\'explication', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: /Monde 1, niveau 1 :/ }).click();
-  await page.getByRole('button', { name: /C'est parti/ }).click();
-  await page.locator('.choices button').first().click();
-  const btn = page.locator('.sticky-footer button');
-  await btn.click();
-  await btn.click(); // seconde tape immédiate, au même endroit
-  await expect(page.getByText(/Question 1 \/ \d+/)).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Pourquoi' })).toBeVisible();
-});
-
 test('sur plusieurs jours : objectif, coffre, garde-robe, révisions et série', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-03-10T10:00:00') });
   await page.goto('/');
   await page.getByRole('button', { name: /Monde 1, niveau 1 :/ }).click();
-  await page.getByRole('button', { name: /C'est parti/ }).click();
+  await begin(page);
   // ~1 min par question : l'objectif de 10 min est atteint pendant le niveau.
   await playToEnd(page, () => page.clock.fastForward(60_000));
   await expect(page.getByText('Objectif du jour atteint !')).toBeVisible();
@@ -248,7 +291,7 @@ test('sur plusieurs jours : objectif, coffre, garde-robe, révisions et série',
   await playToEnd(page);
   await expect(page.getByRole('heading', { name: 'Révisions terminées' })).toBeVisible();
   await expect(page.getByText(/Série : 2 jours/)).toBeVisible();
-  await page.getByRole('button', { name: 'Continuer' }).click();
+  await leaveEnd(page);
   await expect(page.locator('.stat--flame b')).toHaveText('2');
 });
 
@@ -258,25 +301,25 @@ test('défi du jour : fermé avant le premier niveau, puis 5 questions, marqué 
   await expect(page.getByText(/Termine ton premier niveau/)).toBeVisible();
   await page.getByRole('button', { name: 'Retour au parcours' }).click();
   await page.getByRole('button', { name: /Monde 1, niveau 1 :/ }).click();
-  await page.getByRole('button', { name: /C'est parti/ }).click();
+  await begin(page);
   await playToEnd(page);
-  await page.getByRole('button', { name: 'Continuer' }).click();
+  await leaveEnd(page);
   await page.getByRole('button', { name: /Défi du jour/ }).click();
   await page.getByRole('button', { name: 'Relever le défi' }).click();
   await playToEnd(page);
   await expect(page.getByRole('heading', { name: 'Défi terminé !' })).toBeVisible();
   await expect(page.getByText('Défi du jour relevé')).toBeVisible();
-  await page.getByRole('button', { name: 'Continuer' }).click();
+  await leaveEnd(page);
   await expect(page.getByRole('button', { name: /Défi du jour/ })).toContainText('Relevé');
 });
 
 test('badges et profil', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /Monde 1, niveau 1 :/ }).click();
-  await page.getByRole('button', { name: /C'est parti/ }).click();
+  await begin(page);
   await playToEnd(page);
   await expect(page.getByText(/Nouveaux? badges?/)).toBeVisible();
-  await page.getByRole('button', { name: 'Continuer' }).click();
+  await leaveEnd(page);
   await page.getByRole('link', { name: 'Profil' }).click();
   await page.getByRole('link', { name: /Badges/ }).click();
   await expect(page.getByText(/\d+ \/ \d+ obtenus/)).toBeVisible();
@@ -287,10 +330,10 @@ test('les 4 types interactifs se jouent jusqu\'au bout (niveaux 1 à 3)', async 
   await page.goto('/');
   for (const n of [1, 2, 3]) {
     await page.getByRole('button', { name: new RegExp(`Monde 1, niveau ${n} :`) }).click();
-    await page.getByRole('button', { name: /C'est parti/ }).click();
+    await begin(page);
     await playToEnd(page);
     await expect(page.getByRole('heading', { level: 1, name: /Niveau terminé/ })).toBeVisible();
-    await page.getByRole('button', { name: 'Continuer' }).click();
+    await leaveEnd(page);
   }
   await expect(page.getByRole('button', { name: /Monde 1, niveau 4 :/ })).toBeVisible();
 });
@@ -309,23 +352,28 @@ async function answerRight(page: Page) {
   const ex = LEVELS.flatMap((l) => l.exercises).find((e: any) => e.type === type && e.question.replace(/\*\*|`/g, '').trim() === q);
   expect(ex, `exercice introuvable : ${q}`).toBeTruthy();
   if (type === 'ordre') {
-    for (const it of ex.items) await page.locator('.chips .chip-btn').filter({ has: exact(page, it.text) }).click();
+    for (const it of ex.items) await tap(page, page.locator('.chips .chip-btn').filter({ has: exact(page, it.text) }));
   } else if (type === 'relier') {
     for (const p of ex.pairs) {
-      await page.locator('.match__col').first().locator('.match__item').filter({ has: exact(page, p.left) }).click();
-      await page.locator('.match__item--right').filter({ has: exact(page, p.right) }).click();
+      if (await page.locator('.match').count()) {
+        await tap(page, page.locator('.match__col').first().locator('.match__item').filter({ has: exact(page, p.left) }));
+      } else {
+        const label = new RegExp(`^Terme \\d+ : ${esc(p.left).replaceAll(' ', '\\s')}(, déjà relié)?$`);
+        await tap(page, page.locator('.match-steps').getByRole('button', { name: label }));
+      }
+      await tap(page, page.locator('.match__item--right').filter({ has: exact(page, p.right) }));
     }
   } else if (type === 'trous') {
     const order = [...ex.text.matchAll(/\{\{([a-z0-9]+)\}\}/g)].map((m: RegExpMatchArray) => m[1]);
     for (let i = 0; i < order.length; i++) {
-      await page.locator('.blank').nth(i).click();
+      await tap(page, page.locator('.blank').nth(i));
       const b = ex.blanks.find((x: any) => x.id === order[i]);
       await page.locator('.blank-options').getByRole('button', { name: b.answer, exact: true }).click();
     }
   } else if (type === 'erreur') {
-    for (const l of ex.lines.filter((l: any) => l.error)) await page.locator('.line').filter({ hasText: l.text }).click();
+    for (const l of ex.lines.filter((l: any) => l.error)) await tap(page, page.locator('.line').filter({ hasText: l.text }));
   }
-  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await check(page);
   await expect(page.getByRole('heading', { level: 2, name: 'Bonne réponse !' }), `${type} : la bonne réponse doit être acceptée`).toBeVisible();
 }
 
@@ -333,19 +381,23 @@ test('ordre, relier, trous, erreur : la bonne réponse est reconnue comme juste'
   await page.goto('/');
   for (const n of [1, 2, 3]) {
     await page.getByRole('button', { name: new RegExp(`Monde 1, niveau ${n} :`) }).click();
-    await page.getByRole('button', { name: /C'est parti/ }).click();
+    await begin(page);
     await playToEnd(page, undefined, answerRight);
-    await page.getByRole('button', { name: 'Continuer' }).click();
+    await leaveEnd(page);
   }
 });
 
 test("aucun débordement horizontal sur le plus petit iPhone, texte en A++", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 320, height: 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  const context = await browser.newContext({ viewport: { width: 320, height: 568 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const page = await context.newPage();
   const noOverflow = async (where: string) => {
     await expect(page.locator('html'), `texte A++ actif : ${where}`).toHaveAttribute('data-text', '3');
     const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(sw, `débordement : ${where}`).toBeLessThanOrEqual(cw);
+    if (await page.locator('.app--level').count()) {
+      const [sh, ch] = await page.evaluate(() => [document.documentElement.scrollHeight, document.documentElement.clientHeight]);
+      expect(sh, `défilement vertical : ${where}`).toBeLessThanOrEqual(ch);
+    }
   };
   await page.goto('http://localhost:4174/#/reglages');
   await page.getByRole('radio', { name: 'A++' }).click();
@@ -355,13 +407,13 @@ test("aucun débordement horizontal sur le plus petit iPhone, texte en A++", asy
     await page.goto('http://localhost:4174/');
     await noOverflow('carte');
     await page.getByRole('button', { name: new RegExp(`Monde 1, niveau ${n} :`) }).click();
-    await page.getByRole('button', { name: /C'est parti/ }).click();
+    await begin(page);
     await playToEnd(page, () => noOverflow(`niveau ${n}`), async (p) => {
       await answerCurrent(p);
       await noOverflow(`niveau ${n}, après correction`);
     });
     await noOverflow(`fin du niveau ${n}`);
-    await page.getByRole('button', { name: 'Continuer' }).click();
+    await leaveEnd(page);
   }
   for (const path of ['#/profil', '#/badges', '#/garde-robe', '#/revisions', '#/defi']) {
     await page.goto('http://localhost:4174/' + path);
@@ -398,4 +450,81 @@ test("réglages : le message de confirmation reste visible en bas de page, et l'
   expect(shared.keys, 'un titre ou un texte devient un second fichier sur iOS').toEqual(['files']);
   expect(shared.files).toBe(1);
   expect(JSON.parse(shared.text).save.lastExportAt).toBeTruthy();
+});
+
+test.describe('gestes, avec les animations', () => {
+test.use({ contextOptions: { reducedMotion: 'no-preference' } });
+
+test('une double tape sur Vérifier ne saute pas l\'explication', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Monde 1, niveau 1 :/ }).click();
+  await begin(page);
+  await tap(page, page.locator('.choices button').first());
+  const box = (await page.getByRole('button', { name: 'Vérifier' }).boundingBox())!;
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+  await page.mouse.click(x, y);
+  await page.mouse.click(x, y); // seconde tape immédiate, au même endroit
+  await expect(page.getByText(/Question 1 \/ \d+/)).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: /Bonne réponse|Pas tout à fait/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Page précédente' }), 'la seconde tape ne doit pas non plus tourner la page').toHaveCount(0);
+});
+
+/** Glisse le doigt horizontalement sur la zone de lecture. */
+async function swipe(page: Page, dx: number, dy = 0) {
+  const cdp = await page.context().newCDPSession(page);
+  const x = dx < 0 ? 320 : 80;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: 300 }] });
+  for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / 6, y: 300 + (dy * i) / 6 }] });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await page.waitForTimeout(400);
+}
+
+test('le cours se balaye au doigt, sans jamais défiler vers le bas', async ({ page }) => {
+  await page.goto('/#/niveau/m01-n01');
+  const first = page.locator('.lesson-card li').first();
+  await expect(first).toBeInViewport({ ratio: 1 });
+  await swipe(page, -200);
+  await expect(first).not.toBeInViewport();
+  await expect(page.locator('.pager__dots')).toContainText('Page 2 sur');
+  await swipe(page, 200);
+  await expect(first).toBeInViewport({ ratio: 1 });
+  await swipe(page, 0, -200); // vers le haut : rien ne bouge
+  await expect(first).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
+test('un balayage qui commence sur une réponse ne la choisit pas', async ({ page }) => {
+  await page.goto('/#/niveau/m01-n01');
+  await begin(page);
+  await expect(page.locator('.choices')).toBeVisible();
+  await swipe(page, -150);
+  await swipe(page, 150);
+  await expect(page.locator('.choice.is-selected')).toHaveCount(0);
+});
+
+});
+
+test('revoir la question après la correction, puis revenir à l\'explication', async ({ page }) => {
+  await page.goto('/#/niveau/m01-n01');
+  await begin(page);
+  await answerCurrent(page);
+  await page.waitForTimeout(500);
+  await page.getByRole('button', { name: 'Revoir la question' }).click();
+  await expect(page.locator('.choice.is-correct')).toHaveCount(1);
+  await page.getByRole('button', { name: "Retour à l'explication" }).click();
+  await expect(page.getByRole('heading', { name: 'Pourquoi' })).toBeVisible();
+  await expect(page.getByText(/Question 1 \/ \d+/)).toBeVisible();
+});
+
+test('rappel quotidien : un fichier de calendrier à l\'heure choisie', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.assign(navigator, { canShare: () => true, share: async (d: ShareData) => { (window as any).__ics = { name: d.files![0].name, text: await d.files![0].text() }; } });
+  });
+  await page.goto('/#/reglages');
+  await page.locator('.time-input').fill('07:30');
+  await page.getByRole('button', { name: /Créer le rappel/ }).click();
+  await expect(page.getByText(/Fichier de rappel créé/)).toBeVisible();
+  const ics = await page.evaluate(() => (window as any).__ics);
+  expect(ics.name).toBe('rappel-tora-ia.ics');
+  expect(ics.text).toMatch(/DTSTART:\d{8}T073000/);
 });

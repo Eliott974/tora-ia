@@ -10,6 +10,7 @@ import { Icon } from '../components/Icon';
 import { RichText } from '../components/RichText';
 import { Runner, type RunResult } from '../components/Runner';
 import { EndScreen } from '../components/EndScreen';
+import { Pager } from '../components/Pager';
 import { go } from '../lib/route';
 
 type Phase = 'loading' | 'missing' | 'locked' | 'error' | 'card' | 'play' | 'end';
@@ -21,7 +22,6 @@ export function LevelScreen({ id }: { id: string }) {
   const [practice, setPractice] = useState(false);
   const [run, setRun] = useState(0); // force un nouveau Runner à chaque partie
   const [end, setEnd] = useState<{ result: RunResult; summary: SessionSummary } | null>(null);
-  const world = worldOf(id);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -98,36 +98,7 @@ export function LevelScreen({ id }: { id: string }) {
     );
   }
 
-  if (phase === 'card') {
-    const eq = getSave().cosmetics.equipped;
-    return (
-      <div class="card-screen">
-        <button class="icon-btn card-screen__close" onClick={() => go('/')} aria-label="Retour au parcours">
-          <Icon name="close" />
-        </button>
-        <div class="card-screen__head" style={{ '--world': world?.color ?? '#FF7A00' }}>
-          <Tiger size={96} outfit={level.world} mood="encourage" fur={eq.fur} accessory={eq.accessory} />
-          <div>
-            <span class="eyebrow">Monde {level.world} · {level.boss ? 'Boss' : `Niveau ${level.number}`}</span>
-            <h1>{level.title}</h1>
-          </div>
-        </div>
-        {level.boss ? (
-          <p class="lead">
-            Examen final du monde : tous les types d'exercices. Il faut au moins {Math.round(BOSS_PASS * 100)} % de bonnes réponses pour débloquer le
-            monde suivant. Tu peux le retenter autant que tu veux.
-          </p>
-        ) : (
-          <CardContent level={level} />
-        )}
-        <div class="sticky-footer">
-          <button class="btn btn--primary btn--block" onClick={() => start(level.exercises, false)}>
-            C'est parti ({level.exercises.length} questions)
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (phase === 'card') return <LessonPages level={level} onStart={() => start(level.exercises, false)} />;
 
   if (phase === 'play') {
     return (
@@ -136,7 +107,11 @@ export function LevelScreen({ id }: { id: string }) {
         exercises={queue}
         mode={practice ? 'practice' : 'level'}
         label={practice ? 'Rejouer mes erreurs' : undefined}
-        reminder={level.boss ? undefined : <CardContent level={level} />}
+        reminder={level.boss ? undefined : (
+          <Pager footer={(p) => p.pages > 1 && <button class="btn btn--block" onClick={p.last ? p.prev : p.next}>{p.last ? 'Page précédente' : 'Suite'}</button>}>
+            <CardContent level={level} />
+          </Pager>
+        )}
         reminderTitle={`Rappel : ${level.title}`}
         onQuit={() => go('/')}
         onFinish={finish}
@@ -165,6 +140,46 @@ export function LevelScreen({ id }: { id: string }) {
       wrongCount={wrong.length}
       onReplayErrors={() => start(wrong, true)}
     />
+  );
+}
+
+/** Le cours avant un niveau, sur des pages à balayer. */
+export function LessonPages({ level, onStart }: { level: Level; onStart: () => void }) {
+  const eq = getSave().cosmetics.equipped;
+  return (
+    <div class="card-screen">
+      <button class="icon-btn card-screen__close" onClick={() => go('/')} aria-label="Retour au parcours">
+        <Icon name="close" />
+      </button>
+      <Pager
+        right={(p) => !p.last && <button class="link-btn" onClick={() => onStart()}>Passer le cours</button>}
+        footer={(p) =>
+          p.last ? (
+            <button class="btn btn--primary btn--block" onClick={() => onStart()}>
+              C'est parti ({level.exercises.length} questions)
+            </button>
+          ) : (
+            <button class="btn btn--primary btn--block" onClick={p.next}>Suite <Icon name="arrow" /></button>
+          )
+        }
+      >
+        <div class="card-screen__head" style={{ '--world': worldOf(level.id)?.color ?? '#FF7A00' }}>
+          <Tiger size={80} outfit={level.world} mood="encourage" fur={eq.fur} accessory={eq.accessory} />
+          <div>
+            <span class="eyebrow">Monde {level.world} · {level.boss ? 'Boss' : `Niveau ${level.number}`}</span>
+            <h1>{level.title}</h1>
+          </div>
+        </div>
+        {level.boss ? (
+          <p class="lead">
+            Examen final du monde : tous les types d'exercices. Il faut au moins {Math.round(BOSS_PASS * 100)} % de bonnes réponses pour débloquer le
+            monde suivant. Tu peux le retenter autant que tu veux.
+          </p>
+        ) : (
+          <CardContent level={level} />
+        )}
+      </Pager>
+    </div>
   );
 }
 

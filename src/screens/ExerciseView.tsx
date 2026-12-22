@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { RefObject } from 'preact';
 import type { Choice, Exercise, VraiFauxEx } from '../lib/types';
 import { emptyAnswer, grade, isComplete, type Answer } from '../lib/grade';
 import { shuffle } from '../lib/random';
 import { typo } from '../lib/typo';
 import { RichText } from '../components/RichText';
 import { Icon } from '../components/Icon';
-import { prefersReducedMotion } from '../lib/platform';
+import { Pager, type PagerHandle } from '../components/Pager';
 import { ErreurBody, ErreurDetails, OrdreBody, OrdreDetails, RelierBody, RelierDetails, TrousBody, TrousDetails } from './exercises/MoreTypes';
 
 export const TYPE_LABEL: Record<Exercise['type'], string> = {
@@ -27,7 +28,9 @@ export function ExerciseView({ exercise: ex, onAnswered, onNext, isLast }: Props
   const [answer, setAnswer] = useState<Answer>(() => emptyAnswer(ex));
   const [checked, setChecked] = useState(false);
   const [correct, setCorrect] = useState(false);
-  const feedbackRef = useRef<HTMLDivElement>(null);
+  const [review, setReview] = useState(false); // après correction : revoir la question et ses réponses
+  const [dock, setDock] = useState<HTMLDivElement | null>(null);
+  const pager = useRef<PagerHandle>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const checkedAt = useRef(0);
 
@@ -40,123 +43,143 @@ export function ExerciseView({ exercise: ex, onAnswered, onNext, isLast }: Props
     onAnswered(ex, ok);
   };
 
-  // « Continuer » apparaît au même endroit que « Vérifier » : une double tape trop rapide
+  // Les boutons se succèdent au même endroit : une double tape trop rapide sur « Vérifier »
   // ne doit pas faire sauter l'explication.
-  const next = () => {
-    if (Date.now() - checkedAt.current < 450) return;
-    onNext();
+  const guarded = (fn: () => void) => () => {
+    if (Date.now() - checkedAt.current >= 450) fn();
   };
 
   useEffect(() => {
-    if (!checked) return;
-    feedbackRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-    titleRef.current?.focus({ preventScroll: true });
+    if (checked) titleRef.current?.focus({ preventScroll: true });
   }, [checked]);
 
   const multiple = ex.type === 'qcm' && ex.multiple;
-  const chip = ex.type === 'qcm' && ex.multiple ? 'QCM · plusieurs réponses' : TYPE_LABEL[ex.type];
+
+  if (!checked || review) {
+    return (
+      <div class={`exercise exercise--${ex.type}`}>
+        <Pager
+          key="question"
+          handle={pager}
+          dockRef={setDock}
+          footer={(p) =>
+            checked ? (
+              <button class="btn btn--primary btn--block" onClick={() => setReview(false)}>Retour à l'explication</button>
+            ) : !p.last && !(isComplete(ex, answer) && p.seenAll) ? (
+              <button class="btn btn--primary btn--block" onClick={p.next}>Suite <Icon name="arrow" /></button>
+            ) : (
+              <button class="btn btn--primary btn--block" disabled={!isComplete(ex, answer)} onClick={check}>Vérifier</button>
+            )
+          }
+        >
+          <Body ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} pager={pager} dock={dock} />
+        </Pager>
+      </div>
+    );
+  }
 
   return (
-    <div class={`exercise exercise--${ex.type}`}>
-      <span class="chip">{chip}</span>
-      <Body ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} />
+    <div class={`exercise exercise--${ex.type} feedback ${correct ? 'feedback--ok' : 'feedback--ko'}`}>
+      <div class="feedback__head">
+        <Icon name={correct ? 'check' : 'close'} size={26} />
+        <h2 ref={titleRef} tabIndex={-1}>{correct ? 'Bonne réponse !' : multiple ? 'Pas tout à fait : il fallait toutes les bonnes réponses' : 'Pas tout à fait'}</h2>
+      </div>
+      <Pager
+        key="feedback"
+        left={() => <button class="link-btn" onClick={guarded(() => setReview(true))}>Revoir la question</button>}
+        right={(p) => !p.last && <button class="link-btn" onClick={guarded(onNext)}>Passer</button>}
+        footer={(p) =>
+          p.last ? (
+            <button class={`btn btn--block ${correct ? 'btn--success' : 'btn--primary'}`} onClick={guarded(onNext)}>
+              {isLast ? 'Voir mon résultat' : 'Continuer'} <Icon name="arrow" />
+            </button>
+          ) : (
+            <button class={`btn btn--block ${correct ? 'btn--success' : 'btn--primary'}`} onClick={guarded(p.next)}>Suite <Icon name="arrow" /></button>
+          )
+        }
+      >
+        <Feedback ex={ex} answer={answer} correct={correct} />
+      </Pager>
+    </div>
+  );
+}
 
-      {checked && (
-        <div ref={feedbackRef} class={`feedback ${correct ? 'feedback--ok' : 'feedback--ko'}`}>
-          <div class="feedback__head">
-            <Icon name={correct ? 'check' : 'close'} size={28} />
-            <h2 ref={titleRef} tabIndex={-1}>{correct ? 'Bonne réponse !' : multiple ? 'Pas tout à fait : il fallait toutes les bonnes réponses' : 'Pas tout à fait'}</h2>
-          </div>
-          <Details ex={ex} answer={answer} />
-          <div class="feedback__block">
-            <h3>Pourquoi</h3>
-            <RichText text={ex.explanation} />
-          </div>
-          <div class="feedback__trap">
-            <h3><Icon name="shield" size={20} /> Piège à retenir</h3>
-            <RichText text={ex.trap} />
-          </div>
-          {ex.volatile && ex.verifiedAt && (
-            <p class="feedback__source">Information vérifiée le {ex.verifiedAt.split('-').reverse().join('/')} (elle peut évoluer).</p>
-          )}
-        </div>
-      )}
-
-      <div class="sticky-footer">
-        {!checked ? (
-          <button class="btn btn--primary btn--block" disabled={!isComplete(ex, answer)} onClick={check}>
-            Vérifier
-          </button>
-        ) : (
-          <button class={`btn btn--block ${correct ? 'btn--success' : 'btn--primary'}`} onClick={next}>
-            {isLast ? 'Voir mon résultat' : 'Continuer'} <Icon name="arrow" />
-          </button>
+/** Explication complète : la réponse, le pourquoi, les autres choix, le piège. */
+export function Feedback({ ex, answer, correct }: { ex: Exercise; answer: Answer; correct: boolean }) {
+  return (
+    <>
+      <Details ex={ex} answer={answer} correct={correct} />
+      <div class="feedback__block">
+        <h3>Pourquoi</h3>
+        <RichText text={ex.explanation} />
+      </div>
+      <OtherChoices ex={ex} answer={answer} />
+      <div class="feedback__trap">
+        <h3><Icon name="shield" size={20} /> Piège à retenir</h3>
+        <RichText text={ex.trap} />
+        {ex.volatile && ex.verifiedAt && (
+          <p class="feedback__source">Information vérifiée le {ex.verifiedAt.split('-').reverse().join('/')} (elle peut évoluer).</p>
         )}
       </div>
-    </div>
+    </>
   );
 }
 
 // ---------- Énoncé et zone de réponse ----------
 
-function Body({ ex, answer, setAnswer, checked }: { ex: Exercise; answer: Answer; setAnswer: (a: Answer) => void; checked: boolean }) {
+interface BodyProps { ex: Exercise; answer: Answer; setAnswer: (a: Answer) => void; checked: boolean; pager: RefObject<PagerHandle | null>; dock: HTMLElement | null }
+
+// Chaque `.keep` reste d'un seul tenant : si l'énoncé et les réponses ne tiennent pas ensemble,
+// la question passe avec ses réponses sur la page suivante.
+export function Body({ ex, answer, setAnswer, checked, pager, dock }: BodyProps) {
   switch (ex.type) {
     case 'qcm':
     case 'estimation':
       return (
-        <>
+        <div class="keep">
           <RichText class="question" text={ex.question} />
           <ChoiceList ex={ex} options={ex.options} answer={answer} setAnswer={setAnswer} checked={checked} keepOrder={ex.type === 'estimation'} />
-        </>
+        </div>
       );
     case 'cas':
-      return (
-        <>
-          <div class="scenario">
-            <span class="eyebrow">Situation</span>
-            <RichText text={ex.scenario} />
-          </div>
-          <RichText class="question" text={ex.question} />
-          <ChoiceList ex={ex} options={ex.options} answer={answer} setAnswer={setAnswer} checked={checked} />
-        </>
-      );
     case 'diagnostic':
-      return (
-        <>
-          <RichText class="question" text={ex.question} />
-          <figure class="artifact">
-            <figcaption>{ex.artifact.label}</figcaption>
-            <pre>{ex.artifact.text}</pre>
-          </figure>
-          <ChoiceList ex={ex} options={ex.options} answer={answer} setAnswer={setAnswer} checked={checked} />
-        </>
-      );
     case 'comparaison':
       return (
         <>
-          <RichText class="question" text={ex.question} />
-          <div class="compare">
-            {[ex.a, ex.b].map((p, i) => (
-              <figure class="compare__panel" key={i}>
-                <figcaption>{p.label}</figcaption>
-                <pre>{p.text}</pre>
-              </figure>
-            ))}
+          {ex.type === 'cas' && (
+            <div class="scenario">
+              <span class="eyebrow">Situation</span>
+              <RichText text={ex.scenario} />
+            </div>
+          )}
+          {ex.type === 'diagnostic' && <Artifact label={ex.artifact.label} text={ex.artifact.text} />}
+          {ex.type === 'comparaison' && [ex.a, ex.b].map((p, i) => <Artifact key={i} label={p.label} text={p.text} />)}
+          <div class="keep">
+            <RichText class="question" text={ex.question} />
+            <ChoiceList ex={ex} options={ex.options} answer={answer} setAnswer={setAnswer} checked={checked} />
           </div>
-          <ChoiceList ex={ex} options={ex.options} answer={answer} setAnswer={setAnswer} checked={checked} />
         </>
       );
     case 'vrai-faux':
-      return <VraiFaux ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} />;
+      return <VraiFaux ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} pager={pager} />;
     case 'ordre':
       return <OrdreBody ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} />;
     case 'relier':
-      return <RelierBody ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} />;
+      return <RelierBody ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} pager={pager} />;
     case 'trous':
-      return <TrousBody ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} />;
+      return <TrousBody ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} pager={pager} dock={dock} />;
     case 'erreur':
       return <ErreurBody ex={ex} answer={answer} setAnswer={setAnswer} checked={checked} />;
   }
+}
+
+function Artifact({ label, text }: { label: string; text: string }) {
+  return (
+    <figure class="artifact">
+      <figcaption>{label}</figcaption>
+      <pre>{text}</pre>
+    </figure>
+  );
 }
 
 function ChoiceList({ ex, options, answer, setAnswer, checked, keepOrder = false }: {
@@ -200,17 +223,23 @@ function ChoiceList({ ex, options, answer, setAnswer, checked, keepOrder = false
   );
 }
 
-function VraiFaux({ ex, answer, setAnswer, checked }: { ex: VraiFauxEx; answer: Answer; setAnswer: (a: Answer) => void; checked: boolean }) {
+function VraiFaux({ ex, answer, setAnswer, checked, pager }: { ex: VraiFauxEx; answer: Answer; setAnswer: (a: Answer) => void; checked: boolean; pager: RefObject<PagerHandle | null> }) {
+  const why = useRef<HTMLDivElement>(null);
   const a = answer.kind === 'vf' ? answer : { kind: 'vf' as const, value: null, justification: null };
   const order = useMemo(() => shuffle(ex.justifications), [ex.id]);
   const set = (patch: Partial<typeof a>) => !checked && setAnswer({ ...a, ...patch });
   // Les justifications laissent deviner la réponse : une fois affichées, Vrai / Faux ne change plus.
   const locked = checked || a.value !== null;
+  // Si les justifications sont sur la page suivante, on y va tout de suite.
+  useEffect(() => {
+    if (a.value !== null && !checked) pager.current?.show(why.current);
+  }, [a.value]);
   return (
     <>
+      <div class="keep">
       <p class="eyebrow">Cette affirmation est-elle vraie ?</p>
       <blockquote class="statement"><RichText text={ex.statement} /></blockquote>
-      {!checked && <p class="hint">Choisis d'abord Vrai ou Faux : ce choix est définitif. Tu le justifies ensuite.</p>}
+      {a.value === null && <p class="hint">Choisis d'abord Vrai ou Faux : ce choix est définitif. Tu le justifies ensuite.</p>}
       <div class="vf" role="radiogroup" aria-label="Vrai ou faux">
         {[true, false].map((v) => {
           const sel = a.value === v;
@@ -226,8 +255,9 @@ function VraiFaux({ ex, answer, setAnswer, checked }: { ex: VraiFauxEx; answer: 
           );
         })}
       </div>
+      </div>
       {a.value !== null && (
-        <>
+        <div class="keep" ref={why}>
           <p class="eyebrow">Pourquoi ?</p>
           <div class="choices" role="radiogroup" aria-label="Justification">
             {order.map((j, i) => {
@@ -245,7 +275,7 @@ function VraiFaux({ ex, answer, setAnswer, checked }: { ex: VraiFauxEx; answer: 
               );
             })}
           </div>
-        </>
+        </div>
       )}
     </>
   );
@@ -253,51 +283,48 @@ function VraiFaux({ ex, answer, setAnswer, checked }: { ex: VraiFauxEx; answer: 
 
 // ---------- Retour détaillé par option ----------
 
-function Details({ ex, answer }: { ex: Exercise; answer: Answer }) {
-  if (ex.type === 'ordre') return <OrdreDetails ex={ex} />;
-  if (ex.type === 'relier') return <RelierDetails ex={ex} />;
-  if (ex.type === 'trous') return <TrousDetails ex={ex} />;
-  if (ex.type === 'erreur') return <ErreurDetails ex={ex} answer={answer} />;
-  if (ex.type === 'vrai-faux') {
-    const a = answer.kind === 'vf' ? answer : null;
-    const chosen = ex.justifications.find((j) => j.id === a?.justification);
-    const good = ex.justifications.find((j) => j.correct)!;
-    return (
-      <div class="feedback__block">
-        <p><strong>L'affirmation est {ex.answer ? 'vraie' : 'fausse'}.</strong> La bonne justification : {typo(good.text)}</p>
-        {chosen && !chosen.correct && chosen.feedback && (
-          <div class="feedback__opt">
-            <p><strong>Tu as choisi :</strong> {typo(chosen.text)}</p>
-            <p>{typo(chosen.feedback)}</p>
-          </div>
-        )}
-      </div>
-    );
-  }
-  if (!('options' in ex)) return null;
-  const selected = answer.kind === 'choice' ? answer.selected : [];
-  const showAll = ex.type === 'cas';
-  const goods = ex.options.filter((o) => o.correct);
-  const shown = ex.options.filter((o) => o.feedback && (showAll || o.correct || selected.includes(o.id)));
+type Mark = 'good' | 'mine' | 'other';
+const MARK_LABEL: Record<Mark, string> = { good: 'La bonne réponse', mine: 'Ton choix', other: 'Autre choix' };
+
+function ChoiceNote({ o, mark, label }: { o: Choice; mark: Mark; label?: string }) {
   return (
-    <div class="feedback__block">
-      <p class="feedback__answer">
-        <strong>{goods.length > 1 ? 'Les bonnes réponses : ' : 'La bonne réponse : '}</strong>
-        {typo(goods.map((o) => o.text).join(' · '))}
-      </p>
-      {shown.length > 0 && <h3>{showAll ? 'Conséquences de chaque choix' : 'Détail'}</h3>}
-      <ul class="opt-feedback">
-        {shown.map((o) => (
-          <li key={o.id} class={o.correct ? 'is-correct' : 'is-wrong'}>
-            <span class="opt-feedback__mark">
-              <Icon name={o.correct ? 'check' : 'close'} size={16} />
-              {o.correct ? 'Bon choix' : selected.includes(o.id) ? 'Ton choix' : 'Autre choix'}
-            </span>
-            <strong>{typo(o.text)}</strong>
-            <RichText text={o.feedback!} />
-          </li>
-        ))}
-      </ul>
+    <div class={`choice-note ${mark === 'good' ? 'is-correct' : 'is-wrong'}`}>
+      <span class="opt-feedback__mark"><Icon name={mark === 'good' ? 'check' : 'close'} size={16} /> {label ?? MARK_LABEL[mark]}</span>
+      <strong>{typo(o.text)}</strong>
+      {o.feedback && <RichText text={o.feedback} />}
     </div>
   );
+}
+
+/** Ce qu'il fallait répondre. On ne répète pas une séquence, des paires ou un texte déjà justes à l'écran précédent. */
+function Details({ ex, answer, correct }: { ex: Exercise; answer: Answer; correct: boolean }) {
+  if (ex.type === 'ordre') return correct ? null : <OrdreDetails ex={ex} />;
+  if (ex.type === 'relier') return correct ? null : <RelierDetails ex={ex} />;
+  if (ex.type === 'trous') return correct ? null : <TrousDetails ex={ex} />;
+  if (ex.type === 'erreur') return <ErreurDetails ex={ex} answer={answer} />;
+  if (ex.type === 'vrai-faux') {
+    const chosen = ex.justifications.find((j) => answer.kind === 'vf' && j.id === answer.justification);
+    const good = ex.justifications.find((j) => j.correct)!;
+    return (
+      <>
+        <ChoiceNote o={good} mark="good" label={`L'affirmation est ${ex.answer ? 'vraie' : 'fausse'}`} />
+        {chosen && !chosen.correct && <ChoiceNote o={chosen} mark="mine" />}
+      </>
+    );
+  }
+  const selected = answer.kind === 'choice' ? answer.selected : [];
+  const goods = ex.options.filter((o) => o.correct);
+  return (
+    <>
+      {goods.map((o) => <ChoiceNote key={o.id} o={o} mark="good" label={goods.length > 1 ? 'Une bonne réponse' : undefined} />)}
+      {ex.options.filter((o) => !o.correct && selected.includes(o.id)).map((o) => <ChoiceNote key={o.id} o={o} mark="mine" />)}
+    </>
+  );
+}
+
+/** Cas pratiques : la conséquence de chacun des choix non retenus. */
+function OtherChoices({ ex, answer }: { ex: Exercise; answer: Answer }) {
+  if (ex.type !== 'cas') return null;
+  const selected = answer.kind === 'choice' ? answer.selected : [];
+  return <>{ex.options.filter((o) => !o.correct && !selected.includes(o.id)).map((o) => <ChoiceNote key={o.id} o={o} mark="other" />)}</>;
 }
