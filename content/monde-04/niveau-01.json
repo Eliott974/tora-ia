@@ -1,0 +1,466 @@
+{
+  "id": "m04-n01",
+  "world": 4,
+  "number": 1,
+  "title": "Pourquoi le RAG",
+  "boss": false,
+  "card": {
+    "lines": [
+      "**RAG** : on cherche des passages utiles dans des documents, puis on les donne au modèle pour qu'il réponde.",
+      "La chaîne : préparer les documents → chercher → choisir les passages → rédiger avec les sources.",
+      "Le modèle n'**apprend** pas tes documents : il les lit au moment de la question.",
+      "Utile pour des connaissances **privées**, **récentes** ou trop nombreuses pour tenir dans le contexte.",
+      "Autres solutions : mettre tout le document dans le prompt (peu de texte), interroger une base (chiffres exacts), fine-tuning (style ou comportement).",
+      "Le RAG réduit les inventions, sans les supprimer : la réponse dépend de ce qui a été trouvé."
+    ],
+    "example": "« Combien de jours pour rendre un livre ? » → recherche dans le règlement → article 7 trouvé → « 21 jours (règlement, article 7) »."
+  },
+  "exercises": [
+    {
+      "id": "m04-n01-e01",
+      "type": "ordre",
+      "difficulty": 2,
+      "tags": [
+        "rag",
+        "chaine"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Remets dans l'ordre les étapes d'une réponse avec un RAG.",
+      "items": [
+        {
+          "id": "a",
+          "text": "L'utilisateur pose sa question"
+        },
+        {
+          "id": "b",
+          "text": "Le système cherche les passages proches"
+        },
+        {
+          "id": "c",
+          "text": "Il place les meilleurs passages dans le prompt"
+        },
+        {
+          "id": "d",
+          "text": "Le modèle rédige une réponse à partir d'eux"
+        },
+        {
+          "id": "e",
+          "text": "L'utilisateur vérifie la source citée"
+        }
+      ],
+      "explanation": "La recherche a lieu **avant** la rédaction : le modèle s'appuie sur les passages qu'on lui donne. Si le bon passage n'est pas trouvé, il risque de compléter avec ses connaissances générales, et aucune qualité de rédaction ne remplacera l'information manquante. La citation permet de fermer la boucle, en laissant la personne contrôler.",
+      "trap": "Quand une réponse est mauvaise, demande d'abord : le bon passage était-il dans le prompt ?"
+    },
+    {
+      "id": "m04-n01-e02",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "rag",
+        "definition"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Où se trouve la connaissance ajoutée par un RAG ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Dans les paramètres du modèle, modifiés lors de l'ajout des documents",
+          "correct": false,
+          "feedback": "Aucun paramètre ne change."
+        },
+        {
+          "id": "b",
+          "text": "Dans le contexte, sous forme de passages fournis avec la question",
+          "correct": true,
+          "feedback": "Oui : le modèle les lit au moment de répondre."
+        },
+        {
+          "id": "c",
+          "text": "Dans le tokenizer, qui apprend les mots des documents",
+          "correct": false,
+          "feedback": "Il découpe le texte, et reste identique."
+        },
+        {
+          "id": "d",
+          "text": "Dans la mémoire du navigateur de l'utilisateur",
+          "correct": false,
+          "feedback": "Elle n'intervient pas."
+        }
+      ],
+      "explanation": "C'est comme un examen avec **documents autorisés** : l'élève n'a pas appris le règlement, il ouvre la bonne page. Avantage : on met à jour un document, et la réponse change dès qu'il est de nouveau indexé. Limite : si on lui ouvre la mauvaise page, il répondra à côté.",
+      "trap": "« J'ai entraîné le modèle sur mes documents » décrit rarement un RAG : demande ce qui a vraiment été fait."
+    },
+    {
+      "id": "m04-n01-e03",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "rag",
+        "choix"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Une petite association a un règlement de 6 pages. Elle veut un assistant qui réponde aux questions des membres sur ce texte.",
+      "question": "Quelle solution essayer en premier ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Construire un RAG complet avec base vectorielle et reranking",
+          "correct": false,
+          "feedback": "Beaucoup de pièces pour un texte qui tient facilement dans le contexte."
+        },
+        {
+          "id": "b",
+          "text": "Faire un fine-tuning sur le règlement",
+          "correct": false,
+          "feedback": "Coûteux, peu fiable pour des faits, et à refaire à chaque changement."
+        },
+        {
+          "id": "c",
+          "text": "Mettre le règlement entier dans le prompt",
+          "correct": true,
+          "feedback": "Oui : rien ne peut être manqué par la recherche."
+        },
+        {
+          "id": "d",
+          "text": "Demander au modèle ce qu'il sait des règlements d'association",
+          "correct": false,
+          "feedback": "Il répondrait sur les règlements en général, pas sur celui-ci."
+        }
+      ],
+      "explanation": "Six pages représentent quelques milliers de tokens. Sans étape de recherche, il n'y a pas d'erreur de recherche. Le cache de prompt peut réduire le coût des questions rapprochées. Le RAG devient intéressant quand les documents sont **nombreux**, changent souvent ou n'ont pas tous les mêmes droits d'accès.",
+      "trap": "Choisir le RAG par habitude ajoute une étape qui peut échouer."
+    },
+    {
+      "id": "m04-n01-e04",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "rag",
+        "choix"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque besoin à la solution la plus adaptée.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Répondre à partir de 20 000 pages internes",
+          "right": "RAG"
+        },
+        {
+          "id": "b",
+          "left": "Connaître le total des ventes de mars",
+          "right": "Requête dans une base de données"
+        },
+        {
+          "id": "c",
+          "left": "Adopter toujours un ton très particulier",
+          "right": "Exemples, puis fine-tuning si besoin"
+        },
+        {
+          "id": "d",
+          "left": "Interroger un seul contrat de dix pages",
+          "right": "Document entier dans le prompt"
+        }
+      ],
+      "explanation": "Le RAG sert à **retrouver des passages**. Un total se calcule : une base le donne exactement, alors qu'une recherche de texte ne lirait que quelques lignes. Le ton est un comportement, que des exemples montrent. Et un document court n'a pas besoin d'être cherché.",
+      "trap": "Les questions qui commencent par « combien » demandent souvent un calcul, pas une recherche de texte."
+    },
+    {
+      "id": "m04-n01-e05",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "rag",
+        "hallucinations"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Avec un RAG, le modèle ne peut plus inventer.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Le modèle n'a plus accès à ses connaissances générales dès que des passages lui sont fournis.",
+          "correct": false,
+          "feedback": "Il les garde, et peut les mélanger aux passages."
+        },
+        {
+          "id": "b",
+          "text": "Il peut mal lire un passage, compléter un trou, ou recevoir le mauvais document.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Un RAG recopie toujours les passages tels quels, donc les erreurs viennent des auteurs.",
+          "correct": false,
+          "feedback": "Il rédige une réponse, avec les risques que cela comporte."
+        }
+      ],
+      "explanation": "Le RAG donne une **base** pour répondre et un moyen de vérifier. Trois risques restent : le passage manque, il est mal interprété, ou le modèle ajoute un détail absent. D'où les citations, le droit de dire « pas trouvé », et une évaluation régulière.",
+      "trap": "Une source affichée à côté d'une réponse ne prouve pas que la réponse vient de cette source."
+    },
+    {
+      "id": "m04-n01-e06",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "rag",
+        "total"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Pourquoi cette réponse est-elle fausse ?",
+      "artifact": {
+        "label": "Question et passages",
+        "text": "Question : « Combien de clients avons-nous perdus en 2025 ? »\n\nPassages trouvés : 5 fiches de clients partis en 2025\nRéponse : « Vous avez perdu 5 clients en 2025. »\nRéalité : 143"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Les fiches des clients partis sont mal rédigées",
+          "correct": false,
+          "feedback": "Elles ont été trouvées et comprises."
+        },
+        {
+          "id": "b",
+          "text": "Le modèle ne sait pas compter jusqu'à 143",
+          "correct": false,
+          "feedback": "Il a compté les cinq fiches qu'il a vues."
+        },
+        {
+          "id": "c",
+          "text": "La recherche rapporte quelques passages, jamais l'ensemble",
+          "correct": true,
+          "feedback": "Oui : il faut une requête qui compte tout."
+        },
+        {
+          "id": "d",
+          "text": "La question est trop courte et trop vague pour être comprise correctement",
+          "correct": false,
+          "feedback": "Elle est claire ; c'est le moyen choisi qui ne convient pas."
+        }
+      ],
+      "explanation": "Un RAG renvoie les passages les plus **proches**, en nombre limité. Compter, additionner ou trouver le plus grand demande de parcourir **toutes** les données : c'est le travail d'une base. On peut donner les deux outils à l'assistant, et lui apprendre à choisir selon la question.",
+      "trap": "Le nombre trouvé (5) était simplement le réglage de la recherche : ce genre de coïncidence doit t'alerter."
+    },
+    {
+      "id": "m04-n01-e07",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "rag",
+        "recherche-seule"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Des juristes veulent retrouver et lire eux-mêmes le texte exact des clauses. Ils ne veulent pas de résumé. Que construire d'abord ?",
+      "a": {
+        "label": "Moteur de recherche",
+        "text": "Il affiche les clauses trouvées, avec un lien vers le contrat."
+      },
+      "b": {
+        "label": "RAG complet",
+        "text": "Il cherche les clauses, puis un modèle rédige une synthèse."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B, car un RAG trouve toujours plus de clauses qu'un simple moteur de recherche",
+          "correct": false,
+          "feedback": "La recherche peut être la même ; seule la rédaction s'ajoute."
+        },
+        {
+          "id": "b",
+          "text": "A, car la rédaction n'apporte rien à ce besoin et peut déformer le texte",
+          "correct": true,
+          "feedback": "Oui : on garde la recherche, on retire l'étape inutile."
+        },
+        {
+          "id": "c",
+          "text": "B, car une synthèse est plus fiable que le texte d'origine",
+          "correct": false,
+          "feedback": "Elle peut oublier une condition ; l'original fait foi."
+        },
+        {
+          "id": "d",
+          "text": "A, car un modèle ne peut pas lire un contrat",
+          "correct": false,
+          "feedback": "Il le peut ; ce n'est simplement pas ce qui est demandé."
+        }
+      ],
+      "explanation": "Un RAG, c'est une **recherche** suivie d'une **rédaction**. Si la personne veut le texte exact, la recherche suffit : moins de coût, moins d'attente, aucun risque de reformulation fausse. On pourra ajouter une synthèse plus tard, à côté des clauses, si le besoin apparaît.",
+      "trap": "Avant d'ajouter un modèle qui rédige, demande si quelqu'un a besoin d'un texte rédigé."
+    },
+    {
+      "id": "m04-n01-e08",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "rag",
+        "avantages"
+      ],
+      "multiple": true,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quels avantages un RAG bien construit peut-il apporter ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Citer le passage qui justifie la réponse",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Utiliser des documents plus récents que l'entraînement du modèle",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Limiter chaque personne aux documents qu'elle a le droit de lire",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Rendre exactes les informations fausses contenues dans les documents",
+          "correct": false,
+          "feedback": "Il les répétera, avec une source en plus."
+        },
+        {
+          "id": "e",
+          "text": "Supprimer tout besoin d'évaluer les réponses",
+          "correct": false,
+          "feedback": "Il ajoute au contraire une étape à évaluer."
+        }
+      ],
+      "explanation": "Les trois avantages viennent du même fait : la connaissance reste **à l'extérieur** du modèle, dans des documents que l'on peut dater, citer et protéger. Mais la qualité des réponses est plafonnée par celle des documents : un guide faux produit des réponses fausses et bien sourcées.",
+      "trap": "Avant de construire un RAG, demande qui est responsable de tenir les documents à jour."
+    },
+    {
+      "id": "m04-n01-e09",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "rag",
+        "contexte-long"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Les fenêtres de contexte géantes rendent le RAG inutile dans tous les cas.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Il reste utile pour le coût, les gros volumes, les droits d'accès et les sources.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Une fenêtre géante n'existe que sur le papier, et aucun modèle ne la propose réellement.",
+          "correct": false,
+          "feedback": "Certains modèles acceptent de très longs contextes."
+        },
+        {
+          "id": "c",
+          "text": "Le RAG n'a aucun rapport avec la quantité de texte à lire.",
+          "correct": false,
+          "feedback": "Choisir quoi lire est justement son rôle."
+        }
+      ],
+      "explanation": "Envoyer 800 pages à chaque question est lent et coûteux, et le passage utile peut se perdre dans la masse. Et 100 000 documents ne tiendront pas. En revanche, une grande fenêtre permet de donner des passages **plus larges**, voire des documents entiers : les deux approches se combinent bien.",
+      "trap": "« Ça tient dans la fenêtre » ne répond ni à la question du coût, ni à celle de la qualité."
+    },
+    {
+      "id": "m04-n01-e10",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "rag",
+        "cout"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un manuel fait 500 000 tokens. Un RAG n'envoie que 5 passages de 400 tokens. Combien de fois moins de texte par question ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 10 fois moins",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 50 fois moins",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 250 fois moins",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 5 000 fois moins",
+          "correct": false
+        }
+      ],
+      "explanation": "5 × 400 = 2 000 tokens. 500 000 ÷ 2 000 = **250**. L'économie est énorme sur un grand volume de questions. Mais elle a un prix : si les cinq passages choisis ne sont pas les bons, le modèle ne peut pas aller lire le reste du manuel : au mieux, il dira qu'il n'a pas trouvé. Tout repose sur la qualité de la recherche.",
+      "trap": "Une économie de 250 fois ne vaut rien si la réponse manque une fois sur trois : mesure les deux."
+    },
+    {
+      "id": "m04-n01-e11",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "rag",
+        "cadrage"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Une direction veut « un RAG sur tous nos documents » : 15 ans d'archives, plusieurs versions des mêmes guides, des dossiers personnels, des fichiers scannés illisibles.",
+      "question": "Que proposes-tu pour commencer ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tout indexer rapidement, puis trier selon les plaintes",
+          "correct": false,
+          "feedback": "Des dossiers personnels pourraient apparaître dans les réponses dès le premier jour."
+        },
+        {
+          "id": "b",
+          "text": "Attendre que toutes les archives soient parfaitement rangées",
+          "correct": false,
+          "feedback": "Le projet ne commencera sans doute jamais."
+        },
+        {
+          "id": "c",
+          "text": "Choisir d'abord la base vectorielle la plus rapide du marché",
+          "correct": false,
+          "feedback": "La vitesse n'est pas le problème de ces documents."
+        },
+        {
+          "id": "d",
+          "text": "Choisir un sujet utile, ses documents à jour et vingt vraies questions",
+          "correct": true,
+          "feedback": "Oui : petit périmètre, source fiable, résultat mesurable."
+        }
+      ],
+      "explanation": "Un RAG réussit d'abord par le **choix des documents** : à jour, lisibles, autorisés, avec un responsable. Un périmètre étroit, comme le guide des congés, permet de mesurer et d'apprendre. On élargit ensuite. Les dossiers personnels demandent une réflexion à part sur les droits.",
+      "trap": "Indexer un document périmé, c'est lui redonner la parole."
+    }
+  ]
+}

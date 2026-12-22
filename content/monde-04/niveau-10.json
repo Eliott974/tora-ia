@@ -1,0 +1,463 @@
+{
+  "id": "m04-n10",
+  "world": 4,
+  "number": 10,
+  "title": "Mettre à jour et faire évoluer",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Un RAG vit : les documents changent, il faut **ajouter, modifier et supprimer** dans l'index.",
+      "**Indexation incrémentale** : ne retraiter que ce qui a changé, repéré par une date ou une empreinte du contenu.",
+      "Changer de modèle d'embeddings oblige en général à **tout** réindexer, dans un nouvel index que l'on teste avant de basculer.",
+      "**Réécriture de question** : la rendre complète, ou la découper en plusieurs recherches.",
+      "**RAG agentique** : le modèle décide quand chercher, lit, puis cherche encore si nécessaire. Plus souple, plus lent, plus coûteux.",
+      "N'ajoute une technique que si une mesure montre le besoin."
+    ],
+    "example": "« Compare les congés de 2024 et 2026 » devient deux recherches : « règles de congés 2024 » et « règles de congés 2026 »."
+  },
+  "exercises": [
+    {
+      "id": "m04-n10-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "evolution-rag",
+        "incremental"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Sur 10 000 documents, 40 changent chaque jour. Quelle mise à jour choisir ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tout réindexer chaque heure, pour être sûr d'être à jour",
+          "correct": false,
+          "feedback": "Beaucoup de calcul pour 40 documents."
+        },
+        {
+          "id": "b",
+          "text": "Repérer les 40 documents modifiés et ne retraiter qu'eux",
+          "correct": true,
+          "feedback": "Oui : rapide, et l'index reste à jour."
+        },
+        {
+          "id": "c",
+          "text": "Attendre la fin de l'année pour tout refaire",
+          "correct": false,
+          "feedback": "Les réponses seraient fausses pendant des mois."
+        },
+        {
+          "id": "d",
+          "text": "Ajouter les nouvelles versions sans toucher aux anciennes",
+          "correct": false,
+          "feedback": "Les deux versions se feraient concurrence."
+        }
+      ],
+      "explanation": "On calcule une **empreinte** de chaque document, une sorte de signature du contenu. Si elle n'a pas changé, on ne fait rien. Sinon, on retire les anciens morceaux et on ajoute les nouveaux. Une reconstruction complète de temps en temps reste utile pour corriger d'éventuels écarts.",
+      "trap": "Une mise à jour, c'est ajouter le nouveau **et** retirer l'ancien."
+    },
+    {
+      "id": "m04-n10-e02",
+      "type": "ordre",
+      "difficulty": 3,
+      "tags": [
+        "evolution-rag",
+        "bascule"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Tu changes de modèle d'embeddings. Remets les étapes dans l'ordre le plus sûr.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Construire un nouvel index à côté de l'ancien"
+        },
+        {
+          "id": "b",
+          "text": "Comparer les deux avec les mêmes questions"
+        },
+        {
+          "id": "c",
+          "text": "Basculer les utilisateurs vers le nouveau"
+        },
+        {
+          "id": "d",
+          "text": "Surveiller, en gardant l'ancien quelques jours"
+        },
+        {
+          "id": "e",
+          "text": "Supprimer l'ancien index"
+        }
+      ],
+      "explanation": "Les utilisateurs ne voient rien pendant la **construction**. La comparaison peut réserver des surprises : un modèle mieux classé ailleurs peut être moins bon sur tes textes. Garder l'ancien index quelques jours permet de revenir en arrière en quelques minutes.",
+      "trap": "Effacer l'ancien index pour faire de la place avant d'avoir testé le nouveau supprime ta seule sortie de secours."
+    },
+    {
+      "id": "m04-n10-e03",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "evolution-rag",
+        "fantome"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Pourquoi l'assistant cite-t-il une note supprimée ?",
+      "artifact": {
+        "label": "Constats",
+        "text": "Lundi : la note « Télétravail 2023 » est supprimée du dossier partagé.\nMardi : l'assistant répond en citant « Télétravail 2023 ».\nJournal d'indexation : « 3 ajoutés, 5 modifiés, 0 supprimé »."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Le modèle se souvient de la note grâce à la question de la veille",
+          "correct": false,
+          "feedback": "Il ne garde rien d'un appel à l'autre."
+        },
+        {
+          "id": "b",
+          "text": "La note a été remise dans le dossier pendant la nuit",
+          "correct": false,
+          "feedback": "Rien ne l'indique."
+        },
+        {
+          "id": "c",
+          "text": "L'assistant a inventé une note qui n'a jamais existé",
+          "correct": false,
+          "feedback": "Elle a bien existé jusqu'à lundi."
+        },
+        {
+          "id": "d",
+          "text": "La mise à jour ne traite pas les suppressions",
+          "correct": true,
+          "feedback": "Oui : les morceaux de la note sont toujours dans l'index."
+        }
+      ],
+      "explanation": "Le programme parcourt les fichiers **présents** : il ne voit pas ceux qui manquent. Il faut comparer la liste des fichiers avec celle de l'index, et retirer ce qui n'a plus d'origine. « 0 supprimé » le lendemain d'une suppression était l'indice.",
+      "trap": "Un journal où l'on ne supprime jamais rien, mois après mois, est suspect."
+    },
+    {
+      "id": "m04-n10-e04",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "evolution-rag",
+        "agentique"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "95 % des questions sont simples (« Quel est le délai ? »). 5 % demandent de croiser plusieurs documents. Quelle architecture choisir ?",
+      "a": {
+        "label": "Architecture A",
+        "text": "Un agent qui cherche en plusieurs tours pour toutes les questions."
+      },
+      "b": {
+        "label": "Architecture B",
+        "text": "Une recherche simple par défaut, et l'agent seulement pour les questions complexes."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car un agent donne toujours une meilleure réponse",
+          "correct": false,
+          "feedback": "Sur une question simple, il ajoute surtout du délai et du coût."
+        },
+        {
+          "id": "b",
+          "text": "A, car deux chemins sont impossibles à maintenir",
+          "correct": false,
+          "feedback": "Cela demande un peu plus de travail, mais reste courant."
+        },
+        {
+          "id": "c",
+          "text": "B, car chaque question reçoit l'effort dont elle a besoin",
+          "correct": true,
+          "feedback": "Oui : rapide pour la majorité, approfondi pour les autres."
+        },
+        {
+          "id": "d",
+          "text": "B, car un agent ne peut traiter que 5 % des questions",
+          "correct": false,
+          "feedback": "Rien ne fixe une telle limite."
+        }
+      ],
+      "explanation": "C'est un **aiguillage** : reconnaître le type de question, puis choisir le chemin. On mesure aussi l'aiguilleur, car il peut se tromper. Une variante : commencer par la recherche simple, et n'appeler l'agent que si les passages ne suffisent pas.",
+      "trap": "L'outil le plus avancé n'est pas celui qu'il faut utiliser par défaut."
+    },
+    {
+      "id": "m04-n10-e05",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "evolution-rag",
+        "reecriture"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Réécrire la question avant la recherche peut améliorer les résultats.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, car la question d'origine contient toujours des fautes qui bloquent la recherche.",
+          "correct": false,
+          "feedback": "Beaucoup de questions sont correctes, et une faute n'est pas toujours bloquante."
+        },
+        {
+          "id": "b",
+          "text": "Oui : elle devient complète, ou se divise en recherches plus précises.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Oui, car une question réécrite est toujours plus courte et coûte donc moins cher.",
+          "correct": false,
+          "feedback": "Elle est souvent plus longue, et la réécriture demande un appel de plus."
+        }
+      ],
+      "explanation": "« Et pour les enfants ? » devient « tarif de la piscine pour les enfants ». On peut aussi traduire un mot courant en terme **officiel** : « arrêt maladie » et « congé pour raison de santé ». On compare toujours avec et sans réécriture, car elle peut déformer l'intention.",
+      "trap": "Conserve la question d'origine : c'est à elle que la réponse doit correspondre."
+    },
+    {
+      "id": "m04-n10-e06",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "evolution-rag",
+        "agent"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Voici les consignes d'un agent de recherche documentaire. Quelle ligne va poser problème ?",
+      "artifactKind": "systeme",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Reformule la recherche si les premiers passages ne répondent pas.",
+          "error": false,
+          "feedback": "Le principal intérêt de l'agent."
+        },
+        {
+          "id": "b",
+          "text": "Cite chaque document utilisé.",
+          "error": false,
+          "feedback": "La réponse reste vérifiable."
+        },
+        {
+          "id": "c",
+          "text": "Continue à chercher jusqu'à trouver une réponse.",
+          "error": true,
+          "feedback": "Si l'information n'existe pas, il cherchera sans fin ou finira par forcer une réponse."
+        },
+        {
+          "id": "d",
+          "text": "Dis clairement ce que tu n'as pas trouvé.",
+          "error": false,
+          "feedback": "Une issue honnête."
+        }
+      ],
+      "explanation": "On retrouve la leçon du monde 3 : une boucle a besoin d'une **limite**. Par exemple : « Après 4 recherches sans résultat, réponds que l'information n'est pas dans les documents et indique les recherches essayées. » Cette liste aide ensuite à compléter la documentation.",
+      "trap": "« Jusqu'à trouver » suppose que la réponse existe : c'est justement ce qu'on ne sait pas."
+    },
+    {
+      "id": "m04-n10-e07",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "evolution-rag",
+        "droits"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Une personne change de service. Les documents de son ancien service apparaissent encore dans ses réponses trois semaines plus tard.",
+      "question": "Quelle correction vise la vraie cause ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lui demander de ne plus poser de questions sur son ancien service",
+          "correct": false,
+          "feedback": "On compte sur sa bonne volonté au lieu de gérer les droits."
+        },
+        {
+          "id": "b",
+          "text": "Supprimer les documents de l'ancien service",
+          "correct": false,
+          "feedback": "Les autres membres en ont besoin."
+        },
+        {
+          "id": "c",
+          "text": "Ajouter au prompt le nom de son nouveau service",
+          "correct": false,
+          "feedback": "Le modèle recevrait toujours les passages interdits."
+        },
+        {
+          "id": "d",
+          "text": "Vérifier ses droits au moment de chaque recherche",
+          "correct": true,
+          "feedback": "Oui : le changement s'applique immédiatement."
+        }
+      ],
+      "explanation": "Les droits avaient été **copiés** dans l'index et jamais actualisés. On les vérifie à la source au moment de la question, ou on les synchronise très souvent. Un départ ou un changement de poste doit faire partie des cas testés, comme une question ordinaire.",
+      "trap": "Une copie de droits d'accès vieillit exactement comme une copie de document."
+    },
+    {
+      "id": "m04-n10-e08",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "evolution-rag",
+        "cout"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Réindexer un document coûte 0,1 centime. Combien coûte par mois (30 jours) la réindexation quotidienne de 10 000 documents, au lieu des 40 modifiés ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 3 € au lieu de 0,12 €",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 30 € au lieu de 1,20 €",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 300 € au lieu de 1,20 €",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 3 000 € au lieu de 12 €",
+          "correct": false
+        }
+      ],
+      "explanation": "10 000 × 0,1 centime = 1 000 centimes = 10 € par jour, donc **300 € par mois**. Pour 40 documents : 4 centimes par jour, soit 1,20 €. L'écart est de 250 fois. À petite échelle, tout refaire peut rester acceptable, parce que c'est plus simple : le calcul permet de décider.",
+      "trap": "« Un dixième de centime » paraît gratuit : multiplie toujours par le volume et la fréquence."
+    },
+    {
+      "id": "m04-n10-e09",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "evolution-rag",
+        "complexite"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un bon RAG doit combiner toutes les techniques avancées : hybride, reranking, réécriture, agent.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Chaque ajout doit prouver son gain sur tes propres questions.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Ces techniques sont incompatibles entre elles, il faut donc en choisir une seule.",
+          "correct": false,
+          "feedback": "Elles se combinent bien."
+        },
+        {
+          "id": "c",
+          "text": "Ces techniques ne fonctionnent qu'avec des documents rédigés en anglais.",
+          "correct": false,
+          "feedback": "Elles s'utilisent dans de nombreuses langues, avec des modèles adaptés."
+        }
+      ],
+      "explanation": "Chaque étape ajoute du **délai**, du **coût** et une panne possible. On part d'une base simple, on lit les échecs, on ajoute la technique qui vise le plus fréquent, puis on mesure. On retire aussi ce qui ne sert plus : un nouveau modèle peut rendre une étape inutile.",
+      "trap": "La question d'un architecte n'est pas « que peut-on ajouter ? », mais « que peut-on enlever sans perdre en qualité ? »"
+    },
+    {
+      "id": "m04-n10-e10",
+      "type": "relier",
+      "difficulty": 3,
+      "tags": [
+        "evolution-rag",
+        "techniques"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque difficulté constatée à l'évolution la plus adaptée.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Les questions de suite sont mal comprises",
+          "right": "Réécriture de la question"
+        },
+        {
+          "id": "b",
+          "left": "Les codes produits ne sont pas trouvés",
+          "right": "Recherche hybride"
+        },
+        {
+          "id": "c",
+          "left": "Le bon passage est souvent 20e",
+          "right": "Reranking"
+        },
+        {
+          "id": "d",
+          "left": "Il faut plusieurs recherches qui dépendent l'une de l'autre",
+          "right": "RAG agentique"
+        }
+      ],
+      "explanation": "C'est une **table de décision** : partir du symptôme observé, choisir une évolution, mesurer. Remarque la dernière ligne : l'agent ne se justifie que si la deuxième recherche dépend du **résultat** de la première. Sinon, deux recherches en parallèle suffisent.",
+      "trap": "Choisir la solution avant d'avoir le symptôme mène à un système compliqué et toujours défaillant."
+    },
+    {
+      "id": "m04-n10-e11",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "evolution-rag",
+        "sources-web"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Pour enrichir un assistant interne, on propose d'indexer automatiquement chaque nuit des forums publics sur le même sujet.",
+      "question": "Quel est ton avis ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "D'accord : plus il y a de documents, meilleures sont les réponses",
+          "correct": false,
+          "feedback": "Des avis non vérifiés concurrenceraient les règles internes."
+        },
+        {
+          "id": "b",
+          "text": "D'accord, si l'on augmente aussi le nombre de passages transmis",
+          "correct": false,
+          "feedback": "Davantage de contenu douteux arriverait dans le prompt."
+        },
+        {
+          "id": "c",
+          "text": "Seulement à part, avec une étiquette claire et sans mélange avec les règles officielles",
+          "correct": true,
+          "feedback": "Oui : le lecteur sait à quoi il a affaire, et l'on peut filtrer."
+        },
+        {
+          "id": "d",
+          "text": "Jamais : un contenu public est toujours faux",
+          "correct": false,
+          "feedback": "Il peut être utile, à condition d'être identifié comme tel."
+        }
+      ],
+      "explanation": "Trois risques : **qualité** (avis faux ou anciens), **sécurité** (texte piégé écrit pour l'assistant) et **droits** d'utilisation du contenu. Un index séparé, une mention « forum public, non vérifié » et l'interdiction de déclencher une action à partir de ces textes réduisent les deux premiers. Le troisième se vérifie avant.",
+      "trap": "Tout ce qui entre dans l'index parle avec la voix de ton assistant."
+    }
+  ]
+}

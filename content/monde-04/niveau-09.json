@@ -1,0 +1,463 @@
+{
+  "id": "m04-n09",
+  "world": 4,
+  "number": 9,
+  "title": "Échecs courants",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Méthode : remonte la chaîne. Le document existe-t-il ? est-il bien extrait ? trouvé ? transmis ? bien utilisé ?",
+      "**Document absent** ou périmé : aucun réglage ne le remplacera.",
+      "**Extraction ou découpage** : le texte est là, mais abîmé ou coupé.",
+      "**Recherche** : le bon passage existe, mais il est mal classé, filtré ou sous un seuil trop strict.",
+      "**Rédaction** : le bon passage est dans le prompt, mais mal lu ou complété.",
+      "Regarde toujours **les passages reçus par le modèle** avant de modifier quoi que ce soit."
+    ],
+    "example": "« L'assistant dit que la piscine ouvre à 8 h. » Passages reçus : horaires de 2023. Le modèle a bien lu ; c'est l'ancien document qui n'aurait pas dû être là."
+  },
+  "exercises": [
+    {
+      "id": "m04-n09-e01",
+      "type": "ordre",
+      "difficulty": 2,
+      "tags": [
+        "echecs-rag",
+        "methode"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Une réponse est fausse. Remets dans l'ordre les vérifications, en suivant la chaîne.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Le document qui contient la réponse existe-t-il ?"
+        },
+        {
+          "id": "b",
+          "text": "Son texte a-t-il été bien extrait et découpé ?"
+        },
+        {
+          "id": "c",
+          "text": "Le bon passage a-t-il été trouvé par la recherche ?"
+        },
+        {
+          "id": "d",
+          "text": "A-t-il été réellement placé dans le prompt ?"
+        },
+        {
+          "id": "e",
+          "text": "Le modèle l'a-t-il bien utilisé ?"
+        }
+      ],
+      "explanation": "Chaque question suppose que la précédente a reçu un **oui**. On s'arrête au premier « non » : c'est là qu'il faut réparer. En pratique, on peut gagner du temps en regardant d'abord le prompt envoyé, puis en remontant ou en descendant selon ce qu'on y trouve.",
+      "trap": "Commencer par « le modèle est mauvais » revient à sauter quatre questions."
+    },
+    {
+      "id": "m04-n09-e02",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "echecs-rag",
+        "doublons"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Pourquoi la réponse est-elle incomplète ?",
+      "artifact": {
+        "label": "Passages transmis",
+        "text": "[1] Guide vélo v3, page 2\n[2] Guide vélo v3 (copie), page 2\n[3] Guide vélo v3 (copie 2), page 2\n[4] Guide vélo v3 final, page 2\n[5] Guide vélo v3 final bis, page 2"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Le guide vélo est trop court pour répondre à une question détaillée",
+          "correct": false,
+          "feedback": "On n'en a vu qu'une seule page, cinq fois."
+        },
+        {
+          "id": "b",
+          "text": "Le modèle ne sait pas lire cinq passages",
+          "correct": false,
+          "feedback": "Il les a lus, mais ils disent la même chose."
+        },
+        {
+          "id": "c",
+          "text": "Cinq copies occupent toutes les places disponibles",
+          "correct": true,
+          "feedback": "Oui : les autres pages utiles n'ont pas pu entrer."
+        },
+        {
+          "id": "d",
+          "text": "La question est mal posée",
+          "correct": false,
+          "feedback": "Rien ne permet de le dire à partir de ces passages."
+        }
+      ],
+      "explanation": "Les copies ont presque le même vecteur, donc presque le même **score**, et arrivent ensemble. On élimine les doublons à l'ingestion, puis on ajoute une règle de **diversité** au moment de choisir. Il faut aussi décider quel fichier est officiel : une question d'organisation, pas de technique.",
+      "trap": "« final bis » dans un nom de fichier annonce presque toujours un problème de RAG."
+    },
+    {
+      "id": "m04-n09-e03",
+      "type": "relier",
+      "difficulty": 3,
+      "tags": [
+        "echecs-rag",
+        "causes"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque symptôme d'un RAG à sa cause la plus probable.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "La réponse donne un tarif de l'an dernier",
+          "right": "Ancienne version encore indexée"
+        },
+        {
+          "id": "b",
+          "left": "Le prompt contient le bon passage, la réponse l'ignore",
+          "right": "Problème de rédaction"
+        },
+        {
+          "id": "c",
+          "left": "« Je n'ai pas trouvé », alors que le bon passage a un score juste sous la limite",
+          "right": "Seuil trop strict"
+        },
+        {
+          "id": "d",
+          "left": "La réponse mélange deux colonnes d'un tableau",
+          "right": "Extraction abîmée"
+        }
+      ],
+      "explanation": "Les quatre plaintes se ressemblent pour l'utilisateur : « ça ne marche pas ». Les causes sont à quatre **étapes** différentes. C'est pourquoi le journal doit conserver la question, les passages, leurs scores et la réponse.",
+      "trap": "Sans journal, on corrige au hasard et on croit avoir réparé."
+    },
+    {
+      "id": "m04-n09-e04",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "echecs-rag",
+        "question-vague"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un utilisateur demande : « Ça marche comment ? » L'assistant possède 400 guides sur 60 produits. Il répond avec le guide d'une machine à café.",
+      "question": "Quelle amélioration est la plus utile ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ajouter un guide général sur tous les produits",
+          "correct": false,
+          "feedback": "Il ne saurait toujours pas de quoi l'utilisateur parle."
+        },
+        {
+          "id": "b",
+          "text": "Montrer la liste des 400 guides à chaque fois que la question est vague",
+          "correct": false,
+          "feedback": "L'utilisateur devrait chercher lui-même."
+        },
+        {
+          "id": "c",
+          "text": "Refuser toute question de moins de cinq mots",
+          "correct": false,
+          "feedback": "« Garantie du X200 ? » est courte et parfaitement claire."
+        },
+        {
+          "id": "d",
+          "text": "Demander de quel produit il s'agit, ou utiliser la page consultée",
+          "correct": true,
+          "feedback": "Oui : on ajoute l'information qui manque."
+        }
+      ],
+      "explanation": "Aucune recherche ne peut deviner une information **absente**. On peut l'obtenir sans effort pour l'utilisateur, grâce à la page qu'il regarde ou à son achat récent, sinon poser une question courte avec des choix. C'est mieux qu'une réponse assurée sur le mauvais produit.",
+      "trap": "Une question vague avec une réponse précise doit éveiller tes soupçons."
+    },
+    {
+      "id": "m04-n09-e05",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "echecs-rag",
+        "modele"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Quand un RAG répond mal, la première chose à faire est de prendre un modèle plus puissant.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Les modèles puissants fonctionnent moins bien avec des documents qu'avec des questions générales.",
+          "correct": false,
+          "feedback": "Rien ne permet d'affirmer cela."
+        },
+        {
+          "id": "b",
+          "text": "Il faut d'abord regarder si le bon passage lui a été transmis.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Un RAG n'utilise pas de modèle de langage, donc cela n'aurait aucun effet.",
+          "correct": false,
+          "feedback": "Il en utilise un pour rédiger."
+        }
+      ],
+      "explanation": "Un modèle plus puissant qui reçoit le **mauvais passage** donnera une réponse fausse, mieux écrite. Changer de modèle est utile quand le bon passage est là et reste mal exploité, par exemple pour un raisonnement sur plusieurs documents. Lire dix cas permet de trancher en quelques minutes.",
+      "trap": "Une réponse mieux rédigée peut cacher l'erreur au lieu de la corriger."
+    },
+    {
+      "id": "m04-n09-e06",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "echecs-rag",
+        "seuil"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Les réponses « pas trouvé » ont doublé après un changement. Quelle ligne l'explique ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Découpage : par section, inchangé",
+          "error": false,
+          "feedback": "Pas de changement, donc pas la cause."
+        },
+        {
+          "id": "b",
+          "text": "Modèle d'embeddings : remplacé, tous les documents réindexés",
+          "error": false,
+          "feedback": "Le changement a été fait correctement."
+        },
+        {
+          "id": "c",
+          "text": "Seuil de similarité : 0,80, conservé de l'ancien modèle",
+          "error": true,
+          "feedback": "Les scores du nouveau modèle ont une autre échelle : de bons passages sont rejetés."
+        },
+        {
+          "id": "d",
+          "text": "Nombre de passages : 5, inchangé",
+          "error": false,
+          "feedback": "Même réglage qu'avant."
+        }
+      ],
+      "explanation": "Le changement de modèle était propre, mais un réglage qui en **dépendait** a été oublié. On regarde les scores de bons et de mauvais passages avec le nouveau modèle, puis on fixe un nouveau seuil. On peut aussi se passer de seuil et laisser un reranker ou le modèle juger.",
+      "trap": "Après un changement, liste les réglages qui dépendaient de l'ancien composant."
+    },
+    {
+      "id": "m04-n09-e07",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "echecs-rag",
+        "correction"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Le document officiel contient une erreur, que l'assistant répète. Quelle correction choisir ?",
+      "a": {
+        "label": "Correction A",
+        "text": "Ajouter au prompt : « Attention, page 12, le tarif est 45 € et non 54 €. »"
+      },
+      "b": {
+        "label": "Correction B",
+        "text": "Faire corriger le document par son responsable, puis le réindexer."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B, car l'erreur disparaît partout, y compris pour les lecteurs du document",
+          "correct": true,
+          "feedback": "Oui : on répare la source."
+        },
+        {
+          "id": "b",
+          "text": "A, car c'est plus rapide",
+          "correct": false,
+          "feedback": "C'est un dépannage possible quelques heures, à condition de le retirer ensuite."
+        },
+        {
+          "id": "c",
+          "text": "A, car il ne faut jamais modifier un document officiel",
+          "correct": false,
+          "feedback": "Son responsable peut et doit le corriger."
+        },
+        {
+          "id": "d",
+          "text": "B, car le prompt ne peut pas contenir de chiffres",
+          "correct": false,
+          "feedback": "Il le peut, mais il deviendrait vite une liste de rustines."
+        }
+      ],
+      "explanation": "Un prompt rempli d'exceptions devient **impossible à maintenir** : qui pensera à retirer cette ligne quand le tarif changera ? Le RAG a ici rendu un service : révéler une erreur que tous les lecteurs du guide subissaient. Prévois un moyen simple de signaler ces erreurs.",
+      "trap": "Un assistant fiable au-dessus de documents faux n'existe pas."
+    },
+    {
+      "id": "m04-n09-e08",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "echecs-rag",
+        "chaine"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Extraction correcte : 95 %. Bon passage trouvé : 85 %. Réponse fidèle : 95 %. Si ces étapes sont indépendantes, quelle part de bonnes réponses espérer ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 50 %",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 77 %",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "≈ 85 %",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 92 %",
+          "correct": false
+        }
+      ],
+      "explanation": "0,95 × 0,85 × 0,95 ≈ **0,77**. Aucune étape ne paraît mauvaise, et pourtant presque une question sur quatre échoue. Porter la recherche de 85 à 95 % ferait passer le total à environ 86 %. C'est l'étape la plus faible qui offre le plus grand gain.",
+      "trap": "Le résultat d'une chaîne est toujours inférieur à celui de son maillon le plus faible, ou égal si tous les autres sont parfaits."
+    },
+    {
+      "id": "m04-n09-e09",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "echecs-rag",
+        "plusieurs-documents"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Une question qui demande de comparer deux documents peut échouer même si chacun est bien indexé.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui : la recherche peut ne ramener que des passages d'un seul des deux.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Oui, car un modèle est incapable de comparer deux textes placés dans le même prompt.",
+          "correct": false,
+          "feedback": "Il le fait bien quand les deux sont présents."
+        },
+        {
+          "id": "c",
+          "text": "Oui, car deux documents ne peuvent pas se trouver dans le même index.",
+          "correct": false,
+          "feedback": "Un index en contient des milliers."
+        }
+      ],
+      "explanation": "« Quelle différence entre les contrats Argent et Or ? » Si le mot « Or » domine, les cinq passages peuvent parler du seul contrat Or. On **découpe** la question en deux recherches, une par contrat, puis on réunit. C'est l'une des idées du niveau suivant.",
+      "trap": "Les questions avec « différence », « comparé à » ou « et aussi » méritent leur propre catégorie dans tes tests."
+    },
+    {
+      "id": "m04-n09-e10",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "echecs-rag",
+        "plainte"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "« L'assistant est nul », écrit une directrice, sans exemple. Tu disposes du journal des 600 questions de la semaine, avec passages et réponses.",
+      "question": "Que fais-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Changer de modèle, puis lui demander si c'est mieux",
+          "correct": false,
+          "feedback": "Tu modifies sans savoir ce qui ne va pas, et sans mesure."
+        },
+        {
+          "id": "b",
+          "text": "Lui répondre que les tests affichent 90 %",
+          "correct": false,
+          "feedback": "Son expérience révèle peut-être ce que les tests ne voient pas."
+        },
+        {
+          "id": "c",
+          "text": "Relire en détail les 600 conversations de la semaine avant de lui répondre quoi que ce soit",
+          "correct": false,
+          "feedback": "Trop long, et tu risques de passer à côté de son cas."
+        },
+        {
+          "id": "d",
+          "text": "Lui demander deux ou trois exemples, et classer un échantillon d'échecs par cause",
+          "correct": true,
+          "feedback": "Oui : on part de cas réels et on trouve ce qui domine."
+        }
+      ],
+      "explanation": "Une plainte vague est un **signal**, pas un diagnostic. Ses exemples donnent un point de départ, l'échantillon montre si le problème est général. On répond alors avec des faits : « 6 échecs sur 10 viennent du guide des primes, qui n'est pas à jour. Voici ce que nous faisons. »",
+      "trap": "L'utilisateur a presque toujours raison sur le problème, et rarement sur sa cause."
+    },
+    {
+      "id": "m04-n09-e11",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "echecs-rag",
+        "indice"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quel indice montre que l'échec vient de la rédaction, et non de la recherche ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "La réponse est courte et ne contient aucune formule de politesse",
+          "correct": false,
+          "feedback": "La forme ne dit rien de l'étape fautive."
+        },
+        {
+          "id": "b",
+          "text": "Le passage qui répond figure dans le prompt envoyé",
+          "correct": true,
+          "feedback": "Oui : la recherche a fait son travail."
+        },
+        {
+          "id": "c",
+          "text": "Le document qui répond existe dans le dossier partagé",
+          "correct": false,
+          "feedback": "Il a pu être mal extrait, ou jamais trouvé."
+        },
+        {
+          "id": "d",
+          "text": "L'utilisateur a posé deux fois la même question",
+          "correct": false,
+          "feedback": "Il est insatisfait, mais on ne sait pas encore pourquoi."
+        }
+      ],
+      "explanation": "Le **prompt envoyé** est le point de partage entre les deux moitiés de la chaîne. Si le bon passage s'y trouve, on travaille les consignes, l'ordre des passages ou le modèle. S'il n'y est pas, on remonte vers la recherche, le découpage, puis le document.",
+      "trap": "« Le document existe » ne prouve pas que le modèle l'a reçu."
+    }
+  ]
+}

@@ -1,0 +1,471 @@
+{
+  "id": "m04-n05",
+  "world": 4,
+  "number": 5,
+  "title": "Recherche hybride",
+  "boss": false,
+  "card": {
+    "lines": [
+      "**Recherche par mots-clés** (souvent BM25) : excellente pour les codes, noms propres et termes exacts.",
+      "**Recherche vectorielle** : excellente pour les reformulations et les synonymes.",
+      "**Hybride** : on lance les deux, puis on **fusionne** les résultats.",
+      "BM25 donne plus de poids aux mots **rares** : « Zéphyr » compte plus que « le ».",
+      "Les scores des deux méthodes n'ont pas la même échelle : ne les additionne pas tels quels.",
+      "**RRF** fusionne les **rangs** : un passage bien classé dans les deux listes remonte."
+    ],
+    "example": "« Panne E-4471, la machine chauffe » : les mots-clés trouvent la fiche E-4471, les vecteurs trouvent « surchauffe du moteur »."
+  },
+  "exercises": [
+    {
+      "id": "m04-n05-e01",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "hybride",
+        "forces"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque question à la recherche qui a le plus de chances de réussir.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "« Référence KX-2290 »",
+          "right": "Mots-clés"
+        },
+        {
+          "id": "b",
+          "left": "« Mon appareil fait un bruit bizarre »",
+          "right": "Vecteurs"
+        },
+        {
+          "id": "c",
+          "left": "« Que faire si KX-2290 fait du bruit ? »",
+          "right": "Hybride"
+        },
+        {
+          "id": "d",
+          "left": "« Combien de KX-2290 avons-nous vendus ? »",
+          "right": "Base de données"
+        }
+      ],
+      "explanation": "Une **référence** se cherche telle quelle. Une **description** vague demande de rapprocher des sens. Les questions réelles mélangent souvent les deux, d'où l'intérêt de l'hybride. Et un **nombre** de ventes se calcule, il ne se trouve pas dans un paragraphe.",
+      "trap": "Regarde les vraies questions des utilisateurs avant de choisir : leur mélange décide de la méthode."
+    },
+    {
+      "id": "m04-n05-e02",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "hybride",
+        "bm25"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Dans une recherche par mots-clés de type BM25, quel mot de « le contrat Belmont » pèse le plus ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "« le », car il apparaît partout",
+          "correct": false,
+          "feedback": "C'est justement pour cela qu'il n'aide pas à distinguer les documents."
+        },
+        {
+          "id": "b",
+          "text": "« contrat », car c'est le sujet de la phrase",
+          "correct": false,
+          "feedback": "L'algorithme ne connaît pas la grammaire ; il compte."
+        },
+        {
+          "id": "c",
+          "text": "Les trois pèsent exactement pareil",
+          "correct": false,
+          "feedback": "Le poids dépend de la rareté."
+        },
+        {
+          "id": "d",
+          "text": "« Belmont », car il est rare dans les documents",
+          "correct": true,
+          "feedback": "Oui : un mot rare distingue mieux."
+        }
+      ],
+      "explanation": "Si « contrat » est dans 5 000 documents et « Belmont » dans 12, le second réduit bien plus le choix. BM25 tient aussi compte du nombre d'apparitions, avec un effet qui **plafonne**, et de la longueur du texte. Cette méthode ancienne reste une excellente base de comparaison.",
+      "trap": "Un mot rare mal orthographié ne sera pas trouvé : c'est là que les vecteurs peuvent aider."
+    },
+    {
+      "id": "m04-n05-e03",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "hybride",
+        "mots-cles"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Depuis l'arrivée des embeddings, la recherche par mots-clés n'a plus d'intérêt.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Les embeddings contiennent déjà tous les mots exacts du texte, donc rien n'est perdu.",
+          "correct": false,
+          "feedback": "Un vecteur résume le sens ; un code précis peut s'y perdre."
+        },
+        {
+          "id": "b",
+          "text": "Elle reste souvent meilleure pour les codes, les noms et les termes exacts.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "La recherche par mots-clés est obligatoire dans tous les pays européens.",
+          "correct": false,
+          "feedback": "Aucune règle de ce genre n'existe."
+        }
+      ],
+      "explanation": "Les deux méthodes ont des **défauts opposés**. Les mots-clés ratent « résilier » quand on écrit « annuler ». Les vecteurs peuvent confondre E-4471 et E-4417. Les combiner améliore souvent les résultats sur des questions variées, ce que l'on vérifie avec son jeu de tests.",
+      "trap": "Teste toujours la méthode la plus simple d'abord : elle peut suffire, et elle sert de point de comparaison."
+    },
+    {
+      "id": "m04-n05-e04",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "hybride",
+        "scores"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle erreur a été commise dans cette fusion ?",
+      "artifact": {
+        "label": "Calcul",
+        "text": "Passage A : vecteurs 0,92 + mots-clés 3,1  = 4,02\nPassage B : vecteurs 0,35 + mots-clés 14,8 = 15,15\n\nClassement final : B, puis A"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Le score vectoriel du passage B est trop faible pour être réel",
+          "correct": false,
+          "feedback": "0,35 est un score possible."
+        },
+        {
+          "id": "b",
+          "text": "Il fallait multiplier au lieu d'additionner",
+          "correct": false,
+          "feedback": "Le problème d'échelle resterait présent."
+        },
+        {
+          "id": "c",
+          "text": "Les échelles sont différentes : les mots-clés écrasent les vecteurs",
+          "correct": true,
+          "feedback": "Oui : 0,92 ne pèse presque rien face à 14,8."
+        },
+        {
+          "id": "d",
+          "text": "Le passage A aurait dû être éliminé dès le départ, à cause de son faible score total",
+          "correct": false,
+          "feedback": "Il est au contraire très bien classé par les vecteurs."
+        }
+      ],
+      "explanation": "Un score vectoriel varie ici entre 0 et 1, un score BM25 n'a pas de **maximum fixe**. Additionner revient à mélanger des mètres et des kilos. On peut ramener les scores à une échelle commune, ou n'utiliser que les **rangs**, comme le fait RRF, simple et robuste.",
+      "trap": "Avant d'additionner deux nombres, demande s'ils mesurent la même chose dans la même unité."
+    },
+    {
+      "id": "m04-n05-e05",
+      "type": "estimation",
+      "difficulty": 4,
+      "tags": [
+        "hybride",
+        "rrf"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Avec RRF, un passage reçoit 1 ÷ (60 + rang) par liste. Il est 1er dans une liste et 3e dans l'autre. Quel est son score, environ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 0,008",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 0,032",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "≈ 0,25",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 1,33",
+          "correct": false
+        }
+      ],
+      "explanation": "1 ÷ 61 ≈ 0,0164 et 1 ÷ 63 ≈ 0,0159. Total : **0,0323**. Un passage 1er dans une seule liste n'obtient que 0,0164. RRF favorise donc les passages reconnus par les **deux** méthodes. Le nombre 60 est une valeur habituelle, qui évite de trop avantager la toute première place.",
+      "trap": "Un score RRF ne dit pas si le passage est bon, seulement comment il est placé par rapport aux autres."
+    },
+    {
+      "id": "m04-n05-e06",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "hybride",
+        "resultats"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Sur 100 vraies questions, voici la part de bons passages trouvés dans les 5 premiers. Que choisir ?",
+      "a": {
+        "label": "Vecteurs seuls",
+        "text": "Questions générales : 90 %. Questions avec un code : 45 %."
+      },
+      "b": {
+        "label": "Hybride",
+        "text": "Questions générales : 88 %. Questions avec un code : 92 %."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Les vecteurs seuls, car ils gagnent sur les questions générales",
+          "correct": false,
+          "feedback": "De 2 points seulement, avec 47 points perdus sur les codes."
+        },
+        {
+          "id": "b",
+          "text": "Les vecteurs seuls, car deux recherches coûtent toujours trop cher",
+          "correct": false,
+          "feedback": "Le surcoût est en général faible par rapport à la rédaction."
+        },
+        {
+          "id": "c",
+          "text": "L'hybride, car il est toujours meilleur, sur tous les documents",
+          "correct": false,
+          "feedback": "Il est meilleur ici ; ailleurs, il faut mesurer."
+        },
+        {
+          "id": "d",
+          "text": "L'hybride, car il corrige un gros point faible presque sans perte",
+          "correct": true,
+          "feedback": "Oui : le gain sur les codes est massif."
+        }
+      ],
+      "explanation": "Séparer les résultats **par type de question** rend la décision évidente. Une moyenne unique aurait caché l'effondrement sur les codes. On vérifie aussi la proportion réelle de chaque type : si les codes représentent une question sur deux, l'hybride devient indispensable.",
+      "trap": "Une perte de 2 points sur 100 questions peut n'être qu'un hasard."
+    },
+    {
+      "id": "m04-n05-e07",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "hybride",
+        "orthographe"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Les utilisateurs écrivent « KX2290 », « kx-2290 » ou « KX 2290 ». Les documents contiennent « KX-2290 ». La recherche par mots-clés échoue une fois sur deux.",
+      "question": "Quelle correction est la plus directe ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Demander à chacun d'écrire la référence exactement",
+          "correct": false,
+          "feedback": "Les gens continueront d'écrire comme ils en ont l'habitude."
+        },
+        {
+          "id": "b",
+          "text": "Écrire toutes les références sous une même forme, à l'indexation et à la recherche",
+          "correct": true,
+          "feedback": "Oui : les variantes deviennent identiques."
+        },
+        {
+          "id": "c",
+          "text": "Supprimer les tirets de la langue française dans tous les documents",
+          "correct": false,
+          "feedback": "Cela abîmerait le texte sans régler les majuscules."
+        },
+        {
+          "id": "d",
+          "text": "Retirer la recherche par mots-clés, qui échoue trop souvent, et ne garder que les vecteurs",
+          "correct": false,
+          "feedback": "On perdrait la méthode la plus adaptée aux références."
+        }
+      ],
+      "explanation": "On parle de **normalisation** : minuscules, suppression des espaces et des tirets dans les références, des deux côtés. Le texte d'origine reste affiché tel quel. Quelques règles simples règlent souvent plus de problèmes qu'un changement de modèle.",
+      "trap": "Une normalisation faite d'un seul côté aggrave le problème au lieu de le résoudre."
+    },
+    {
+      "id": "m04-n05-e08",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "hybride",
+        "fusion"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "RRF utilise la position des passages dans chaque liste plutôt que leurs scores.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, car les scores des deux recherches sont toujours exactement égaux, donc inutiles.",
+          "correct": false,
+          "feedback": "Ils sont différents, et c'est là toute la difficulté."
+        },
+        {
+          "id": "b",
+          "text": "Oui, ce qui évite de comparer des échelles différentes.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Oui, car les positions sont choisies par l'utilisateur au moment de la question.",
+          "correct": false,
+          "feedback": "Elles viennent du classement de chaque recherche."
+        }
+      ],
+      "explanation": "C'est l'idée de la **fusion par rangs** : être 2e signifie la même chose dans les deux listes, alors que 0,8 et 12,4 ne se comparent pas. On perd une information, l'écart entre deux scores, mais on gagne une méthode simple, qui marche sans réglage fin.",
+      "trap": "Simple ne veut pas dire optimal : si tu as beaucoup de questions annotées, un réglage plus précis peut faire mieux."
+    },
+    {
+      "id": "m04-n05-e09",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "hybride",
+        "configuration"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle ligne de cette recherche hybride est mal pensée ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Vecteurs : 30 passages",
+          "error": false,
+          "feedback": "Une marge suffisante avant de trier."
+        },
+        {
+          "id": "b",
+          "text": "Mots-clés : 30 passages",
+          "error": false,
+          "feedback": "Même quantité, pour donner sa chance à chaque méthode."
+        },
+        {
+          "id": "c",
+          "text": "Fusion : garder uniquement les passages présents dans les deux listes",
+          "error": true,
+          "feedback": "On élimine ce qu'une seule méthode sait trouver, donc l'intérêt de l'hybride."
+        },
+        {
+          "id": "d",
+          "text": "Résultat : les 5 meilleurs après fusion",
+          "error": false,
+          "feedback": "Un nombre raisonnable pour le prompt."
+        }
+      ],
+      "explanation": "Les deux méthodes sont utiles parce qu'elles trouvent des choses **différentes**. Exiger l'accord des deux ne garde que les cas faciles. Une bonne fusion **réunit** les listes et donne un avantage aux passages présents dans les deux, sans exclure les autres.",
+      "trap": "« Les deux sont d'accord » rassure, mais élimine souvent la bonne fiche trouvée par son code."
+    },
+    {
+      "id": "m04-n05-e10",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "hybride",
+        "priorisation"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un RAG de support technique utilise seulement des vecteurs. Sur 50 échecs relus : 28 contiennent une référence ou un code d'erreur, 12 viennent de documents absents, 10 de causes diverses.",
+      "question": "Quelle est la meilleure prochaine action ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Changer de modèle de rédaction",
+          "correct": false,
+          "feedback": "Il ne peut rien faire sans le bon passage."
+        },
+        {
+          "id": "b",
+          "text": "Traiter d'abord les 10 causes diverses, plus intéressantes",
+          "correct": false,
+          "feedback": "Dix problèmes différents pour un petit gain."
+        },
+        {
+          "id": "c",
+          "text": "Ajouter la recherche par mots-clés, puis refaire le même test",
+          "correct": true,
+          "feedback": "Oui : elle vise plus de la moitié des échecs."
+        },
+        {
+          "id": "d",
+          "text": "Augmenter la taille de tous les morceaux",
+          "correct": false,
+          "feedback": "Rien n'indique que la taille soit en cause."
+        }
+      ],
+      "explanation": "L'analyse des échecs donne l'**ordre** des travaux : 28 sur 50, soit 56 %, ont un point commun que les mots-clés savent traiter. Les 12 documents absents viennent ensuite : aucune recherche ne trouvera ce qui n'est pas indexé. On mesure après chaque changement.",
+      "trap": "Le problème le plus intéressant techniquement est rarement le plus fréquent."
+    },
+    {
+      "id": "m04-n05-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "hybride",
+        "synthese"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète le résumé de la recherche hybride.",
+      "text": "Les {{a}} trouvent les termes exacts, les {{b}} trouvent les reformulations. Pour réunir les deux listes sans comparer les scores, on utilise les {{c}}.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "mots-clés",
+            "vecteurs",
+            "métadonnées"
+          ],
+          "answer": "mots-clés"
+        },
+        {
+          "id": "b",
+          "options": [
+            "vecteurs",
+            "mots-clés",
+            "pages"
+          ],
+          "answer": "vecteurs"
+        },
+        {
+          "id": "c",
+          "options": [
+            "rangs",
+            "titres",
+            "dates"
+          ],
+          "answer": "rangs"
+        }
+      ],
+      "explanation": "Trois mots résument le niveau : **exact**, **sens**, **rang**. Quand un RAG échoue, demande si la question contenait un terme exact ou une description. La réponse indique la méthode qui a manqué.",
+      "trap": "L'hybride améliore la recherche, mais ne crée pas un document qui n'existe pas."
+    }
+  ]
+}

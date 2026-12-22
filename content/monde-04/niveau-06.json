@@ -1,0 +1,463 @@
+{
+  "id": "m04-n06",
+  "world": 4,
+  "number": 6,
+  "title": "Reranking",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Le **reranking** reclasse les passages trouvés, avec un modèle plus précis mais plus lent.",
+      "**Deux étages** : une recherche rapide ramène par exemple 50 candidats, le reranker choisit les 5 meilleurs.",
+      "La recherche vectorielle encode question et passage **séparément**. Un **cross-encoder** les lit **ensemble**, donc juge mieux si le passage répond.",
+      "Il ne peut pas retrouver un passage absent des candidats.",
+      "Coût : du temps pour chaque candidat. Il faut mesurer si le gain le justifie.",
+      "Moins de passages, mais meilleurs, aident aussi le modèle à rédiger."
+    ],
+    "example": "Recrutement : trier 500 CV rapidement sur quelques critères, puis lire attentivement les 20 retenus."
+  },
+  "exercises": [
+    {
+      "id": "m04-n06-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "reranking",
+        "principe"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Pourquoi ne pas utiliser le reranker directement sur tous les documents ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Il ne sait lire que les documents courts",
+          "correct": false,
+          "feedback": "Il a une limite de longueur, mais ce n'est pas la raison principale."
+        },
+        {
+          "id": "b",
+          "text": "Il donne de moins bons résultats que la recherche vectorielle",
+          "correct": false,
+          "feedback": "Il est en général plus précis."
+        },
+        {
+          "id": "c",
+          "text": "Il doit lire chaque passage avec la question, ce qui serait beaucoup trop lent",
+          "correct": true,
+          "feedback": "Oui : un million de lectures par question."
+        },
+        {
+          "id": "d",
+          "text": "Il faudrait l'entraîner de nouveau à chaque question",
+          "correct": false,
+          "feedback": "Il s'utilise tel quel."
+        }
+      ],
+      "explanation": "Les vecteurs des documents sont calculés **une fois**, à l'avance. Le cross-encoder, lui, doit tout relire à **chaque question**, car il examine le couple. On le réserve donc à une courte liste. C'est un principe général : un filtre rapide, puis un examen soigneux.",
+      "trap": "La précision du second étage dépend de ce que le premier a laissé passer."
+    },
+    {
+      "id": "m04-n06-e02",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "reranking",
+        "plafond"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Le reranker a été ajouté, mais le score ne bouge pas. Pourquoi ?",
+      "artifact": {
+        "label": "Mesures sur 100 questions",
+        "text": "Bon passage parmi les 50 candidats : 62\nBon passage dans les 5 premiers, sans reranker : 60\nBon passage dans les 5 premiers, avec reranker : 61"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Le reranker est défectueux",
+          "correct": false,
+          "feedback": "Il place 61 passages sur les 62 qu'il pouvait voir."
+        },
+        {
+          "id": "b",
+          "text": "Il faut garder 10 passages au lieu de 5",
+          "correct": false,
+          "feedback": "On ne pourrait pas dépasser 62."
+        },
+        {
+          "id": "c",
+          "text": "Les 100 questions sont trop faciles",
+          "correct": false,
+          "feedback": "39 échecs sur 100 montrent le contraire."
+        },
+        {
+          "id": "d",
+          "text": "Dans 38 cas, le bon passage n'est même pas parmi les candidats",
+          "correct": true,
+          "feedback": "Oui : il faut améliorer le premier étage."
+        }
+      ],
+      "explanation": "Le premier étage fixe un **plafond** : 62. Le reranker est déjà presque au maximum. Il faut donc travailler avant lui : recherche hybride, découpage, documents absents. Mesurer chaque étage séparément évite de régler la mauvaise pièce.",
+      "trap": "Avant d'ajouter une étape, calcule le gain maximal qu'elle peut apporter."
+    },
+    {
+      "id": "m04-n06-e03",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "reranking",
+        "ajout"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un reranker peut retrouver un document que la première recherche a manqué.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, car il relance automatiquement une recherche complète dans toute la base à chaque question.",
+          "correct": false,
+          "feedback": "Il ne voit que la liste reçue."
+        },
+        {
+          "id": "b",
+          "text": "Il reclasse uniquement les candidats qu'on lui donne.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Oui, à condition que le document soit écrit en anglais.",
+          "correct": false,
+          "feedback": "La langue ne change rien à ce principe."
+        }
+      ],
+      "explanation": "Son nom le dit : il **reclasse**. Si le bon passage est au 80e rang et que l'on transmet 50 candidats, il restera invisible. On peut augmenter le nombre de candidats, au prix d'un peu de temps, ou améliorer la première recherche.",
+      "trap": "Deux étages ne corrigent pas un premier étage aveugle."
+    },
+    {
+      "id": "m04-n06-e04",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "reranking",
+        "candidats"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Le bon passage est dans les 20 premiers candidats 80 % du temps, dans les 100 premiers 95 % du temps. Le reranker met 2 ms par candidat. Quel réglage pour un assistant de recherche documentaire ?",
+      "a": {
+        "label": "20 candidats",
+        "text": "40 ms de reranking, plafond de 80 %."
+      },
+      "b": {
+        "label": "100 candidats",
+        "text": "200 ms de reranking, plafond de 95 %."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "20 candidats, car 160 ms de différence rendent l'outil inutilisable",
+          "correct": false,
+          "feedback": "C'est peu face à la durée de la rédaction."
+        },
+        {
+          "id": "b",
+          "text": "20 candidats, car le reranker retrouvera les 15 % manquants",
+          "correct": false,
+          "feedback": "Il ne voit pas ce qui n'est pas dans la liste."
+        },
+        {
+          "id": "c",
+          "text": "100 candidats, car 15 points de plafond valent bien 160 ms",
+          "correct": true,
+          "feedback": "Oui : l'utilisateur ne verra presque pas la différence de temps."
+        },
+        {
+          "id": "d",
+          "text": "100 candidats, car on obtiendra 95 % de bonnes réponses",
+          "correct": false,
+          "feedback": "C'est un maximum pour cette étape, pas le résultat final."
+        }
+      ],
+      "explanation": "On compare un **gain** possible (15 points) à un **coût** (160 ms). Pour un outil où l'on attend déjà quelques secondes, l'échange est bon. Pour une recherche instantanée, il pourrait ne pas l'être. On mesure ensuite le vrai résultat, qui sera sous le plafond.",
+      "trap": "Un plafond n'est pas une promesse : c'est la meilleure situation possible."
+    },
+    {
+      "id": "m04-n06-e05",
+      "type": "estimation",
+      "difficulty": 2,
+      "tags": [
+        "reranking",
+        "latence"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un reranker traite 25 candidats en 100 ms, et le temps augmente en proportion. Combien pour 200 candidats ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 200 ms",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 400 ms",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 800 ms",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 2 500 ms",
+          "correct": false
+        }
+      ],
+      "explanation": "200 ÷ 25 = 8, et 8 × 100 = **800 ms**. Presque une seconde avant même le début de la rédaction. En pratique, les candidats peuvent être traités par groupes, ce qui réduit l'écart. C'est donc à mesurer sur ton propre système.",
+      "trap": "Le nombre de candidats est un réglage de coût autant que de qualité."
+    },
+    {
+      "id": "m04-n06-e06",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "reranking",
+        "utilite"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un RAG simple trouve déjà le bon passage en première position dans 97 % des tests. Un collègue veut ajouter un reranker « parce que c'est la bonne pratique ».",
+      "question": "Que réponds-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "D'accord, une étape de plus ne peut pas nuire",
+          "correct": false,
+          "feedback": "Elle ajoute du temps, du coût et une panne possible."
+        },
+        {
+          "id": "b",
+          "text": "Regardons les 3 % d'échecs avant de décider",
+          "correct": true,
+          "feedback": "Oui : un reranker ne servirait que s'ils viennent du classement."
+        },
+        {
+          "id": "c",
+          "text": "Non, les rerankers ne fonctionnent jamais",
+          "correct": false,
+          "feedback": "Ils sont souvent très utiles, quand le classement est le problème."
+        },
+        {
+          "id": "d",
+          "text": "D'accord, et retirons la première recherche",
+          "correct": false,
+          "feedback": "Le reranker en a besoin."
+        }
+      ],
+      "explanation": "Une bonne pratique répond à un **problème**. À 97 %, il reste peu à gagner, et ces échecs viennent peut-être de documents absents. Quelques minutes de lecture suffisent à le savoir. Garder un système simple est aussi une bonne pratique.",
+      "trap": "« Tout le monde le fait » n'est pas une mesure."
+    },
+    {
+      "id": "m04-n06-e07",
+      "type": "relier",
+      "difficulty": 3,
+      "tags": [
+        "reranking",
+        "deux-etages"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque description au terme qui convient.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Comparer des vecteurs calculés à l'avance",
+          "right": "Première recherche"
+        },
+        {
+          "id": "b",
+          "left": "Lire la question et le passage ensemble",
+          "right": "Reranker"
+        },
+        {
+          "id": "c",
+          "left": "Le bon passage ne figure pas parmi les candidats",
+          "right": "Rappel insuffisant"
+        },
+        {
+          "id": "d",
+          "left": "Des passages hors sujet arrivent en tête de liste",
+          "right": "Précision insuffisante"
+        }
+      ],
+      "explanation": "Au premier étage, on veut surtout ne rien **oublier** : c'est le rappel. Au second, on veut que le haut de la liste soit **juste** : c'est la précision. Cette répartition explique pourquoi on ramène large, puis on garde peu.",
+      "trap": "Régler le premier étage pour qu'il soit très strict prive le second de matière."
+    },
+    {
+      "id": "m04-n06-e08",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "reranking",
+        "passages"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Donner 50 passages au modèle vaut toujours mieux que lui en donner 5 bien choisis.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Les passages inutiles coûtent des tokens et peuvent détourner la réponse.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Un modèle est incapable de lire plus de cinq passages, quelle que soit leur longueur.",
+          "correct": false,
+          "feedback": "Il peut en lire bien plus, selon sa fenêtre."
+        },
+        {
+          "id": "c",
+          "text": "Le nombre de passages n'a d'effet que sur la vitesse, jamais sur la qualité de la réponse.",
+          "correct": false,
+          "feedback": "Des passages hors sujet peuvent aussi l'induire en erreur."
+        }
+      ],
+      "explanation": "Un passage **hors sujet mais ressemblant** est le plus dangereux : il invite à une réponse plausible et fausse. À l'inverse, trop peu de passages peut faire manquer une exception. On essaie plusieurs quantités (3, 5, 10, 20) et on garde la meilleure mesure.",
+      "trap": "« Dans le doute, j'en mets plus » est une stratégie qui se paie deux fois : en coût et en qualité."
+    },
+    {
+      "id": "m04-n06-e09",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "reranking",
+        "configuration"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Trouve la ligne qui rend le reranker presque inutile.",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Première recherche : 5 passages",
+          "error": true,
+          "feedback": "Aucun choix possible : la liste d'arrivée contient les mêmes passages."
+        },
+        {
+          "id": "b",
+          "text": "Reranker : lit la question avec chaque passage",
+          "error": false,
+          "feedback": "C'est son fonctionnement normal."
+        },
+        {
+          "id": "c",
+          "text": "Garder : les 5 meilleurs",
+          "error": false,
+          "feedback": "Un nombre raisonnable pour le prompt."
+        },
+        {
+          "id": "d",
+          "text": "Prompt : passages numérotés avec leur source",
+          "error": false,
+          "feedback": "Permet de citer."
+        }
+      ],
+      "explanation": "Avec 5 passages à l'entrée et 5 à la sortie, le reranker change seulement leur **ordre**. Il faut une marge : 50 candidats pour en garder 5, par exemple. L'ordre peut avoir un petit effet sur la rédaction, mais ce n'est pas ce que l'on cherchait.",
+      "trap": "Un composant peut être bien installé et n'avoir aucun effet : mesure avec et sans."
+    },
+    {
+      "id": "m04-n06-e10",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "reranking",
+        "recence"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Le reranker place en tête un guide de 2020 très détaillé, devant celui de 2026, plus court. Les deux répondent à la question, mais seul le second est valable.",
+      "question": "Quelle solution est la plus fiable ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rallonger le guide de 2026 pour qu'il paraisse plus complet",
+          "correct": false,
+          "feedback": "On modifierait un document pour satisfaire un algorithme."
+        },
+        {
+          "id": "b",
+          "text": "Demander au reranker de préférer les textes courts",
+          "correct": false,
+          "feedback": "Cela pénaliserait de bons documents longs et valables."
+        },
+        {
+          "id": "c",
+          "text": "Écarter les versions remplacées avant la recherche",
+          "correct": true,
+          "feedback": "Oui : la validité est un fait connu, pas une question de ressemblance."
+        },
+        {
+          "id": "d",
+          "text": "Garder les deux guides et laisser l'utilisateur choisir",
+          "correct": false,
+          "feedback": "Il ne sait pas forcément lequel est en vigueur."
+        }
+      ],
+      "explanation": "Un reranker juge si un texte **répond**, pas s'il est **en vigueur**. Cette information vient des métadonnées : statut, date de fin, version. Pour les cas où l'ancien texte est utile, comme un litige de 2020, on prévoit un filtre explicite par date.",
+      "trap": "Ce qui est certain doit être une règle, pas un score."
+    },
+    {
+      "id": "m04-n06-e11",
+      "type": "ordre",
+      "difficulty": 2,
+      "tags": [
+        "reranking",
+        "chaine"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Remets dans l'ordre un RAG à deux étages.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Chercher 50 candidats avec les vecteurs et les mots-clés"
+        },
+        {
+          "id": "b",
+          "text": "Reclasser ces candidats en les lisant avec la question"
+        },
+        {
+          "id": "c",
+          "text": "Garder les 5 meilleurs"
+        },
+        {
+          "id": "d",
+          "text": "Les placer dans le prompt avec leur source"
+        },
+        {
+          "id": "e",
+          "text": "Rédiger la réponse"
+        }
+      ],
+      "explanation": "On va du **large et rapide** vers l'**étroit et précis**. Chaque étape réduit la quantité et augmente l'exigence. Le modèle qui rédige, le plus coûteux de la chaîne, ne lit que le meilleur.",
+      "trap": "Inverser l'ordre, en examinant tout avec soin d'abord, serait juste mais bien trop lent."
+    }
+  ]
+}
