@@ -1,0 +1,20 @@
+{
+  "name": "Tora IA — devenir ingénieur IA",
+  "short_name": "Tora IA",
+  "description": "Entraînement quotidien pour devenir ingénieur IA. 100 % gratuit, 100 % hors ligne.",
+  "lang": "fr",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FF7A00",
+  "theme_color": "#FFFFFF",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
