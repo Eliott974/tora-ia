@@ -58,7 +58,7 @@ export const BADGES: Badge[] = [
     check: (s) => Object.entries(s.levels).some(([id, l]) => isBoss(id) && l.perfect) },
   { id: 'boss-perseverant', title: 'Persévérant', description: 'Réussis un boss après l\'avoir raté au moins une fois.', icon: 'shield', check: (s) => s.stats.bossComeback },
   // Combos et vitesse
-  ...[5, 10, 20].map((n) => ({
+  ...[5, 10, 15].map((n) => ({
     id: `combo-${n}`, title: `Combo ×${n}`, description: `Enchaîne ${n} bonnes réponses d'affilée.`, icon: 'bolt',
     check: (s: Save) => s.stats.bestCombo >= n,
   })),

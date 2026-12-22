@@ -1,13 +1,14 @@
 {
   "name": "tora-ia",
   "private": true,
-  "version": "0.3.1",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "npm run validate && tsc --noEmit && vite build",
     "preview": "vite preview",
     "validate": "node scripts/validate-content.ts",
+    "perimes": "node scripts/a-reverifier.ts",
     "test": "npm run validate && vitest run",
     "test:offline": "npm run build && playwright test --trace off",
     "icons": "node scripts/generate-icons.ts",

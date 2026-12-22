@@ -5,6 +5,8 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
+import { buildExport } from '../../src/lib/save';
+import { simulate } from '../parcours-sim';
 
 // Les longs parcours se jouent sans animations (plus rapides) ; les tests de gestes, plus bas, les gardent.
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
@@ -131,6 +133,8 @@ async function nextQuestion(page: Page) {
 /** Écran de fin : tourne les pages puis « Continuer ». */
 async function leaveEnd(page: Page) {
   await expect(page.locator('.end')).toBeVisible();
+  // L'appli place le focus (VoiceOver) sur le titre, donc sur la page 1 : on attend que ce soit fait avant de tourner.
+  await expect(page.locator('.end__title')).toBeFocused();
   await toLastPage(page);
   await press(page, 'Continuer');
 }
@@ -335,6 +339,36 @@ test('badges et profil', async ({ page }) => {
   await expect(page.locator('.badge.is-got')).not.toHaveCount(0);
 });
 
+test('après plus d\'un an : sauvegarde importée, parcours terminé, profil, badges, garde-robe, défi et révisions marchent', async ({ page }) => {
+  const { save } = simulate({ days: 400, seed: 'e2e', skill: 0.7 });
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.clock.install({ time: new Date('2027-02-10T10:00:00') });
+  await page.goto('/#/reglages');
+  await page.locator('input[type=file]').setInputFiles({ name: 'sauvegarde.json', mimeType: 'application/json', buffer: Buffer.from(buildExport(save)) });
+  await page.getByRole('button', { name: 'Remplacer ma progression' }).click();
+  await expect(page.getByText('Progression importée.')).toBeVisible();
+  await page.goto('/');
+  await page.reload(); // la progression doit survivre au rechargement
+  await expect(page.getByRole('heading', { name: 'Parcours terminé !' })).toBeVisible();
+  await expect(page.getByText('11 / 11 niveaux')).toHaveCount(10);
+  await expect(page.locator('.path__item--next')).toHaveCount(0);
+  await page.getByRole('link', { name: 'Profil' }).click();
+  await expect(page.locator('main h1')).toBeVisible();
+  await page.getByRole('link', { name: /Badges/ }).click();
+  await expect(page.locator('.badge.is-got').first()).toBeVisible();
+  await page.goto('/#/garde-robe');
+  await expect(page.locator('.swatch').first()).toBeVisible();
+  await page.goto('/#/defi');
+  await expect(page.getByRole('button', { name: 'Relever le défi' })).toBeVisible();
+  await page.goto('/#/');
+  await page.getByRole('button', { name: /Révisions/ }).click();
+  await page.getByRole('button', { name: /^Réviser/ }).click();
+  await playToEnd(page);
+  await expect(page.getByRole('heading', { name: 'Révisions terminées' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
 test('les 4 types interactifs se jouent jusqu\'au bout (niveaux 1 à 3)', async ({ page }) => {
   await page.goto('/');
   for (const n of [1, 2, 3]) {
@@ -480,9 +514,9 @@ test('une double tape sur Vérifier ne saute pas l\'explication', async ({ page 
 });
 
 /** Glisse le doigt horizontalement sur la zone de lecture. */
-async function swipe(page: Page, dx: number, dy = 0, pause = 400) {
+async function swipe(page: Page, dx: number, dy = 0, pause = 400, from = dx < 0 ? 320 : 80) {
   const cdp = await page.context().newCDPSession(page);
-  const x = dx < 0 ? 320 : 80;
+  const x = from;
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: 300 }] });
   for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x + (dx * i) / 6, y: 300 + (dy * i) / 6 }] });
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -503,6 +537,32 @@ test('juste après un balayage, le bouton et les réponses réagissent dès la p
   const choice = (await page.locator('.choice').first().boundingBox())!;
   await page.touchscreen.tap(choice.x + choice.width / 2, choice.y + choice.height / 2);
   await expect(page.locator('.choice.is-selected')).toHaveCount(1);
+});
+
+for (const installed of [true, false]) {
+  test(`balayage depuis le bord gauche : ${installed ? "page précédente dans l'appli installée" : 'laissé à Safari sinon'}`, async ({ page }) => {
+    if (installed) await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+    await page.goto('/#/niveau/m01-n01');
+    const dots = page.locator('.pager__dots');
+    await expect(dots).toContainText('Page 1 sur');
+    await swipe(page, -200);
+    await expect(dots).toContainText('Page 2 sur');
+    await swipe(page, 200, 0, 400, 5);
+    await expect(dots).toContainText(installed ? 'Page 1 sur' : 'Page 2 sur');
+  });
+}
+
+test("enregistrement impossible : on propose d'exporter, jamais de relancer", async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /Monde 1, niveau 1 :/ }).waitFor();
+  await page.evaluate(() => { IDBObjectStore.prototype.put = () => { throw new Error('disque plein'); }; });
+  await page.getByRole('link', { name: 'Réglages' }).click();
+  await page.getByRole('radio', { name: '15 min' }).or(page.getByRole('button', { name: '15 min' })).first().click();
+  await expect(page.getByText(/Impossible d'enregistrer/)).toBeVisible();
+  await page.getByRole('link', { name: 'Parcours' }).click();
+  await expect(page.getByRole('button', { name: 'Relancer' })).toHaveCount(0);
+  await page.getByRole('link', { name: 'Exporter' }).click();
+  await expect(page.getByRole('button', { name: /Exporter ma progression/ })).toBeVisible();
 });
 
 test("appli installée sur iPhone : aucun historique, le geste retour d'iOS n'a rien à faire glisser", async ({ page }) => {

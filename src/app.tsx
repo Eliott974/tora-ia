@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { useSave, getStorageError, isLoaded } from './lib/store';
+import { useSave, getStorageError, isLoaded, isWriteBlocked } from './lib/store';
 import { isIos, isStandalone } from './lib/platform';
 import { MapScreen } from './screens/MapScreen';
 import { LevelScreen } from './screens/LevelScreen';
@@ -65,7 +65,10 @@ export function App({ updateReady }: { updateReady: (() => Promise<void>) | null
           {storageError && (
             <div class="banner banner--error" role="alert">
               <span>{storageError}</span>
-              <button class="btn btn--small" onClick={() => window.location.reload()}>Relancer</button>
+              {/* Écriture impossible : la progression récente n'existe qu'en mémoire, relancer l'effacerait. */}
+              {isWriteBlocked()
+                ? <button class="btn btn--small" onClick={() => window.location.reload()}>Relancer</button>
+                : route.name !== 'settings' && !inLevel && <a class="btn btn--small" href="#/reglages">Exporter</a>}
             </div>
           )}
           {showUpdate && (
@@ -77,12 +80,12 @@ export function App({ updateReady }: { updateReady: (() => Promise<void>) | null
         </div>
       )}
       {route.name === 'map' && isIos() && !isStandalone() && (
-        <div class="banner banner--warn">
+        <section class="banner banner--warn" aria-label="Installer l'appli">
           <span>
             Installe Tora sur ton écran d'accueil (menu de la barre d'adresse → Partager → « Sur l'écran d'accueil », parfois caché sous la flèche
             du bas). Attention : la progression faite dans Safari n'est pas reprise par l'appli installée.
           </span>
-        </div>
+        </section>
       )}
       <main class="screen">
         {route.name === 'map' && <MapScreen />}

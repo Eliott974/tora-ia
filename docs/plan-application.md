@@ -28,7 +28,7 @@
 - **Combos** : à 3, 5 et 10 bonnes réponses d'affilée, effet visuel + son + haptique.
 - **Coffres** : gagnés à la fin d'un boss, à l'objectif quotidien et aux paliers de série. Un coffre donne toujours un cosmétique **non encore possédé** (pas de doublon, pas de hasard frustrant) ou, si tout est débloqué, des XP.
 - **Révision espacée (Leitner, 5 boîtes)** : une question ratée va en boîte 1. Échéances : boîte 1 → 1 jour, 2 → 3 jours, 3 → 7 jours, 4 → 16 jours, 5 → 35 jours. Réussie, elle monte d'une boîte ; ratée, elle redescend en boîte 1. Après la boîte 5, elle est « maîtrisée ».
-- **Badges (≥ 40)** : séries (3, 7, 14, 30, 60, 100, 365 jours), mondes terminés (10), boss parfaits, niveaux parfaits (1, 10, 50), combos (5, 10, 20), vitesse (niveau sans erreur en moins de 3 min), régularité (objectif atteint 7 jours de suite), révisions (50, 200 maîtrisées), défis du jour (7, 30), explorateur de types (avoir réussi chaque type d'exercice), oiseau de nuit / lève-tôt, retour après une pause, sauvegarde exportée, etc.
+- **Badges (≥ 40)** : séries (3, 7, 14, 30, 60, 100, 365 jours), mondes terminés (10), boss parfaits, niveaux parfaits (1, 10, 50), combos (5, 10, 15), vitesse (niveau sans erreur en moins de 3 min), régularité (objectif atteint 7 jours de suite), révisions (50, 200 maîtrisées), défis du jour (7, 30), explorateur de types (avoir réussi chaque type d'exercice), oiseau de nuit / lève-tôt, retour après une pause, sauvegarde exportée, etc.
 
 ## 3. Types d'exercices (11)
 

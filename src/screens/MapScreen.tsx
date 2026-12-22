@@ -8,6 +8,7 @@ import { TopStats } from '../components/TopStats';
 import { go } from '../app';
 import { diffDays, localDay } from '../lib/dates';
 import { dueIds } from '../lib/leitner';
+import { inkOn, lockedColor } from '../lib/color';
 import { streakAtRisk } from '../lib/reminder';
 import { plural } from '../lib/typo';
 import { ProgressBar } from '../components/ui';
@@ -23,6 +24,7 @@ export function MapScreen() {
   const save = useSave();
   const [toast, setToast] = useState<string | null>(null);
   const next = nextLevel(save, WORLDS, BUILT_LEVELS);
+  const finished = [...BUILT_LEVELS].every((id) => save.levels[id]?.completed);
   const hasProgress = Object.keys(save.levels).length > 0;
   const lastExport = save.lastExportAt ? new Date(save.lastExportAt) : null;
   const exportOld =
@@ -48,6 +50,7 @@ export function MapScreen() {
 
   return (
     <div class="map">
+      <h1 class="sr-only">Parcours</h1>
       <TopStats />
       {exportOld && (
         <a class="banner banner--warn banner--link" href="#/reglages">
@@ -56,12 +59,22 @@ export function MapScreen() {
         </a>
       )}
       <Today />
+      {finished && (
+        <section class="map__done" aria-labelledby="done-title">
+          <Tiger size={84} outfit={10} mood="fete" fur={save.cosmetics.equipped.fur} accessory={save.cosmetics.equipped.accessory} animate={false} decorative />
+          <div>
+            <h2 id="done-title">Parcours terminé !</h2>
+            <p>Les 10 mondes sont à toi. Pour ne rien oublier : le défi du jour, les révisions, et tes niveaux à rejouer sans faute.</p>
+          </div>
+        </section>
+      )}
       {WORLDS.map((w) => {
         const unlocked = isWorldUnlocked(save, WORLDS, w.number);
+        const banner = unlocked ? w.color : lockedColor(w.color);
         const done = w.levels.filter((_, i) => save.levels[levelId(w.number, i + 1)]?.completed).length;
         return (
           <section class={`world ${unlocked ? '' : 'world--locked'}`} key={w.number} aria-labelledby={`w${w.number}`}>
-            <header class="world__banner" style={{ '--world': w.color }}>
+            <header class="world__banner" style={{ '--world': banner, '--world-ink': inkOn(banner) }}>
               <div class="world__text">
                 <span class="world__num">Monde {w.number}</span>
                 <h2 id={`w${w.number}`}>{w.title}</h2>
@@ -95,7 +108,7 @@ export function MapScreen() {
                     <button
                       id={`node-${id}`}
                       class={`node node--${state} ${boss ? 'node--boss' : ''} ${isNext ? 'node--next' : ''} ${built ? '' : 'node--soon'}`}
-                      style={{ '--world': w.color }}
+                      style={{ '--world': w.color, '--world-ink': inkOn(w.color) }}
                       onClick={onClick}
                       aria-label={`Monde ${w.number}, niveau ${n} : ${title}, ${STATE_LABEL[state]}${built ? '' : ', bientôt disponible'}`}
                     >
@@ -109,7 +122,7 @@ export function MapScreen() {
           </section>
         );
       })}
-      <p class="map__end">D'autres niveaux arrivent au fil des mises à jour.</p>
+      <p class="map__end">Fin du parcours : {WORLDS.length} mondes, {BUILT_LEVELS.size} niveaux.</p>
       {toast && <div class="toast" role="status">{toast}</div>}
     </div>
   );

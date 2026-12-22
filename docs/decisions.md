@@ -86,3 +86,10 @@ Format : date — décision — pourquoi — alternatives écartées.
 62. **Outil de mesure `#/mesure`** (développement uniquement) : affiche chaque cours et chaque exercice dans tous ses états et signale tout texte coupé.
 63. **Pas d'historique de navigation dans l'appli installée sur iPhone** (test du propriétaire) : iOS faisait glisser une vieille image de l'écran précédent puis quittait la partie. Le geste depuis le bord gauche tourne maintenant la page précédente, comme un balayage normal ; on quitte avec la croix, qui demande confirmation. Dans Safari et sur Android, l'historique est conservé.
 64. **La protection contre la double tape ne s'applique plus après un balayage** : elle avalait la première tape sur « Continuer ».
+
+## 2026-12-22 — Phase 7 : derniers tests et mode d'emploi
+
+65. **Simulation de plus d'un an** (`tests/parcours-sim.ts`) avec les vraies règles et le vrai contenu : le parcours se termine, la sauvegarde reste intacte, chaque badge peut être gagné. Elle a révélé que le badge « Combo ×20 » était impossible (15 questions au maximum par partie) : il devient « Combo ×15 ».
+66. **Texte noir ou blanc selon la couleur du monde** (`src/lib/color.ts`), pour un contraste d'au moins 4,5:1. Les couleurs des mondes n'ont pas changé.
+67. **`npm run perimes`** liste les informations à revérifier, groupées par source officielle.
+68. **La carte annonce la fin du parcours** au lieu de promettre d'autres niveaux.

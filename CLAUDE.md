@@ -42,6 +42,7 @@ npm test               # validation du contenu + tests unitaires (Vitest)
 npm run test:offline   # build + tests de bout en bout hors ligne et mise à jour (Playwright)
 npm run build          # build statique dans dist/ (génère aussi dist/sw.js)
 npm run iphone         # sert dist/ sur le réseau local pour tester l'interface sur iPhone
+npm run perimes        # liste les informations à revérifier (plus de 90 jours ; `-- 30` pour changer)
 npm run icons          # régénère icônes et écrans de lancement depuis public/favicon.svg
 ```
 Avant de déclarer une tâche terminée : `npm test`, `npm run test:offline` et `npx tsc --noEmit` doivent passer.

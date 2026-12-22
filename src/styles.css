@@ -13,7 +13,7 @@
   --line: #e7e2dc;
   --text: #1a1a1a;
   --muted: #5f5a54;
-  --ok: #1d7f45;
+  --ok: #1a753f;
   --ok-bg: #e5f5eb;
   --ok-line: #58c487;
   --ko: #b42318;
@@ -22,7 +22,7 @@
   --info-bg: #e8f1fd;
   --warn-bg: #fff4d6;
   --focus: #2563eb;
-  --accent-text: #b85300;
+  --accent-text: #ad4e00;
   --xp-color: #9a6512;
   --freeze-color: #1d6fb8;
   --toast-bg: #1a1a1a;
@@ -178,6 +178,7 @@ h1, h2, h3, .eyebrow, .question, .hint, figcaption { break-after: avoid; }
   margin: 10px 16px; padding: 12px 14px; border-radius: 14px; font-weight: 600; font-size: 0.95rem;
   background: var(--info-bg); border: 2px solid var(--line);
 }
+.banner .icon { flex: none; }
 .screen .banner { margin: 10px 0; }
 /* Reste visible même en bas des réglages, et passe devant le bandeau de mise à jour (z-index 25). */
 .settings__msg { position: sticky; top: calc(var(--safe-top) + 8px); z-index: 30; box-shadow: 0 4px 16px rgb(0 0 0 / 0.18); }
@@ -213,15 +214,15 @@ h1, h2, h3, .eyebrow, .question, .hint, figcaption { break-after: avoid; }
 .world__banner {
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 16px 12px 16px 18px; border-radius: var(--radius-lg);
-  background: var(--world); color: #fff;
+  background: var(--world); color: var(--world-ink, #fff);
   box-shadow: 0 5px 0 color-mix(in srgb, var(--world) 65%, #000);
 }
-.world__banner h2 { color: #fff; font-size: 1.25rem; margin: 2px 0; text-shadow: 0 1px 0 rgb(0 0 0 / 25%); }
-.world__num { font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.95; }
-.world__sub { display: block; font-size: 0.85rem; opacity: 0.95; }
-.world__count { display: inline-block; margin-top: 6px; font-size: 0.8rem; font-weight: 800; background: rgb(0 0 0 / 22%); padding: 2px 10px; border-radius: 99px; }
+.world__banner h2 { color: inherit; font-size: 1.25rem; margin: 2px 0; }
+.world__num { font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.world__sub { display: block; font-size: 0.85rem; }
+.world__count { display: inline-block; margin-top: 6px; font-size: 0.8rem; font-weight: 800; border: 2px solid currentColor; padding: 1px 10px; border-radius: 99px; }
 .world__lock { position: absolute; left: 18px; bottom: -14px; display: inline-flex; gap: 6px; align-items: center; background: var(--ink); color: #fff; font-size: 0.8rem; font-weight: 800; padding: 4px 10px; border-radius: 99px; }
-.world--locked .world__banner { filter: grayscale(0.75) brightness(0.9); }
+.world--locked .tiger { filter: grayscale(0.75) brightness(0.9); }
 .path { list-style: none; padding: 26px 0 8px; margin: 0; display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .path__item { position: relative; display: flex; flex-direction: column; align-items: center; width: 140px; }
 .path__item--next { padding-top: 34px; }
@@ -234,19 +235,23 @@ h1, h2, h3, .eyebrow, .question, .hint, figcaption { break-after: avoid; }
   --node-bg: var(--world); --node-edge: color-mix(in srgb, var(--world) 60%, #000);
   width: 74px; height: 68px; border-radius: 50%;
   display: grid; place-items: center; cursor: pointer;
-  border: 0; color: #fff; background: var(--node-bg);
+  border: 0; color: var(--world-ink, #fff); background: var(--node-bg);
   box-shadow: 0 6px 0 var(--node-edge);
   transition: transform 80ms, box-shadow 80ms;
 }
 .node:active { transform: translateY(6px); box-shadow: 0 0 0 var(--node-edge); }
 .node--locked { --node-bg: var(--lock-bg); --node-edge: var(--lock-edge); color: var(--lock-fg); }
 .node--completed, .node--perfect { --node-bg: color-mix(in srgb, var(--world) 80%, #fff); }
-.node--perfect { color: #fff5c2; }
 .node--boss { width: 90px; height: 82px; border-radius: 28px; }
 .node--next { outline: 4px solid color-mix(in srgb, var(--world) 35%, transparent); outline-offset: 5px; }
 .node--soon { opacity: 0.55; }
 .node__title { margin-top: 8px; font-size: 0.8rem; font-weight: 700; text-align: center; color: var(--muted); line-height: 1.25; }
 .map__end { text-align: center; color: var(--muted); margin-top: 24px; }
+.map__done { display: flex; align-items: center; gap: 12px; margin: 14px 0; padding: 14px 16px; border: 2px solid var(--orange); border-radius: var(--radius); background: var(--surface); }
+/* Fond clair : la toque noire du tigre reste visible en mode sombre. */
+.map__done .tiger { flex: none; background: #fff1e3; border-radius: 50%; }
+.map__done h2 { margin: 0 0 4px; }
+.map__done p { margin: 0; }
 
 /* ===== Tigre ===== */
 .tiger { overflow: visible; flex: none; }
@@ -435,7 +440,8 @@ h1, h2, h3, .eyebrow, .question, .hint, figcaption { break-after: avoid; }
 .today__btn.is-done { background: var(--surface); border-color: var(--line); box-shadow: 0 3px 0 var(--line); }
 .today__btn.has-due svg { color: var(--accent-text); }
 .today__chest { width: 100%; margin-top: 10px; justify-content: center; font-weight: 800; }
-.stat--flame.is-pending { opacity: 0.6; }
+.stat--flame.is-pending { color: var(--muted); }
+.stat--flame.is-pending .icon { opacity: 0.6; }
 
 /* ===== Récompenses ===== */
 .reward { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 10px; padding: 12px 14px; text-align: left; border-radius: var(--radius); border: 2px solid var(--line); animation: pop 360ms ease-out; }
