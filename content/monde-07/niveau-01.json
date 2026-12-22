@@ -1,0 +1,490 @@
+{
+  "id": "m07-n01",
+  "world": 7,
+  "number": 1,
+  "title": "Panorama des risques",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Un système d'IA hérite des risques de tout logiciel, et en ajoute : le modèle peut **se tromper**, ou être **trompé** par un texte.",
+      "**Injection de prompt** : un texte détourne le modèle de sa tâche.",
+      "**Fuite de données** : une information sort vers quelqu'un qui n'aurait pas dû la voir.",
+      "**Pouvoir d'agir excessif** : trop d'outils, trop de droits, pas assez de contrôle.",
+      "**Chaîne d'approvisionnement** : modèle, extension ou données venant d'une source douteuse.",
+      "Risque = **probabilité × gravité**. On traite d'abord ce qui est grave et plausible."
+    ],
+    "example": "Un assistant qui résume des articles publics : gravité faible. Le même assistant avec accès à la paie : gravité forte. Même modèle, risques très différents."
+  },
+  "exercises": [
+    {
+      "id": "m07-n01-e01",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "risques",
+        "vocabulaire"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque incident à la famille de risque correspondante.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Un avis client contient un ordre caché, et l'assistant obéit",
+          "right": "Injection de prompt"
+        },
+        {
+          "id": "b",
+          "left": "L'assistant cite le salaire d'un collègue",
+          "right": "Fuite de données"
+        },
+        {
+          "id": "c",
+          "left": "Un agent chargé de trier supprime des fichiers",
+          "right": "Pouvoir d'agir excessif"
+        },
+        {
+          "id": "d",
+          "left": "Une extension téléchargée contient du code malveillant",
+          "right": "Chaîne d'approvisionnement"
+        }
+      ],
+      "explanation": "Un même accident peut réunir plusieurs familles : une **injection** qui provoque une **fuite** grâce à un **outil** trop puissant. Nommer chaque maillon aide à placer une protection à plusieurs endroits, au lieu de tout attendre d'une seule.",
+      "trap": "Le mot « piratage » cache des causes très différentes, donc des remèdes très différents."
+    },
+    {
+      "id": "m07-n01-e02",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "risques",
+        "nouveaute"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Qu'est-ce qui rend une application avec un modèle de langage particulière, du point de vue de la sécurité ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Elle ne peut pas être protégée par un mot de passe",
+          "correct": false,
+          "feedback": "Les protections classiques s'appliquent toujours."
+        },
+        {
+          "id": "b",
+          "text": "Elle est toujours plus dangereuse qu'un logiciel classique",
+          "correct": false,
+          "feedback": "Cela dépend de ses accès et de son usage."
+        },
+        {
+          "id": "c",
+          "text": "Le texte qu'elle lit peut modifier ce qu'elle fait",
+          "correct": true,
+          "feedback": "Oui : données et consignes passent par le même canal."
+        },
+        {
+          "id": "d",
+          "text": "Elle change de comportement seulement quand on la met à jour",
+          "correct": false,
+          "feedback": "Un texte différent suffit à changer sa réponse."
+        }
+      ],
+      "explanation": "Dans un logiciel classique, un document affiché reste un document. Pour un modèle, un document est du texte au même titre que ses **consignes**. Cette confusion possible n'a pas de solution parfaite connue : on limite donc les conséquences.",
+      "trap": "Les anciennes règles restent valables : mises à jour, sauvegardes, droits limités. L'IA s'ajoute, elle ne remplace pas."
+    },
+    {
+      "id": "m07-n01-e03",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "risques",
+        "priorite"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quel risque traiter en premier ?",
+      "artifact": {
+        "label": "Registre des risques",
+        "text": "R1 : réponse mal formatée ; fréquent ; gravité faible\nR2 : envoi d'un dossier médical au mauvais patient ; occasionnel ; gravité très forte\nR3 : panne électrique du bâtiment ; très rare ; gravité moyenne\nR4 : faute d'orthographe ; très fréquent ; gravité faible"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "R4, car c'est le plus fréquent",
+          "correct": false,
+          "feedback": "Fréquent, mais presque sans conséquence."
+        },
+        {
+          "id": "b",
+          "text": "R1, car il gêne beaucoup d'utilisateurs",
+          "correct": false,
+          "feedback": "Gênant, mais réparable."
+        },
+        {
+          "id": "c",
+          "text": "R3, car une panne arrête tout le service",
+          "correct": false,
+          "feedback": "Très rare, et sans dommage durable ici."
+        },
+        {
+          "id": "d",
+          "text": "R2, car il est plausible et ses conséquences sont graves",
+          "correct": true,
+          "feedback": "Oui : probabilité et gravité combinées."
+        }
+      ],
+      "explanation": "Une erreur **irréversible** pour une personne passe avant dix petits désagréments. On note aussi ce qui réduit déjà le risque : par exemple, une vérification du destinataire avant l'envoi. Puis on réévalue : que reste-t-il après cette protection ?",
+      "trap": "Ce qui agace le plus n'est pas ce qui menace le plus."
+    },
+    {
+      "id": "m07-n01-e04",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "risques",
+        "contexte"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un club de lecture veut un assistant qui propose des livres à partir d'un catalogue public. Quelqu'un exige les mêmes protections que pour une banque.",
+      "question": "Que réponds-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "D'accord : la sécurité doit toujours être maximale partout",
+          "correct": false,
+          "feedback": "Le coût n'aurait aucun rapport avec le risque."
+        },
+        {
+          "id": "b",
+          "text": "Des protections simples suffisent : peu de données, aucune action sensible",
+          "correct": true,
+          "feedback": "Oui : on adapte l'effort à ce qui peut mal tourner."
+        },
+        {
+          "id": "c",
+          "text": "Aucune protection n'est utile, puisque le catalogue est public",
+          "correct": false,
+          "feedback": "Il reste les clés, le budget et les comptes des membres."
+        },
+        {
+          "id": "d",
+          "text": "Il faut renoncer au projet, trop risqué sans expert",
+          "correct": false,
+          "feedback": "Le risque est faible et maîtrisable."
+        }
+      ],
+      "explanation": "On garde l'essentiel : clé protégée, dépense **plafonnée**, pas de données personnelles inutiles, mises à jour. Si le club ajoute plus tard les adresses des membres ou des paiements, on refait l'analyse : le risque change avec les accès.",
+      "trap": "Une sécurité disproportionnée fatigue les gens, qui finissent par la contourner."
+    },
+    {
+      "id": "m07-n01-e05",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "risques",
+        "interne"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un assistant réservé aux employés ne peut pas être victime d'une injection de prompt.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Il lit des e-mails, des pages ou des fichiers écrits par des personnes extérieures.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Il l'est même davantage, car les employés sont toujours malveillants.",
+          "correct": false,
+          "feedback": "La plupart sont de bonne foi ; le danger vient aussi des contenus."
+        },
+        {
+          "id": "c",
+          "text": "Il ne l'est que si un employé partage son mot de passe.",
+          "correct": false,
+          "feedback": "Un document piégé suffit, sans aucun mot de passe."
+        }
+      ],
+      "explanation": "On imagine l'attaquant devant le clavier. En réalité, il peut envoyer une facture, un CV ou une invitation que l'assistant **lira** pour un employé honnête. La bonne question n'est pas « qui utilise l'outil ? » mais « d'où viennent les textes qu'il lit ? ».",
+      "trap": "Dessine le trajet des textes jusqu'au modèle : chaque source extérieure est une porte."
+    },
+    {
+      "id": "m07-n01-e06",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "risques",
+        "architecture"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Deux assistants répondent aux questions sur les horaires de train. Lequel présente le moins de risques ?",
+      "a": {
+        "label": "Assistant A",
+        "text": "Lit les horaires publics. N'écrit nulle part."
+      },
+      "b": {
+        "label": "Assistant B",
+        "text": "Lit les horaires publics, les e-mails du voyageur et peut acheter des billets."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B, car il connaît mieux le voyageur et se trompe donc moins",
+          "correct": false,
+          "feedback": "Plus d'accès crée surtout plus de conséquences possibles."
+        },
+        {
+          "id": "b",
+          "text": "Les deux, car ils utilisent le même modèle",
+          "correct": false,
+          "feedback": "Le risque dépend des accès, pas seulement du modèle."
+        },
+        {
+          "id": "c",
+          "text": "A, car une erreur ou un détournement aurait peu d'effet",
+          "correct": true,
+          "feedback": "Oui : rien de privé à divulguer, rien à acheter."
+        },
+        {
+          "id": "d",
+          "text": "A, car un modèle sans outil d'achat ne peut pas être trompé",
+          "correct": false,
+          "feedback": "Il peut l'être, mais avec peu de conséquences."
+        }
+      ],
+      "explanation": "L'assistant A pourrait encore donner un **horaire faux**. Son risque n'est pas nul, il est limité. B rend plus de services : ses risques peuvent se justifier, avec confirmation d'achat, plafond et séparation des e-mails.",
+      "trap": "« Que peut-il arriver de pire ? » est la question la plus rapide pour comparer deux systèmes."
+    },
+    {
+      "id": "m07-n01-e07",
+      "type": "erreur",
+      "difficulty": 2,
+      "tags": [
+        "risques",
+        "affirmations"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un fournisseur présente son produit. Quelle affirmation doit t'alerter ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Les données sont chiffrées pendant le transport et le stockage",
+          "error": false,
+          "feedback": "Une protection normale et vérifiable."
+        },
+        {
+          "id": "b",
+          "text": "Les accès sont journalisés",
+          "error": false,
+          "feedback": "On pourra enquêter."
+        },
+        {
+          "id": "c",
+          "text": "Notre modèle bloque 100 % des injections",
+          "error": true,
+          "feedback": "Personne ne peut le garantir aujourd'hui."
+        },
+        {
+          "id": "d",
+          "text": "Un audit externe est disponible sur demande",
+          "error": false,
+          "feedback": "Une preuve à consulter."
+        }
+      ],
+      "explanation": "Une promesse **absolue** indique un discours commercial, ou une mauvaise compréhension du problème. Une réponse sérieuse ressemble à : « Voici ce que nous bloquons, voici nos mesures, et voici ce qui limite les dégâts si cela échoue. »",
+      "trap": "Demande toujours : « Que se passe-t-il quand cette protection échoue ? »"
+    },
+    {
+      "id": "m07-n01-e08",
+      "type": "estimation",
+      "difficulty": 2,
+      "tags": [
+        "risques",
+        "frequence"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un filtre arrête 98 % des messages piégés. L'assistant en reçoit 500 par mois. Combien passent, environ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 0",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 2",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 10",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 49",
+          "correct": false
+        }
+      ],
+      "explanation": "2 % de 500 = **10 messages par mois**. Un attaquant peut réessayer autant qu'il veut, avec des variantes. Le filtre est utile, mais la suite du système doit supporter ces dix messages : droits limités, confirmation, alerte.",
+      "trap": "Face à quelqu'un qui recommence, un bon pourcentage ne suffit pas."
+    },
+    {
+      "id": "m07-n01-e09",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "risques",
+        "inventaire"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Une entreprise découvre que onze équipes utilisent chacune un outil d'IA différent, parfois avec des fichiers clients. Personne n'avait de liste.",
+      "question": "Par quoi commencer ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Bloquer les onze outils dès ce soir",
+          "correct": false,
+          "feedback": "Des activités s'arrêteraient, et l'usage deviendrait caché."
+        },
+        {
+          "id": "b",
+          "text": "Dresser l'inventaire : outil, données, usage, responsable",
+          "correct": true,
+          "feedback": "Oui : on ne protège que ce que l'on connaît."
+        },
+        {
+          "id": "c",
+          "text": "Acheter un douzième outil, commun à tous",
+          "correct": false,
+          "feedback": "On ignore encore les besoins réels."
+        },
+        {
+          "id": "d",
+          "text": "Attendre le prochain incident pour savoir lequel pose problème",
+          "correct": false,
+          "feedback": "On laisserait partir des données entre-temps."
+        }
+      ],
+      "explanation": "L'inventaire permet de **trier** : usages sans risque à autoriser, usages à encadrer, usages à arrêter tout de suite, comme des fichiers clients dans un service inconnu. On explique la démarche : chercher à aider, pas à punir, sinon personne ne déclare rien.",
+      "trap": "L'usage caché naît souvent d'un besoin réel sans solution officielle."
+    },
+    {
+      "id": "m07-n01-e10",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "risques",
+        "reduction"
+      ],
+      "multiple": true,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelles mesures réduisent la gravité d'un incident, même si l'attaque réussit ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Des sauvegardes testées",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Des droits limités au nécessaire",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Un plafond de montant par opération",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Un prompt système plus long",
+          "correct": false,
+          "feedback": "Il peut aider à prévenir, pas à limiter les dégâts."
+        },
+        {
+          "id": "e",
+          "text": "Une clause dans les conditions d'utilisation",
+          "correct": false,
+          "feedback": "Elle ne protège pas techniquement les données."
+        }
+      ],
+      "explanation": "Deux familles de protections : celles qui diminuent la **probabilité** (filtres, formation) et celles qui diminuent la **gravité** (droits, plafonds, sauvegardes). Les secondes fonctionnent même quand on n'a pas prévu l'attaque.",
+      "trap": "Si toutes tes protections cherchent à empêcher, aucune ne t'aidera le jour où cela arrive."
+    },
+    {
+      "id": "m07-n01-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "risques",
+        "memo"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète la méthode d'analyse.",
+      "text": "Je liste ce que le système peut {{a}} et ce qu'il peut {{b}}. J'estime la probabilité et la {{c}} de chaque incident, puis je traite d'abord les plus {{d}}.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "lire",
+            "oublier",
+            "embellir"
+          ],
+          "answer": "lire"
+        },
+        {
+          "id": "b",
+          "options": [
+            "faire",
+            "deviner",
+            "imprimer"
+          ],
+          "answer": "faire"
+        },
+        {
+          "id": "c",
+          "options": [
+            "gravité",
+            "couleur",
+            "durée du projet"
+          ],
+          "answer": "gravité"
+        },
+        {
+          "id": "d",
+          "options": [
+            "importants",
+            "récents",
+            "faciles à écrire"
+          ],
+          "answer": "importants"
+        }
+      ],
+      "explanation": "« Lire » et « faire » résument la **surface de risque**. Un système qui lit peu et ne fait rien demande peu de protections. Refais cette analyse à chaque nouvel accès : c'est souvent un petit ajout qui change tout.",
+      "trap": "Une analyse de risques rangée dans un tiroir ne protège personne : date-la et relis-la."
+    }
+  ]
+}

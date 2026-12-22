@@ -23,3 +23,6 @@ Niveaux : 1 Panorama des risques ; 2 Injection de prompt ; 3 Défenses ; 4 Fuite
 - Pseudonymisation : réversible, la donnée reste personnelle ; anonymisation : irréversible (cnil.fr, page anonymisation). AIPD : liste de la CNIL ou au moins deux critères sur neuf.
 
 **OWASP Top 10 LLM 2026** (genai.owasp.org/top-10-for-llm-applications-2026/) : injection de prompt en première place, puis divulgation d'informations, pouvoir d'agir excessif, chaîne d'approvisionnement, empoisonnement…
+
+- À surveiller : un projet européen (« Digital Omnibus ») pourrait porter le délai de notification des violations de 72 à 96 heures ; rien en vigueur au 22/12/2026 (source secondaire).
+- Arrêt de la Cour de justice C-413/23 P (04/09/2025) : une donnée pseudonymisée n'est pas personnelle « en toute hypothèse et pour toute personne ».

@@ -1,0 +1,481 @@
+{
+  "id": "m07-n08",
+  "world": 7,
+  "number": 8,
+  "title": "AI Act",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Repères vérifiés en décembre 2026, **pas un conseil juridique** : les dates ont déjà changé une fois.",
+      "L'**AI Act** est la loi européenne sur l'IA. Il classe les usages selon leur **risque**.",
+      "**Inacceptable** : interdit (notation sociale, reconnaissance des émotions au travail…).",
+      "**Haut risque** : autorisé avec de fortes obligations (tri de CV, notation d'examens, crédit).",
+      "**Transparence** : informer (chatbot, contenus générés). **Minimal** : pas d'obligation particulière.",
+      "**Fournisseur** : développe et propose le système. **Déployeur** : l'utilise dans son activité.",
+      "L'AI Act s'ajoute au RGPD, il ne le remplace pas."
+    ],
+    "example": "Le même modèle de langage : minimal pour trouver des idées de recettes, transparence pour un chatbot de magasin, haut risque pour trier des candidatures."
+  },
+  "exercises": [
+    {
+      "id": "m07-n08-e01",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "ai-act",
+        "niveaux"
+      ],
+      "volatile": true,
+      "source": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
+      "verifiedAt": "2026-12-22",
+      "question": "Relie chaque usage à son niveau de risque dans l'AI Act.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Noter la fiabilité sociale des citoyens",
+          "right": "Inacceptable"
+        },
+        {
+          "id": "b",
+          "left": "Trier automatiquement des CV",
+          "right": "Haut risque"
+        },
+        {
+          "id": "c",
+          "left": "Chatbot d'un magasin de meubles",
+          "right": "Transparence"
+        },
+        {
+          "id": "d",
+          "left": "Filtre antispam",
+          "right": "Minimal"
+        }
+      ],
+      "explanation": "La loi regarde surtout l'**usage**, pas la technologie : un même modèle peut se trouver à plusieurs niveaux. La question utile est donc : « Quelle décision ce système influence-t-il, et pour qui ? »",
+      "trap": "« Nous utilisons un modèle connu et sérieux » ne dit rien du niveau de risque de ton projet."
+    },
+    {
+      "id": "m07-n08-e02",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "ai-act",
+        "chatbot"
+      ],
+      "multiple": false,
+      "volatile": true,
+      "source": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50",
+      "verifiedAt": "2026-12-22",
+      "question": "Une boutique installe un chatbot sur son site. Quelle obligation de transparence s'applique en principe ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Publier le code complet du chatbot",
+          "correct": false,
+          "feedback": "La loi ne le demande pas ici."
+        },
+        {
+          "id": "b",
+          "text": "Obtenir l'accord écrit de chaque visiteur avant la première question",
+          "correct": false,
+          "feedback": "La règle demande d'informer, pas de faire signer."
+        },
+        {
+          "id": "c",
+          "text": "Faire savoir au visiteur qu'il parle à une IA",
+          "correct": true,
+          "feedback": "Oui, sauf si c'est évident dans la situation."
+        },
+        {
+          "id": "d",
+          "text": "Limiter la conversation à cinq messages",
+          "correct": false,
+          "feedback": "Aucune règle de ce genre."
+        }
+      ],
+      "explanation": "Le texte vise d'abord le **fournisseur** du chatbot : il doit le concevoir pour que l'information soit claire, au plus tard à la première interaction. La boutique vérifie que ce message existe et ne le supprime pas. « Bonjour, je suis l'assistant IA de la boutique » suffit souvent. Un prénom et une photo de conseillère, sans rien dire, vont dans le mauvais sens.",
+      "trap": "Prévois aussi un moyen simple de joindre une personne : ce n'est pas le même sujet, mais les clients l'attendent."
+    },
+    {
+      "id": "m07-n08-e03",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "ai-act",
+        "interdits"
+      ],
+      "volatile": true,
+      "source": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
+      "verifiedAt": "2026-12-22",
+      "statement": "En Europe, un employeur peut librement utiliser une IA qui lit les émotions de ses salariés sur leur visage ou dans leur voix.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "La reconnaissance des émotions au travail fait partie des pratiques interdites.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Il le peut, à condition d'avoir acheté un logiciel certifié par son fournisseur.",
+          "correct": false,
+          "feedback": "Un achat ne rend pas la pratique permise."
+        },
+        {
+          "id": "c",
+          "text": "Il le peut, mais uniquement pendant les réunions en visioconférence.",
+          "correct": false,
+          "feedback": "Le lieu ou l'outil ne change pas le principe."
+        }
+      ],
+      "explanation": "La même interdiction vise l'**enseignement**. Il existe des exceptions étroites, notamment pour des raisons médicales ou de sécurité. Autres interdictions : manipuler de façon nuisible, exploiter la vulnérabilité de personnes, noter socialement les citoyens.",
+      "trap": "Une fonction « humeur de l'équipe » qui analyse les visages ou les voix peut suffire à poser problème."
+    },
+    {
+      "id": "m07-n08-e04",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "ai-act",
+        "role"
+      ],
+      "volatile": true,
+      "source": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-26",
+      "verifiedAt": "2026-12-22",
+      "question": "Quel est le rôle principal de cette entreprise ?",
+      "artifact": {
+        "label": "Description",
+        "text": "L'entreprise Alba achète un logiciel de tri de CV à la société Brisk.\nAlba l'utilise sous sa responsabilité pour ses recrutements.\nBrisk l'a développé et le vend sous sa marque."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Alba est fournisseur, car elle a payé le logiciel",
+          "correct": false,
+          "feedback": "Acheter ne fait pas de toi le fournisseur."
+        },
+        {
+          "id": "b",
+          "text": "Alba est déployeur, Brisk est fournisseur",
+          "correct": true,
+          "feedback": "Oui : l'une utilise, l'autre développe et propose."
+        },
+        {
+          "id": "c",
+          "text": "Alba n'a aucun rôle, car tout repose sur Brisk",
+          "correct": false,
+          "feedback": "Le déployeur a aussi des obligations."
+        },
+        {
+          "id": "d",
+          "text": "Alba et Brisk sont toutes deux fournisseurs",
+          "correct": false,
+          "feedback": "Seule Brisk propose le système sous son nom."
+        }
+      ],
+      "explanation": "Pour un système à haut risque, le **déployeur** devra notamment suivre les instructions, confier la surveillance à des personnes compétentes, conserver au moins six mois les journaux qu'il contrôle et informer les personnes concernées, ici les candidats. Pour cet usage, ces obligations s'appliquent à partir du 2 décembre 2027. S'il modifie profondément le système ou le vend sous sa marque, il peut devenir fournisseur.",
+      "trap": "« Nous ne faisons que l'utiliser » est une position qui a, elle aussi, ses obligations."
+    },
+    {
+      "id": "m07-n08-e05",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "ai-act",
+        "affirmations"
+      ],
+      "volatile": true,
+      "source": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
+      "verifiedAt": "2026-12-22",
+      "question": "Un collègue résume l'AI Act. Quelle ligne est fausse ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Le niveau de risque dépend surtout de l'usage",
+          "error": false,
+          "feedback": "Le même modèle peut changer de niveau."
+        },
+        {
+          "id": "b",
+          "text": "Certaines pratiques sont totalement interdites",
+          "error": false,
+          "feedback": "Comme la notation sociale."
+        },
+        {
+          "id": "c",
+          "text": "Un déployeur peut avoir des obligations",
+          "error": false,
+          "feedback": "Surtout pour le haut risque."
+        },
+        {
+          "id": "d",
+          "text": "Les systèmes à haut risque sont interdits",
+          "error": true,
+          "feedback": "Ils sont autorisés, avec des exigences fortes."
+        }
+      ],
+      "explanation": "« Haut risque » veut dire **encadré** : gestion des risques, qualité des données, documentation, surveillance humaine. La confusion est fréquente et conduit à renoncer à des projets utiles, comme une aide à l'orientation scolaire bien contrôlée.",
+      "trap": "Avant de dire « c'est interdit », vérifie de quel niveau on parle."
+    },
+    {
+      "id": "m07-n08-e06",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "ai-act",
+        "image"
+      ],
+      "volatile": true,
+      "source": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-50",
+      "verifiedAt": "2026-12-22",
+      "scenario": "Une mairie publie une vidéo générée par IA où l'ancienne maire, très reconnaissable, présente un projet. Elle ne l'a jamais dit. Rien ne l'indique.",
+      "question": "Que faut-il faire ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Rien : la vidéo est au service d'un projet public",
+          "correct": false,
+          "feedback": "Le but ne supprime pas la tromperie."
+        },
+        {
+          "id": "b",
+          "text": "Ajouter la mention dans un document interne",
+          "correct": false,
+          "feedback": "Le public ne la verrait pas."
+        },
+        {
+          "id": "c",
+          "text": "Réduire la qualité de l'image, pour que l'on devine",
+          "correct": false,
+          "feedback": "Deviner n'est pas être informé."
+        },
+        {
+          "id": "d",
+          "text": "La retirer, ou l'étiqueter clairement avec l'accord de la personne",
+          "correct": true,
+          "feedback": "Oui : c'est un hypertrucage (deepfake)."
+        }
+      ],
+      "explanation": "L'AI Act demande de signaler les **hypertrucages**. D'autres règles s'ajoutent : le droit à l'image et la protection des données. Au-delà de la loi, faire parler quelqu'un sans son accord abîme la confiance, même pour une bonne cause.",
+      "trap": "Une étiquette ne remplace pas l'accord de la personne représentée."
+    },
+    {
+      "id": "m07-n08-e07",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "ai-act",
+        "dates"
+      ],
+      "volatile": true,
+      "source": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/timeline/timeline-implementation-eu-ai-act",
+      "verifiedAt": "2026-12-22",
+      "question": "Un projet à haut risque (tri de CV) commence en décembre 2026. Quel plan est le plus raisonnable ?",
+      "a": {
+        "label": "Plan A",
+        "text": "Attendre décembre 2027, date d'application des obligations, pour s'en occuper."
+      },
+      "b": {
+        "label": "Plan B",
+        "text": "Préparer dès maintenant documentation, données et surveillance humaine, et suivre le calendrier."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B, car ces travaux sont longs et déjà utiles au projet",
+          "correct": true,
+          "feedback": "Oui : ils améliorent aussi la qualité du système."
+        },
+        {
+          "id": "b",
+          "text": "A, car la date a été repoussée et le sera sans doute encore",
+          "correct": false,
+          "feedback": "Un pari, alors que d'autres lois s'appliquent déjà."
+        },
+        {
+          "id": "c",
+          "text": "A, car aucune règle ne concerne le recrutement avant cette date",
+          "correct": false,
+          "feedback": "Le RGPD et le droit du travail s'appliquent aujourd'hui."
+        },
+        {
+          "id": "d",
+          "text": "B, car toutes les obligations du haut risque s'appliquent déjà",
+          "correct": false,
+          "feedback": "Pour cet usage, elles sont prévues pour le 2 décembre 2027."
+        }
+      ],
+      "explanation": "En juillet 2026, une modification a **reporté** les obligations du haut risque : 2 décembre 2027 pour des usages comme le recrutement, 2 août 2028 pour l'IA intégrée à certains produits. Les interdictions s'appliquent depuis février 2025 (la plus récente depuis décembre 2026), la transparence depuis août 2026.",
+      "trap": "Une date de loi se vérifie sur le site officiel, jamais de mémoire ni dans un vieux diaporama."
+    },
+    {
+      "id": "m07-n08-e08",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "ai-act",
+        "maitrise"
+      ],
+      "volatile": true,
+      "source": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-4",
+      "verifiedAt": "2026-12-22",
+      "statement": "L'AI Act demande aux entreprises de garantir que chaque employé atteigne un niveau précis de maîtrise de l'IA.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, un même niveau minimal est exigé de chaque utilisateur depuis février 2025.",
+          "correct": false,
+          "feedback": "Le texte n'impose pas de niveau individuel."
+        },
+        {
+          "id": "b",
+          "text": "Non, car cette partie de la loi a été supprimée en 2026.",
+          "correct": false,
+          "feedback": "Elle a été modifiée, pas supprimée."
+        },
+        {
+          "id": "c",
+          "text": "Il attend des mesures pour développer cette maîtrise, sans garantir un niveau individuel.",
+          "correct": true
+        }
+      ],
+      "explanation": "Le texte modifié en 2026 le **précise** : pas de niveau garanti pour chaque personne. L'esprit reste le même : les personnes qui utilisent un système doivent en comprendre les possibilités, les limites et les risques. Une formation adaptée au poste, avec une trace écrite, est une bonne pratique.",
+      "trap": "Une formation d'une heure identique pour tous répond mal à des métiers différents."
+    },
+    {
+      "id": "m07-n08-e09",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "ai-act",
+        "sanction"
+      ],
+      "volatile": true,
+      "source": "https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-99",
+      "verifiedAt": "2026-12-22",
+      "question": "Une grande entreprise au chiffre d'affaires mondial de 2 milliards d'euros utilise une pratique interdite. Le plafond est de 35 millions d'euros ou 7 % du chiffre d'affaires, le plus élevé des deux. Quel est ce plafond ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "35 millions d'euros",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "70 millions d'euros",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "140 millions d'euros",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "2 milliards d'euros",
+          "correct": false
+        }
+      ],
+      "explanation": "7 % de 2 milliards = **140 millions**, plus que 35 millions : on retient 140. C'est un maximum, pas une amende automatique. Pour une petite ou moyenne entreprise, on retient au contraire le plus bas des deux montants. La plupart des autres manquements ont un plafond de 15 millions ou 3 %.",
+      "trap": "Le montant frappe les esprits, mais l'interdiction existe d'abord pour protéger des personnes."
+    },
+    {
+      "id": "m07-n08-e10",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "ai-act",
+        "ecole"
+      ],
+      "volatile": true,
+      "source": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
+      "verifiedAt": "2026-12-22",
+      "scenario": "Une école veut une IA qui note les examens et décide seule du passage en classe supérieure. L'éditeur affirme : « C'est un simple outil d'aide, aucun risque. »",
+      "question": "Quelle analyse est la plus juste ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "L'éditeur a raison : un outil d'aide n'entre jamais dans la loi",
+          "correct": false,
+          "feedback": "L'usage réel compte, pas l'étiquette commerciale."
+        },
+        {
+          "id": "b",
+          "text": "Usage à haut risque : la décision pèse sur l'avenir des élèves",
+          "correct": true,
+          "feedback": "Oui : l'éducation fait partie des domaines cités."
+        },
+        {
+          "id": "c",
+          "text": "Usage interdit : aucune IA ne peut entrer dans une école",
+          "correct": false,
+          "feedback": "Beaucoup d'usages y sont possibles."
+        },
+        {
+          "id": "d",
+          "text": "Usage minimal, puisque les élèves passent des examens de toute façon",
+          "correct": false,
+          "feedback": "L'examen existait, pas la décision automatique."
+        }
+      ],
+      "explanation": "L'école vérifie le **classement**, demande à l'éditeur sa documentation, garde une décision humaine réelle et un recours pour les élèves. Un usage bien plus léger est possible : créer des exercices d'entraînement identiques pour tous, sans évaluer les élèves. Dès que l'outil mesure leur niveau pour orienter leur travail, il faut revérifier le classement.",
+      "trap": "« Simple outil d'aide » mérite toujours la question : qui décide vraiment, à la fin ?"
+    },
+    {
+      "id": "m07-n08-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "ai-act",
+        "memo"
+      ],
+      "volatile": true,
+      "source": "https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai",
+      "verifiedAt": "2026-12-22",
+      "question": "Complète le résumé.",
+      "text": "L'AI Act classe les usages par {{a}}. Un chatbot doit {{b}} qu'il est une IA. Celui qui utilise un système dans son activité est le {{c}}. Le {{d}} continue de s'appliquer.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "niveau de risque",
+            "prix",
+            "nombre d'utilisateurs"
+          ],
+          "answer": "niveau de risque"
+        },
+        {
+          "id": "b",
+          "options": [
+            "signaler",
+            "cacher",
+            "démontrer"
+          ],
+          "answer": "signaler"
+        },
+        {
+          "id": "c",
+          "options": [
+            "déployeur",
+            "fournisseur",
+            "régulateur"
+          ],
+          "answer": "déployeur"
+        },
+        {
+          "id": "d",
+          "options": [
+            "RGPD",
+            "mode d'essai",
+            "contrat du fournisseur"
+          ],
+          "answer": "RGPD"
+        }
+      ],
+      "explanation": "Pour un vrai projet, ces repères servent à poser les bonnes questions **tôt** : quel usage ? quel rôle ? quelles personnes touchées ? Un juriste ou l'autorité compétente donne ensuite la réponse précise.",
+      "trap": "Date toujours tes notes juridiques : une règle recopiée il y a un an a peut-être changé."
+    }
+  ]
+}

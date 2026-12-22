@@ -1,0 +1,463 @@
+{
+  "id": "m07-n09",
+  "world": 7,
+  "number": 9,
+  "title": "Journalisation et audit",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Un **journal d'audit** répond à : qui a fait quoi, quand, sur quoi, avec quel résultat ?",
+      "Il se distingue du journal technique, fait pour corriger des pannes.",
+      "On y met des **références** (numéro de dossier), pas le contenu sensible.",
+      "Il doit être difficile à modifier, même pour un administrateur.",
+      "**Durée** fixée, accès limité, et consultation du journal elle-même enregistrée.",
+      "Pour un agent : noter la demande, l'action, les paramètres, l'accord humain et l'identité."
+    ],
+    "example": "« 14:32 ; agent-support ; pour l.martin ; remboursement R-204 ; 35 € ; validé par c.roux ; réussi ». Tout est là, sans une ligne de conversation."
+  },
+  "exercises": [
+    {
+      "id": "m07-n09-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "audit",
+        "utile"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle ligne de journal permet le mieux de reconstituer une action ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "« Opération effectuée avec succès »",
+          "correct": false,
+          "feedback": "Laquelle, par qui, quand ?"
+        },
+        {
+          "id": "b",
+          "text": "« Un utilisateur a modifié quelque chose vers midi »",
+          "correct": false,
+          "feedback": "Trop vague pour enquêter."
+        },
+        {
+          "id": "c",
+          "text": "« Tout fonctionne normalement »",
+          "correct": false,
+          "feedback": "Aucune information sur l'action."
+        },
+        {
+          "id": "d",
+          "text": "« 11:58 ; agent-paie ; pour j.blanc ; dossier 82 consulté ; refusé »",
+          "correct": true,
+          "feedback": "Oui : qui, quoi, quand, résultat."
+        }
+      ],
+      "explanation": "Le **refus** est aussi intéressant que la réussite : dix refus de suite sur dix dossiers peuvent révéler un abus. Des champs fixes, toujours dans le même ordre, permettent de chercher et de compter. Une phrase libre se lit bien mais s'analyse mal.",
+      "trap": "Écris d'abord les questions auxquelles le journal devra répondre, puis choisis les champs."
+    },
+    {
+      "id": "m07-n09-e02",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "audit",
+        "contenu"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quel champ de ce journal d'audit est de trop ?",
+      "artifactKind": "schema",
+      "lines": [
+        {
+          "id": "a",
+          "text": "date_heure : avec le fuseau horaire",
+          "error": false,
+          "feedback": "Indispensable pour reconstituer la suite."
+        },
+        {
+          "id": "b",
+          "text": "auteur : identifiant du compte ou de l'agent",
+          "error": false,
+          "feedback": "Qui a agi."
+        },
+        {
+          "id": "c",
+          "text": "message_complet : texte entier du patient",
+          "error": true,
+          "feedback": "Des informations de santé dans un journal lu par d'autres équipes."
+        },
+        {
+          "id": "d",
+          "text": "dossier : numéro de référence",
+          "error": false,
+          "feedback": "On retrouve le contenu si l'on en a le droit."
+        }
+      ],
+      "explanation": "Le journal garde la **référence**, et le contenu reste dans son système, avec ses propres droits. Celui qui enquête peut demander l'accès au dossier si c'est nécessaire, et cette demande laisse elle-même une trace.",
+      "trap": "Un journal d'audit ne doit pas devenir la copie la moins protégée de tes données."
+    },
+    {
+      "id": "m07-n09-e03",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "audit",
+        "modifiable"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un journal d'audit que les administrateurs peuvent modifier librement garde toute sa valeur.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "On ne pourrait plus prouver que les lignes n'ont pas été changées.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Oui, car les administrateurs sont par définition dignes de confiance.",
+          "correct": false,
+          "feedback": "Leur compte peut aussi être volé."
+        },
+        {
+          "id": "c",
+          "text": "Oui, si le journal est modifié seulement pour corriger des fautes d'orthographe.",
+          "correct": false,
+          "feedback": "Une modification possible suffit à créer le doute."
+        }
+      ],
+      "explanation": "On envoie une copie vers un espace où l'on peut **ajouter** mais pas effacer, géré par d'autres personnes. C'est utile même sans soupçon : le journal protège aussi l'administrateur honnête, qui peut prouver ce qu'il n'a pas fait.",
+      "trap": "Un journal rangé sur la machine attaquée est souvent l'une des premières choses qu'un pirate efface."
+    },
+    {
+      "id": "m07-n09-e04",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "audit",
+        "enquete"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Que montre ce journal ?",
+      "artifact": {
+        "label": "Journal d'audit, samedi",
+        "text": "02:11 ; compte m.faure ; dossier 101 consulté\n02:11 ; compte m.faure ; dossier 102 consulté\n02:11 ; compte m.faure ; dossier 103 consulté\n… 640 dossiers en 9 minutes\n(m.faure est en congé depuis jeudi)"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Une personne consciencieuse qui rattrape son retard",
+          "correct": false,
+          "feedback": "Plus d'un dossier par seconde, la nuit, en congé ?"
+        },
+        {
+          "id": "b",
+          "text": "Une erreur d'horloge dans le journal",
+          "correct": false,
+          "feedback": "Cela n'expliquerait pas la vitesse."
+        },
+        {
+          "id": "c",
+          "text": "Un compte probablement utilisé par quelqu'un d'autre, ou par un programme",
+          "correct": true,
+          "feedback": "Oui : l'heure, la vitesse et le congé concordent."
+        },
+        {
+          "id": "d",
+          "text": "Une sauvegarde automatique normale",
+          "correct": false,
+          "feedback": "Elle utiliserait son propre compte technique."
+        }
+      ],
+      "explanation": "On **bloque** le compte, on conserve le journal, on vérifie d'où venait la connexion, et l'on évalue la fuite : 640 dossiers. Il existe peut-être une explication innocente ; on la cherchera après avoir bloqué. Une alerte « plus de 50 dossiers en une minute » aurait prévenu dès 02:12.",
+      "trap": "Un journal que personne ne regarde raconte l'attaque après coup : ajoute des alertes."
+    },
+    {
+      "id": "m07-n09-e05",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "audit",
+        "duree"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Combien de temps conserver le journal des actions d'un agent ?",
+      "a": {
+        "label": "Règle A",
+        "text": "Une durée écrite, choisie selon les besoins d'enquête et les obligations, puis suppression automatique."
+      },
+      "b": {
+        "label": "Règle B",
+        "text": "Pour toujours : l'espace de stockage ne coûte presque rien."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B, car on ne sait jamais ce qui pourra servir",
+          "correct": false,
+          "feedback": "Le « au cas où » n'est pas un but."
+        },
+        {
+          "id": "b",
+          "text": "A, car elle équilibre enquête, loi et vie privée",
+          "correct": true,
+          "feedback": "Oui : ni trop court, ni sans fin."
+        },
+        {
+          "id": "c",
+          "text": "B, car supprimer un journal est toujours illégal",
+          "correct": false,
+          "feedback": "Garder trop longtemps peut l'être."
+        },
+        {
+          "id": "d",
+          "text": "A, car une suppression automatique évite d'avoir à protéger le journal",
+          "correct": false,
+          "feedback": "Il doit l'être tant qu'il existe."
+        }
+      ],
+      "explanation": "Trop **court**, on ne peut plus enquêter : beaucoup d'intrusions se découvrent des semaines après. Trop **long**, on accumule des données sur les personnes. Certaines lois fixent un minimum pour certains usages : on se renseigne, on écrit la durée, on l'applique.",
+      "trap": "Une règle de suppression jamais vérifiée est souvent une suppression jamais faite."
+    },
+    {
+      "id": "m07-n09-e06",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "audit",
+        "questions"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque question d'enquête au champ qui y répond.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Qui a demandé l'action ?",
+          "right": "Identité de l'utilisateur"
+        },
+        {
+          "id": "b",
+          "left": "Une personne l'a-t-elle acceptée ?",
+          "right": "Nom du validateur"
+        },
+        {
+          "id": "c",
+          "left": "L'action a-t-elle abouti ?",
+          "right": "Résultat"
+        },
+        {
+          "id": "d",
+          "left": "Quelle version de l'agent a agi ?",
+          "right": "Version du système"
+        }
+      ],
+      "explanation": "Pour un agent, distingue toujours **qui demande** et **qui exécute** : « agent-support, pour l.martin ». Sinon, toutes les actions portent le nom de l'agent, et l'on ne sait plus à la demande de qui il a agi.",
+      "trap": "Ajoute la version : après une mise à jour, elle explique bien des changements de comportement."
+    },
+    {
+      "id": "m07-n09-e07",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "audit",
+        "surveillance"
+      ],
+      "volatile": true,
+      "source": "https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre2",
+      "verifiedAt": "2026-12-22",
+      "scenario": "Un responsable demande à lire toutes les conversations des employés avec l'assistant, « pour voir qui travaille ». Le journal a été annoncé comme servant à la sécurité.",
+      "question": "Que réponds-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "D'accord : le responsable a autorité sur son équipe",
+          "correct": false,
+          "feedback": "Son rôle ne permet pas tous les usages des données."
+        },
+        {
+          "id": "b",
+          "text": "D'accord, si les employés ne sont pas prévenus",
+          "correct": false,
+          "feedback": "Ce serait pire encore."
+        },
+        {
+          "id": "c",
+          "text": "Non : ce but est différent de celui annoncé",
+          "correct": true,
+          "feedback": "Oui : la sécurité ne justifie pas une surveillance générale."
+        },
+        {
+          "id": "d",
+          "text": "Non, car aucun journal ne peut jamais être consulté",
+          "correct": false,
+          "feedback": "Il peut l'être, pour les raisons prévues."
+        }
+      ],
+      "explanation": "Un journal de sécurité a un **but** précis. L'utiliser pour évaluer le travail demande une autre justification, une information des personnes et souvent l'avis des représentants du personnel. Pour connaître l'usage de l'outil, des statistiques d'équipe, sans noms, suffisent.",
+      "trap": "Si les employés se sentent surveillés, ils cesseront d'utiliser l'outil officiel."
+    },
+    {
+      "id": "m07-n09-e08",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "audit",
+        "consultation"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "La consultation du journal d'audit doit elle aussi laisser une trace.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui, car lire un journal en modifie le contenu.",
+          "correct": false,
+          "feedback": "La lecture ne change pas les lignes."
+        },
+        {
+          "id": "b",
+          "text": "Oui : il montre l'activité des personnes, et sa lecture peut être un abus.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Oui, mais seulement si le lecteur n'est pas administrateur.",
+          "correct": false,
+          "feedback": "Son compte aussi peut être volé ou mal utilisé."
+        }
+      ],
+      "explanation": "Un journal d'audit dit qui travaille sur quoi, et quand. Une personne curieuse pourrait surveiller un collègue. On enregistre donc **qui** a consulté le journal, et pour quelle raison.",
+      "trap": "Celui qui surveille doit pouvoir être contrôlé, lui aussi."
+    },
+    {
+      "id": "m07-n09-e09",
+      "type": "estimation",
+      "difficulty": 2,
+      "tags": [
+        "audit",
+        "volume"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un journal reçoit 400 lignes par minute, jour et nuit. Combien de lignes en 30 jours ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 290 000",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 1,7 million",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 17 millions",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 170 millions",
+          "correct": false
+        }
+      ],
+      "explanation": "400 × 60 × 24 = 576 000 par jour, × 30 = **17,3 millions**. Personne ne lira cela. D'où l'importance de champs réguliers, de recherches préparées et de quelques alertes bien choisies. On peut aussi se demander si chaque ligne est utile.",
+      "trap": "Un journal énorme et inexploitable donne un faux sentiment de contrôle."
+    },
+    {
+      "id": "m07-n09-e10",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "audit",
+        "preuve"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un client conteste : « Votre agent a modifié mon contrat sans mon accord. » Le journal indique : « contrat modifié, 16:20, agent-contrats ».",
+      "question": "Quelle information manque le plus pour répondre ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "La marque de l'ordinateur du client",
+          "correct": false,
+          "feedback": "Elle n'explique pas la demande."
+        },
+        {
+          "id": "b",
+          "text": "Le nombre de tokens utilisés pour la modification",
+          "correct": false,
+          "feedback": "Utile pour le coût, pas pour le litige."
+        },
+        {
+          "id": "c",
+          "text": "La liste de tous les autres contrats modifiés ce jour-là",
+          "correct": false,
+          "feedback": "Elle ne concerne pas ce client."
+        },
+        {
+          "id": "d",
+          "text": "Qui l'a demandé, avec quel accord et quel ancien contenu",
+          "correct": true,
+          "feedback": "Oui : sans cela, rien ne peut être prouvé ni annulé."
+        }
+      ],
+      "explanation": "Un bon enregistrement aurait contenu l'**avant** et l'**après** (ou leurs références), l'auteur de la demande et la preuve d'accord, par exemple la confirmation affichée et l'heure du clic. Ici, on cherche l'ancienne version dans une sauvegarde, on fait examiner la contestation par la personne responsable, et on améliore le journal.",
+      "trap": "Pour chaque action importante, demande : « Saurions-nous la prouver et l'annuler dans six mois ? »"
+    },
+    {
+      "id": "m07-n09-e11",
+      "type": "ordre",
+      "difficulty": 3,
+      "tags": [
+        "audit",
+        "mise-en-place"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Remets dans l'ordre la mise en place d'un journal d'audit.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Lister les questions auxquelles il devra répondre"
+        },
+        {
+          "id": "b",
+          "text": "Choisir les champs et la durée de conservation"
+        },
+        {
+          "id": "c",
+          "text": "Protéger le stockage et limiter les accès"
+        },
+        {
+          "id": "d",
+          "text": "Enregistrer quelques actions d'essai"
+        },
+        {
+          "id": "e",
+          "text": "Enquêter sur ces essais, puis ajouter les champs manquants"
+        }
+      ],
+      "explanation": "L'**exercice** final révèle presque toujours un champ manquant. Mieux vaut le découvrir sur un cas inventé que devant un client ou un juge. On refait l'exercice après chaque grand changement du système.",
+      "trap": "Un journal jamais utilisé en exercice est un extincteur jamais vérifié."
+    }
+  ]
+}

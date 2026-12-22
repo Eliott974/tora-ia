@@ -1,0 +1,482 @@
+{
+  "id": "m07-n10",
+  "world": 7,
+  "number": 10,
+  "title": "Cas de crise",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Dans une crise : **contenir**, garder les preuves, évaluer, avertir, corriger, apprendre.",
+      "Contenir : couper un outil, révoquer une clé, passer en lecture seule. Un arrêt partiel suffit souvent.",
+      "**Garder les preuves** : ne pas effacer les journaux ni tout réinstaller trop vite.",
+      "Une personne **dirige**, une autre note les décisions et les heures.",
+      "Communiquer tôt, avec les faits connus et ce que l'on ne sait pas encore.",
+      "**Post-mortem** sans coupable : quelles conditions ont rendu l'erreur possible ?"
+    ],
+    "example": "10:05 agent détourné → 10:09 outil d'envoi coupé → 10:20 journaux copiés → 11:00 personnes prévenues → le lendemain, analyse et nouvelles protections."
+  },
+  "exercises": [
+    {
+      "id": "m07-n10-e01",
+      "type": "ordre",
+      "difficulty": 2,
+      "tags": [
+        "crise",
+        "etapes"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Remets dans l'ordre la réponse à un incident.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Contenir : empêcher que cela continue"
+        },
+        {
+          "id": "b",
+          "text": "Évaluer : qui et quoi sont touchés"
+        },
+        {
+          "id": "c",
+          "text": "Corriger la cause"
+        },
+        {
+          "id": "d",
+          "text": "Rétablir le service progressivement"
+        },
+        {
+          "id": "e",
+          "text": "Tirer les leçons par écrit"
+        }
+      ],
+      "explanation": "On coupe d'abord ce qui **aggrave**, même sans avoir tout compris. La communication accompagne toutes les étapes : responsables dès le début, personnes touchées dès que l'on sait quoi leur dire d'utile, autorités dans les délais prévus.",
+      "trap": "Rétablir avant d'avoir corrigé la cause, c'est programmer le deuxième incident."
+    },
+    {
+      "id": "m07-n10-e02",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "crise",
+        "agent"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un agent envoie depuis dix minutes des documents internes à une adresse inconnue. Il traite aussi les commandes de la journée.",
+      "question": "Quelle est la première action ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Lire tous les journaux pour comprendre l'origine",
+          "correct": false,
+          "feedback": "Les envois continueraient pendant la lecture."
+        },
+        {
+          "id": "b",
+          "text": "Écrire à l'adresse inconnue pour demander la suppression",
+          "correct": false,
+          "feedback": "Peut-être plus tard, et sans illusion."
+        },
+        {
+          "id": "c",
+          "text": "Couper immédiatement l'outil d'envoi de l'agent",
+          "correct": true,
+          "feedback": "Oui : la fuite s'arrête, et les commandes peuvent peut-être continuer."
+        },
+        {
+          "id": "d",
+          "text": "Effacer l'agent et ses journaux, pour repartir proprement",
+          "correct": false,
+          "feedback": "Les preuves disparaîtraient."
+        }
+      ],
+      "explanation": "Un **interrupteur par outil** permet de contenir sans tout arrêter. S'il n'existe pas, on arrête l'agent entier : mieux vaut des commandes en retard que des documents perdus. Ensuite seulement : copie des journaux, liste des documents partis, recherche du texte piégé.",
+      "trap": "Prépare et teste l'interrupteur avant d'en avoir besoin ; en crise, on ne l'invente pas."
+    },
+    {
+      "id": "m07-n10-e03",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "crise",
+        "chronologie"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle décision a le plus aggravé cet incident ?",
+      "artifact": {
+        "label": "Chronologie",
+        "text": "09:00  alerte : consommation × 30\n09:10  l'équipe pense à « un pic normal » et ferme l'alerte\n13:00  deuxième alerte, clé révoquée à 13:05\n14:00  journaux copiés\n16:00  direction prévenue"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Fermer la première alerte sans vérifier",
+          "correct": true,
+          "feedback": "Oui : quatre heures d'abus auraient été évitées."
+        },
+        {
+          "id": "b",
+          "text": "Révoquer la clé à 13:05, au lieu d'attendre l'accord de la direction",
+          "correct": false,
+          "feedback": "C'était la bonne action, un peu tard."
+        },
+        {
+          "id": "c",
+          "text": "Copier les journaux à 14:00",
+          "correct": false,
+          "feedback": "Utile pour l'enquête."
+        },
+        {
+          "id": "d",
+          "text": "Prévenir la direction à 16:00",
+          "correct": false,
+          "feedback": "Un peu tard, mais sans effet sur l'abus."
+        }
+      ],
+      "explanation": "L'erreur est humaine : quand neuf alertes sur dix sont fausses, on s'habitue à les fermer. La réponse n'est pas « faites attention », mais une **règle** : au-delà de × 10, on limite la clé d'abord et l'on vérifie ensuite. Le coût d'une vérification est de cinq minutes.",
+      "trap": "Méfie-toi de la première explication rassurante : c'est celle que l'on a envie de croire."
+    },
+    {
+      "id": "m07-n10-e04",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "crise",
+        "message"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quel message envoyer aux clients touchés par une fuite ?",
+      "a": {
+        "label": "Message A",
+        "text": "« Suite à un incident technique mineur, nous améliorons nos services. Merci de votre confiance. »"
+      },
+      "b": {
+        "label": "Message B",
+        "text": "« Le 12 mai, votre adresse et votre numéro de téléphone ont été exposés pendant 3 h. Votre mot de passe ne l'a pas été. Méfiez-vous des appels qui citent votre commande. Contact : … »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car il évite d'inquiéter inutilement les clients",
+          "correct": false,
+          "feedback": "Il leur cache un risque concret."
+        },
+        {
+          "id": "b",
+          "text": "B, car il dit ce qui est arrivé et comment se protéger",
+          "correct": true,
+          "feedback": "Oui : des faits, des limites, un conseil, un contact."
+        },
+        {
+          "id": "c",
+          "text": "A, car un message détaillé aiderait les pirates",
+          "correct": false,
+          "feedback": "Il ne révèle rien qui les aide."
+        },
+        {
+          "id": "d",
+          "text": "B, car il prouve que l'entreprise n'est pas responsable",
+          "correct": false,
+          "feedback": "Ce n'est ni son contenu, ni son but."
+        }
+      ],
+      "explanation": "Un bon message répond à : **quoi** ? **quand** ? quelles données ? que dois-je faire ? qui contacter ? On n'écrit pas « mineur » : c'est au client de juger. Si tout n'est pas connu, on le dit et l'on annonce la prochaine information.",
+      "trap": "Ce qui détruit la confiance est moins l'incident que la découverte d'un message trompeur."
+    },
+    {
+      "id": "m07-n10-e05",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "crise",
+        "coupable"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Un bon bilan d'incident cherche les conditions qui ont permis l'erreur, plutôt qu'un coupable.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Oui : changer ces conditions évite que quelqu'un d'autre refasse l'erreur.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Oui, car une erreur n'est jamais causée par une action humaine.",
+          "correct": false,
+          "feedback": "Elle l'est souvent, mais le système l'a rendue possible."
+        },
+        {
+          "id": "c",
+          "text": "Oui, et il faut donc cacher l'incident au reste de l'organisation.",
+          "correct": false,
+          "feedback": "Au contraire, on partage les leçons."
+        }
+      ],
+      "explanation": "« Paul s'est trompé » ne mène à aucune amélioration. « Un seul clic suffisait pour supprimer la base, sans confirmation » mène à une **correction**. On garde les noms hors du document. Une faute volontaire relève d'une autre procédure.",
+      "trap": "Si la conclusion est « il faudra faire plus attention », l'analyse n'est pas terminée."
+    },
+    {
+      "id": "m07-n10-e06",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "crise",
+        "reflexes"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelle consigne de cette fiche d'urgence fera perdre des informations essentielles ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Prévenir la personne de permanence",
+          "error": false,
+          "feedback": "Un point de contact clair."
+        },
+        {
+          "id": "b",
+          "text": "Réinstaller tout de suite les machines touchées",
+          "error": true,
+          "feedback": "Les traces de l'attaque seraient effacées."
+        },
+        {
+          "id": "c",
+          "text": "Couper les accès suspects",
+          "error": false,
+          "feedback": "L'incident ne s'étend plus."
+        },
+        {
+          "id": "d",
+          "text": "Noter l'heure de chaque action",
+          "error": false,
+          "feedback": "La chronologie sera utile à tous."
+        }
+      ],
+      "explanation": "Avant de réinstaller, on fait une **copie** de l'état et des journaux, si possible avec l'aide d'un spécialiste. Ces éléments servent à comprendre la faille, à savoir ce qui est parti, et parfois à porter plainte. On isole la machine du réseau au lieu de l'effacer.",
+      "trap": "Vouloir « nettoyer vite » est un réflexe naturel qui profite à l'attaquant."
+    },
+    {
+      "id": "m07-n10-e07",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "crise",
+        "reprise"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "L'agent détourné est corrigé. Comment le remettre en service ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Tout de suite, avec tous ses outils, pour rattraper le retard accumulé",
+          "correct": false,
+          "feedback": "On découvrirait en grand si la correction marche."
+        },
+        {
+          "id": "b",
+          "text": "Jamais : un agent détourné une fois ne peut plus être utilisé",
+          "correct": false,
+          "feedback": "Beaucoup d'outils sont réparables."
+        },
+        {
+          "id": "c",
+          "text": "Par étapes : lecture seule, puis petits volumes, avec surveillance",
+          "correct": true,
+          "feedback": "Oui : la confiance revient avec les preuves."
+        },
+        {
+          "id": "d",
+          "text": "Après avoir changé son nom, pour rassurer les équipes",
+          "correct": false,
+          "feedback": "Le nom ne corrige rien."
+        }
+      ],
+      "explanation": "Avant la première étape, on **rejoue l'attaque** dans un environnement d'essai : elle doit échouer. Puis on observe quelques jours. On profite de la reprise pour se demander si tous les anciens outils étaient vraiment nécessaires.",
+      "trap": "Une pression forte pour « revenir à la normale » est le moment où l'on saute les vérifications."
+    },
+    {
+      "id": "m07-n10-e08",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "crise",
+        "preparation"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Une petite association de six personnes utilise un assistant relié à sa messagerie. Elle n'a ni service informatique, ni budget pour un audit.",
+      "question": "Quelle préparation réaliste apporte le plus ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un plan de crise de quatre-vingts pages, copié d'une banque",
+          "correct": false,
+          "feedback": "Personne ne le lira le jour venu."
+        },
+        {
+          "id": "b",
+          "text": "Une page : qui appeler, comment couper l'accès, où sont les sauvegardes",
+          "correct": true,
+          "feedback": "Oui : court, connu de tous, utilisable sous stress."
+        },
+        {
+          "id": "c",
+          "text": "Rien, car les petites structures n'intéressent pas les attaquants",
+          "correct": false,
+          "feedback": "Beaucoup d'attaques sont automatiques et visent tout le monde."
+        },
+        {
+          "id": "d",
+          "text": "L'interdiction de parler d'un incident en dehors de l'association",
+          "correct": false,
+          "feedback": "Des personnes peuvent avoir besoin d'être prévenues."
+        }
+      ],
+      "explanation": "On ajoute à cette page le contact de l'**hébergeur** et de l'autorité compétente, puis on s'entraîne une fois par an pendant trente minutes : « L'assistant envoie des messages bizarres, que fait-on ? ». On imprime la page : le jour de l'incident, l'accès aux documents est peut-être coupé.",
+      "trap": "Un plan rangé uniquement dans le système en panne est introuvable au bon moment."
+    },
+    {
+      "id": "m07-n10-e09",
+      "type": "relier",
+      "difficulty": 3,
+      "tags": [
+        "crise",
+        "contenir"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque incident au geste qui le contient le plus directement.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Une clé d'API circule sur un forum",
+          "right": "Révoquer la clé"
+        },
+        {
+          "id": "b",
+          "left": "Un agent supprime des fichiers",
+          "right": "Retirer son droit d'écriture"
+        },
+        {
+          "id": "c",
+          "left": "Le RAG cite un document piégé",
+          "right": "Retirer le document de l'index"
+        },
+        {
+          "id": "d",
+          "left": "Un compte employé est utilisé la nuit par un inconnu",
+          "right": "Fermer les sessions et bloquer le compte"
+        }
+      ],
+      "explanation": "Contenir, c'est choisir le geste le plus **petit** qui arrête le dommage. Changer seulement le mot de passe d'un compte peut laisser les sessions déjà ouvertes actives : on les ferme aussi. Ces quatre gestes devraient être possibles en moins de cinq minutes.",
+      "trap": "Chronomètre ces gestes pendant un exercice : la première fois, on cherche toujours le bon bouton."
+    },
+    {
+      "id": "m07-n10-e10",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "crise",
+        "vitesse"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un agent détourné envoie 12 documents par minute. L'équipe réagit au bout de 45 minutes, contre 5 avec une alerte automatique. Combien de documents l'alerte aurait-elle épargnés ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 60",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 220",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 480",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 540",
+          "correct": false
+        }
+      ],
+      "explanation": "45 − 5 = 40 minutes gagnées × 12 = **480 documents**. Avec l'alerte, 60 seraient tout de même partis : une limite de 10 envois par heure en aurait laissé sortir 10 au plus. L'alerte réduit la durée, la limite réduit le débit ; ensemble, elles sont très efficaces.",
+      "trap": "Mesure le temps de détection : il compte souvent plus que le temps de réparation."
+    },
+    {
+      "id": "m07-n10-e11",
+      "type": "trous",
+      "difficulty": 2,
+      "tags": [
+        "crise",
+        "memo"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète la fiche réflexe.",
+      "text": "D'abord {{a}}, puis conserver les {{b}}. Dire ce que l'on {{c}} et ce que l'on ignore. À la fin, changer les {{d}} qui ont permis l'incident.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "contenir",
+            "accuser",
+            "attendre"
+          ],
+          "answer": "contenir"
+        },
+        {
+          "id": "b",
+          "options": [
+            "preuves",
+            "rumeurs",
+            "mots de passe"
+          ],
+          "answer": "preuves"
+        },
+        {
+          "id": "c",
+          "options": [
+            "sait",
+            "suppose",
+            "préfère"
+          ],
+          "answer": "sait"
+        },
+        {
+          "id": "d",
+          "options": [
+            "conditions",
+            "personnes",
+            "dates"
+          ],
+          "answer": "conditions"
+        }
+      ],
+      "explanation": "Sous le stress, on oublie. Une fiche courte, répétée à l'avance, donne un **ordre** et évite les gestes irréversibles. Dire franchement « nous ne savons pas encore » protège mieux ta crédibilité qu'une certitude démentie deux heures plus tard.",
+      "trap": "Fixe l'heure du prochain point d'information : le silence laisse la place aux rumeurs."
+    }
+  ]
+}

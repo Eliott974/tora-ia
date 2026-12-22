@@ -1,0 +1,473 @@
+{
+  "id": "m07-n07",
+  "world": 7,
+  "number": 7,
+  "title": "RGPD",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Ce niveau donne des repères, **pas un conseil juridique** : pour un vrai projet, consulte un spécialiste ou la CNIL.",
+      "**Donnée personnelle** : toute information sur une personne identifiée ou identifiable.",
+      "Un traitement a besoin d'un **but** précis et d'une **base légale** : consentement, contrat, obligation légale, intérêts vitaux, mission d'intérêt public ou intérêt légitime.",
+      "**Minimisation** et **durée limitée** : seulement le nécessaire, seulement le temps nécessaire.",
+      "Les personnes ont des **droits** : accès, rectification, effacement, opposition… Réponse sous un mois en principe.",
+      "Le **responsable** décide du but et des moyens ; le **sous-traitant** agit pour lui, avec un contrat."
+    ],
+    "example": "Un magasin (responsable) utilise un service de chat en ligne (sous-traitant) pour répondre aux clients (but). Il efface les conversations après trois mois (durée)."
+  },
+  "exercises": [
+    {
+      "id": "m07-n07-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "rgpd",
+        "donnee"
+      ],
+      "multiple": false,
+      "volatile": true,
+      "source": "https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre1",
+      "verifiedAt": "2026-12-22",
+      "question": "Laquelle de ces informations est une donnée personnelle ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le prix d'un billet de train affiché en gare",
+          "correct": false,
+          "feedback": "Il ne concerne aucune personne en particulier."
+        },
+        {
+          "id": "b",
+          "text": "La température moyenne à Lyon en juin",
+          "correct": false,
+          "feedback": "Une donnée météo générale."
+        },
+        {
+          "id": "c",
+          "text": "Le nombre total de visiteurs d'un musée en 2025",
+          "correct": false,
+          "feedback": "Un total, sans personne identifiable."
+        },
+        {
+          "id": "d",
+          "text": "Un numéro de client, même sans le nom",
+          "correct": true,
+          "feedback": "Oui : il permet de retrouver la personne."
+        }
+      ],
+      "explanation": "« Identifiable » suffit : le nom n'est pas nécessaire. Un numéro, une adresse e-mail, une photo, une voix ou une position peuvent convenir. Un prompt qui contient « le client 4471 est en retard de paiement » transmet donc une **donnée personnelle**.",
+      "trap": "La question n'est pas « y a-t-il un nom ? », mais « quelqu'un peut-il être retrouvé ? »."
+    },
+    {
+      "id": "m07-n07-e02",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "rgpd",
+        "roles"
+      ],
+      "volatile": true,
+      "source": "https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre4",
+      "verifiedAt": "2026-12-22",
+      "question": "Une clinique utilise un logiciel en ligne pour gérer ses rendez-vous. Relie chaque acteur à son rôle.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "La clinique, qui décide pourquoi et comment",
+          "right": "Responsable du traitement"
+        },
+        {
+          "id": "b",
+          "left": "L'éditeur du logiciel, qui agit pour elle",
+          "right": "Sous-traitant"
+        },
+        {
+          "id": "c",
+          "left": "Le patient qui prend rendez-vous",
+          "right": "Personne concernée"
+        },
+        {
+          "id": "d",
+          "left": "La CNIL",
+          "right": "Autorité de contrôle"
+        }
+      ],
+      "explanation": "Le mot « sous-traitant » a ici un sens **précis** : celui qui traite des données pour le compte d'un autre. Un contrat écrit fixe ses obligations. Si l'éditeur utilise les données pour ses propres besoins, il devient lui-même responsable de cet usage.",
+      "trap": "Le client d'un service d'IA reste souvent responsable : « c'est le fournisseur qui gère » ne suffit pas."
+    },
+    {
+      "id": "m07-n07-e03",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "rgpd",
+        "finalite"
+      ],
+      "volatile": true,
+      "source": "https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre2",
+      "verifiedAt": "2026-12-22",
+      "scenario": "Un club de sport a les adresses e-mail de ses membres pour envoyer les horaires. Il veut maintenant les donner à une IA qui repère ceux qui risquent de partir, pour les relancer.",
+      "question": "Quelle est la bonne première question ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Quel modèle prédit le mieux les départs ?",
+          "correct": false,
+          "feedback": "La question technique vient après."
+        },
+        {
+          "id": "b",
+          "text": "Ce nouveau but est-il permis et annoncé aux membres ?",
+          "correct": true,
+          "feedback": "Oui : les données ont été confiées pour autre chose."
+        },
+        {
+          "id": "c",
+          "text": "Combien d'adresses faut-il au minimum pour que l'analyse marche ?",
+          "correct": false,
+          "feedback": "Utile plus tard, si le projet est acceptable."
+        },
+        {
+          "id": "d",
+          "text": "Les membres vont-ils s'en rendre compte ?",
+          "correct": false,
+          "feedback": "Cacher un usage est justement le problème."
+        }
+      ],
+      "explanation": "Des données collectées pour un but ne sont pas **libres** pour tous les autres. Il faut vérifier la compatibilité du nouveau but, sa base légale, et informer clairement les personnes. On peut aussi chercher une solution plus simple : demander aux membres s'ils sont satisfaits.",
+      "trap": "« Nous avons déjà les données » n'est pas une autorisation."
+    },
+    {
+      "id": "m07-n07-e04",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "rgpd",
+        "consentement"
+      ],
+      "volatile": true,
+      "source": "https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre2",
+      "verifiedAt": "2026-12-22",
+      "statement": "Le consentement est la seule base légale qui permet de traiter des données personnelles.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Le consentement n'est jamais valable, car les gens ne lisent pas les textes.",
+          "correct": false,
+          "feedback": "Il peut l'être, s'il est libre, éclairé et précis."
+        },
+        {
+          "id": "b",
+          "text": "C'est l'une des six, avec par exemple le contrat ou l'obligation légale.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Une seule autre existe : le fait que les données soient déjà publiques.",
+          "correct": false,
+          "feedback": "Être publique ne suffit pas à autoriser tout usage."
+        }
+      ],
+      "explanation": "Pour livrer un colis, on utilise l'adresse au titre du **contrat**. Pour conserver une facture, on suit une **obligation légale**. Demander un consentement inutile est même trompeur : que ferait-on si la personne le retirait ? On choisit la base avant de commencer et on la note.",
+      "trap": "La base légale se choisit pour chaque but, pas une fois pour toute l'entreprise."
+    },
+    {
+      "id": "m07-n07-e05",
+      "type": "erreur",
+      "difficulty": 3,
+      "tags": [
+        "rgpd",
+        "registre"
+      ],
+      "volatile": true,
+      "source": "https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre2",
+      "verifiedAt": "2026-12-22",
+      "question": "Quelle ligne de cette fiche pose le problème le plus net ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "But : répondre aux demandes du service après-vente",
+          "error": false,
+          "feedback": "Un but précis."
+        },
+        {
+          "id": "b",
+          "text": "Données : nom, e-mail, numéro de commande",
+          "error": false,
+          "feedback": "Ce qu'il faut pour répondre."
+        },
+        {
+          "id": "c",
+          "text": "Durée : illimitée, cela pourra servir un jour",
+          "error": true,
+          "feedback": "Une durée doit être limitée au nécessaire."
+        },
+        {
+          "id": "d",
+          "text": "Accès : l'équipe du service après-vente",
+          "error": false,
+          "feedback": "Les personnes concernées par la tâche."
+        }
+      ],
+      "explanation": "« Au cas où » est le contraire d'un **but**. On fixe une durée selon le besoin réel, par exemple quelques mois après la fin de la demande, sauf obligation plus longue, comme pour les factures. Puis on automatise la suppression : une règle que personne n'applique ne protège pas.",
+      "trap": "Ce que l'on ne garde pas ne peut pas fuir."
+    },
+    {
+      "id": "m07-n07-e06",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "rgpd",
+        "demande"
+      ],
+      "volatile": true,
+      "source": "https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre3",
+      "verifiedAt": "2026-12-22",
+      "question": "Que doit faire l'entreprise ?",
+      "artifact": {
+        "label": "Message reçu le 4 mars",
+        "text": "« Bonjour, je souhaite recevoir une copie des données que vous avez sur moi, y compris mes conversations avec votre assistant. Merci. »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Rien : les conversations avec une IA ne comptent pas",
+          "correct": false,
+          "feedback": "Elles contiennent des informations liées à cette personne."
+        },
+        {
+          "id": "b",
+          "text": "Répondre qu'il faut d'abord payer des frais de dossier",
+          "correct": false,
+          "feedback": "L'exercice de ce droit est gratuit, sauf demande manifestement infondée ou excessive."
+        },
+        {
+          "id": "c",
+          "text": "Supprimer aussitôt toutes ses données, y compris ses conversations, pour clore la demande",
+          "correct": false,
+          "feedback": "Ce n'est pas ce qu'elle demande."
+        },
+        {
+          "id": "d",
+          "text": "Vérifier l'identité en cas de doute, puis répondre dans le délai d'un mois",
+          "correct": true,
+          "feedback": "Oui : c'est une demande d'accès."
+        }
+      ],
+      "explanation": "Le délai d'un mois peut être prolongé de deux mois pour une demande complexe, à condition de prévenir la personne pendant le **premier** mois. Cela suppose de savoir où sont les conversations : application, journaux, prestataire. Mieux vaut l'avoir préparé avant.",
+      "trap": "Fais l'essai sur toi-même : combien de temps faut-il pour réunir tes propres données ?"
+    },
+    {
+      "id": "m07-n07-e07",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "rgpd",
+        "decision"
+      ],
+      "volatile": true,
+      "source": "https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre3",
+      "verifiedAt": "2026-12-22",
+      "question": "Une banque utilise un modèle pour les demandes de prêt. Quelle organisation respecte le mieux les personnes ?",
+      "a": {
+        "label": "Organisation A",
+        "text": "Le modèle refuse seul, avec un message automatique sans explication."
+      },
+      "b": {
+        "label": "Organisation B",
+        "text": "Le modèle prépare une analyse ; un conseiller formé examine, décide et peut expliquer."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car une machine ne peut pas être injuste",
+          "correct": false,
+          "feedback": "Elle peut reproduire des injustices présentes dans les données."
+        },
+        {
+          "id": "b",
+          "text": "A, car le client évite ainsi un entretien gênant",
+          "correct": false,
+          "feedback": "Il perd surtout la possibilité de comprendre et de contester."
+        },
+        {
+          "id": "c",
+          "text": "B, car une personne examine vraiment et peut changer la décision",
+          "correct": true,
+          "feedback": "Oui : à condition de ne pas valider sans lire."
+        },
+        {
+          "id": "d",
+          "text": "B, car la présence d'un conseiller supprime toute obligation",
+          "correct": false,
+          "feedback": "Information, minimisation et sécurité restent nécessaires."
+        }
+      ],
+      "explanation": "Le RGPD donne en principe le droit de ne pas subir une décision fondée **exclusivement** sur un traitement automatisé quand elle a des effets importants. Il existe des exceptions, avec des garanties comme l'intervention humaine. Un conseiller qui clique « valider » cent fois par heure n'apporte pas ce contrôle.",
+      "trap": "L'intervention humaine doit pouvoir changer le résultat, sinon elle est décorative."
+    },
+    {
+      "id": "m07-n07-e08",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "rgpd",
+        "violation"
+      ],
+      "volatile": true,
+      "source": "https://www.cnil.fr/fr/services-en-ligne/notifier-une-violation-de-donnees-personnelles",
+      "verifiedAt": "2026-12-22",
+      "scenario": "Lundi à 9 h, une équipe découvre qu'un fichier de 2 000 clients, avec adresses et soldes, était accessible en ligne. Certains proposent d'attendre la fin de l'enquête, dans trois semaines, pour en parler.",
+      "question": "Quelle règle doivent-ils connaître ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Notifier l'autorité, si possible sous 72 heures, sauf en l'absence de risque",
+          "correct": true,
+          "feedback": "Oui : on complète ensuite, pas besoin de tout savoir."
+        },
+        {
+          "id": "b",
+          "text": "Rien à déclarer si le fichier a été retiré le jour même",
+          "correct": false,
+          "feedback": "Il a pu être copié avant."
+        },
+        {
+          "id": "c",
+          "text": "Attendre qu'un client porte plainte avant de faire quoi que ce soit, pour éviter d'inquiéter tout le monde",
+          "correct": false,
+          "feedback": "Le délai part de la découverte, pas de la plainte."
+        },
+        {
+          "id": "d",
+          "text": "Prévenir seulement le fournisseur d'hébergement",
+          "correct": false,
+          "feedback": "Il ne remplace pas l'autorité de contrôle."
+        }
+      ],
+      "explanation": "Le délai court à partir du moment où l'on a **connaissance** de la violation. Si le risque est élevé pour les personnes, on les prévient aussi. Et toute violation est inscrite dans un registre interne, même celle qui n'est pas notifiée. On peut envoyer une première déclaration puis la compléter.",
+      "trap": "72 heures passent vite : prépare à l'avance qui décide et qui écrit."
+    },
+    {
+      "id": "m07-n07-e09",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "rgpd",
+        "pseudo"
+      ],
+      "volatile": true,
+      "source": "https://www.cnil.fr/fr/technologies/lanonymisation-de-donnees-personnelles",
+      "verifiedAt": "2026-12-22",
+      "statement": "Des données pseudonymisées ne sont plus soumises au RGPD.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Elles le sont, mais seulement si le fichier contient plus de 1 000 personnes.",
+          "correct": false,
+          "feedback": "Le nombre de personnes ne change pas leur nature."
+        },
+        {
+          "id": "b",
+          "text": "Elles ne le sont plus dès que la table de correspondance est chiffrée.",
+          "correct": false,
+          "feedback": "La table existe encore, et la personne peut être retrouvée."
+        },
+        {
+          "id": "c",
+          "text": "Pas en général : l'organisme qui garde la table peut retrouver la personne.",
+          "correct": true
+        }
+      ],
+      "explanation": "Remplacer « Claire Morel » par « P-118 » est **réversible** pour celui qui a la table. C'est une bonne mesure de sécurité, encouragée, mais ce n'est pas de l'anonymisation, qui doit être irréversible. Pour un destinataire qui n'a aucun moyen raisonnable de refaire le lien, la réponse peut être différente : cela se juge au cas par cas, avec un spécialiste.",
+      "trap": "Demande : « Qui peut refaire le lien, et avec quels moyens ? »"
+    },
+    {
+      "id": "m07-n07-e10",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "rgpd",
+        "aipd"
+      ],
+      "volatile": true,
+      "source": "https://www.cnil.fr/fr/ce-quil-faut-savoir-sur-lanalyse-dimpact-relative-la-protection-des-donnees-aipd",
+      "verifiedAt": "2026-12-22",
+      "scenario": "Une ville veut analyser par IA les dossiers d'aide sociale de 30 000 familles, avec des informations de santé, pour repérer celles à contacter en priorité.",
+      "question": "Quelle étape est nécessaire avant de commencer ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un essai rapide sur les vrais dossiers, pour voir si cela marche",
+          "correct": false,
+          "feedback": "Les risques doivent être étudiés avant."
+        },
+        {
+          "id": "b",
+          "text": "Une simple mention en bas du site de la ville",
+          "correct": false,
+          "feedback": "L'information est nécessaire, mais très insuffisante."
+        },
+        {
+          "id": "c",
+          "text": "Une analyse d'impact sur la protection des données (AIPD)",
+          "correct": true,
+          "feedback": "Oui : données sensibles, grande échelle, personnes vulnérables."
+        },
+        {
+          "id": "d",
+          "text": "Aucune, puisque le but est d'aider les familles",
+          "correct": false,
+          "feedback": "Une bonne intention n'efface pas les risques."
+        }
+      ],
+      "explanation": "L'AIPD est obligatoire quand le risque est susceptible d'être **élevé**. La CNIL publie une liste et retient aussi neuf critères : à partir de deux, l'analyse est en principe nécessaire. Ici, plusieurs sont réunis. On y décrit le but, la nécessité, les risques et les mesures prévues.",
+      "trap": "Une AIPD faite après la mise en service arrive trop tard pour changer le projet."
+    },
+    {
+      "id": "m07-n07-e11",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "rgpd",
+        "transfert"
+      ],
+      "multiple": false,
+      "volatile": true,
+      "source": "https://www.cnil.fr/fr/reglement-europeen-protection-donnees/chapitre5",
+      "verifiedAt": "2026-12-22",
+      "question": "Un service d'IA traite les données dans un pays situé hors de l'Union européenne. Que faut-il vérifier ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Que les utilisateurs ont accepté les conditions générales du service",
+          "correct": false,
+          "feedback": "Une acceptation générale ne remplace pas les garanties prévues."
+        },
+        {
+          "id": "b",
+          "text": "Que la connexion au service est chiffrée, ce qui suffit pour tout pays",
+          "correct": false,
+          "feedback": "Utile, mais le chiffrement du trajet n'encadre pas le transfert."
+        },
+        {
+          "id": "c",
+          "text": "Rien, si le service est connu dans le monde entier",
+          "correct": false,
+          "feedback": "La notoriété n'est pas une garantie juridique."
+        },
+        {
+          "id": "d",
+          "text": "Qu'une décision d'adéquation ou des garanties encadrent le transfert",
+          "correct": true,
+          "feedback": "Oui : par exemple des clauses types."
+        }
+      ],
+      "explanation": "La Commission européenne reconnaît que certains pays offrent une protection **adéquate**. Sinon, il faut des garanties, comme des clauses contractuelles types. Cette liste évolue : on la vérifie au moment du projet. Certains services permettent aussi de choisir une région de traitement en Europe.",
+      "trap": "Demande où les données sont stockées, mais aussi d'où elles peuvent être consultées."
+    }
+  ]
+}
