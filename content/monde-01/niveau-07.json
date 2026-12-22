@@ -1,0 +1,474 @@
+{
+  "id": "m01-n07",
+  "world": 1,
+  "number": 7,
+  "title": "Hallucinations et limites",
+  "boss": false,
+  "card": {
+    "lines": [
+      "Une **hallucination** est une affirmation fausse ou inventée, présentée avec le même aplomb qu'une vraie.",
+      "Cause de fond : le modèle est entraîné à produire une suite **plausible**, pas à vérifier ce qu'il écrit.",
+      "Situations à risque : fait récent, information privée, détail rare (référence, chiffre, citation), question qui contient une erreur.",
+      "Parades : fournir les sources, autoriser « je ne sais pas », exiger des citations, puis **vérifier** ces citations.",
+      "Baisser la temperature réduit les variations, mais ne crée aucune connaissance manquante.",
+      "Autres faiblesses : calcul exact, comptage, longues chaînes de déductions. Un outil (calculatrice, code, recherche) aide souvent mieux qu'une consigne.",
+      "Le ton assuré d'une réponse n'indique pas sa fiabilité."
+    ],
+    "example": "« Quel article du règlement traite du télétravail ? » Sans le règlement, le modèle peut répondre « l'article 14 », parce que c'est une réponse de forme crédible. Avec le règlement fourni, il peut citer le bon passage, et tu peux le contrôler."
+  },
+  "exercises": [
+    {
+      "id": "m01-n07-e01",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "hallucinations"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Pourquoi un LLM peut-il inventer une référence d'article scientifique ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Il la recopie d'une base de données interne qui contient des références erronées",
+          "correct": false,
+          "feedback": "Il ne consulte aucune base : il reconstruit une suite de tokens."
+        },
+        {
+          "id": "b",
+          "text": "Il produit une suite de forme crédible, sans vérifier qu'elle existe",
+          "correct": true,
+          "feedback": "Oui : auteurs, titre et année plausibles s'enchaînent naturellement."
+        },
+        {
+          "id": "c",
+          "text": "Il cherche volontairement à tromper pour paraître compétent",
+          "correct": false,
+          "feedback": "Pas besoin d'une intention : le mécanisme de prédiction suffit à l'expliquer."
+        },
+        {
+          "id": "d",
+          "text": "Sa temperature est trop basse pour retrouver la bonne référence",
+          "correct": false,
+          "feedback": "La temperature ne donne pas accès à une information absente."
+        }
+      ],
+      "explanation": "Une référence a une forme très régulière : noms, année, titre, revue. Le modèle maîtrise cette **forme**, même quand le contenu exact n'a pas été retenu. Il la complète donc comme n'importe quel texte. Plus l'information est rare dans ses données, plus le risque est élevé.",
+      "trap": "Une réponse bien mise en forme, avec chiffres et références, paraît plus sérieuse, mais elle n'est pas plus vérifiée."
+    },
+    {
+      "id": "m01-n07-e02",
+      "type": "vrai-faux",
+      "difficulty": 2,
+      "tags": [
+        "hallucinations",
+        "prompt"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Écrire « N'invente rien » dans le prompt suffit à empêcher les hallucinations.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Le modèle ignore toujours les phrases négatives.",
+          "correct": false,
+          "feedback": "Il en tient souvent compte ; le problème est qu'il ne sait pas toujours qu'il invente."
+        },
+        {
+          "id": "b",
+          "text": "Il faut l'écrire en majuscules et la répéter à la fin du prompt pour que la consigne soit respectée.",
+          "correct": false,
+          "feedback": "Les majuscules ne lui donnent ni source ni moyen de vérifier."
+        },
+        {
+          "id": "c",
+          "text": "Le modèle ne sait pas toujours distinguer ce qu'il sait de ce qu'il complète.",
+          "correct": true
+        }
+      ],
+      "explanation": "La consigne peut aider un peu, mais elle ne fournit ni information ni contrôle. Une formulation plus utile décrit une **conduite** : « Réponds uniquement à partir des documents ci-dessous. Si la réponse n'y est pas, dis-le. » Il faut encore fournir ces documents et vérifier les réponses importantes.",
+      "trap": "Interdire l'erreur ne l'évite pas : donne une source, une porte de sortie et un contrôle."
+    },
+    {
+      "id": "m01-n07-e03",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "hallucinations",
+        "sources"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un juriste demande à l'assistant trois décisions de justice sur un sujet précis. Il obtient trois références complètes, avec dates et numéros. Il doit envoyer sa note dans l'heure.",
+      "question": "Que lui conseilles-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Demander au modèle « Es-tu sûr de ces références ? », puis ne garder que celles qu'il confirme sans hésiter",
+          "correct": false,
+          "feedback": "Le modèle peut confirmer une invention avec le même aplomb."
+        },
+        {
+          "id": "b",
+          "text": "Les garder, car trois numéros aussi précis ne s'inventent pas",
+          "correct": false,
+          "feedback": "C'est justement le type de détail qu'un modèle invente facilement."
+        },
+        {
+          "id": "c",
+          "text": "Rechercher chaque décision dans une base officielle et retirer celles qui sont introuvables",
+          "correct": true,
+          "feedback": "Oui : seule une source extérieure peut établir qu'elles existent et disent bien cela."
+        },
+        {
+          "id": "d",
+          "text": "Relancer la question à temperature 0 et garder les références qui reviennent",
+          "correct": false,
+          "feedback": "Une erreur peut être parfaitement stable : la répétition ne prouve rien."
+        }
+      ],
+      "explanation": "Le contrôle doit venir de **l'extérieur** du modèle. Existence de la décision, numéro, date, mais aussi contenu : une décision réelle peut être citée pour ce qu'elle ne dit pas. Pour un usage régulier, on relie l'assistant à la base officielle au lieu de compter sur ses connaissances.",
+      "trap": "Demander « es-tu sûr ? » teste la complaisance du modèle, pas la vérité."
+    },
+    {
+      "id": "m01-n07-e04",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "hallucinations",
+        "rag"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Le modèle avait accès au document. Qu'est-ce qui explique le mieux cette réponse ?",
+      "artifact": {
+        "label": "Document et réponse",
+        "text": "Document : « Les frais de repas sont remboursés sur justificatif. »\n\nQuestion : Quel est le plafond de remboursement d'un repas ?\nRéponse  : « Le plafond est de 25 € par repas. »"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Le document dépasse la fenêtre de contexte",
+          "correct": false,
+          "feedback": "Il tient en une phrase."
+        },
+        {
+          "id": "b",
+          "text": "La question est mal comprise : le modèle répond sur un autre sujet que le plafond des repas",
+          "correct": false,
+          "feedback": "La réponse traite bien du plafond d'un repas : elle est hors source, pas hors sujet."
+        },
+        {
+          "id": "c",
+          "text": "Le modèle a mal lu le chiffre écrit dans le document",
+          "correct": false,
+          "feedback": "Il n'y a aucun chiffre dans le document."
+        },
+        {
+          "id": "d",
+          "text": "Le plafond est absent du document, et le modèle a comblé le vide avec un montant plausible",
+          "correct": true,
+          "feedback": "Oui : la question suppose qu'un plafond existe, et rien n'autorisait à dire « non précisé »."
+        }
+      ],
+      "explanation": "Fournir une source réduit le risque, sans l'annuler. Ici, la question **présuppose** un plafond, et le modèle répond dans ce cadre. On corrige avec une consigne du type « Si l'information n'est pas dans le document, réponds : non précisé », et en demandant l'extrait exact qui justifie chaque réponse.",
+      "trap": "Une question peut contenir une fausse supposition : vérifie que la source répond réellement à ce qui est demandé."
+    },
+    {
+      "id": "m01-n07-e05",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "hallucinations",
+        "parades"
+      ],
+      "multiple": true,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelles mesures réduisent réellement le risque d'affirmations inventées sur un sujet interne ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Fournir les documents de référence avec la question",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Demander l'extrait exact qui appuie chaque affirmation",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Autoriser explicitement la réponse « je ne trouve pas »",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "Demander une réponse plus longue et plus détaillée",
+          "correct": false,
+          "feedback": "Plus de détails, c'est souvent plus d'occasions d'inventer."
+        },
+        {
+          "id": "e",
+          "text": "Dire au modèle qu'il est un expert infaillible",
+          "correct": false,
+          "feedback": "Le rôle change le ton et l'angle, pas les connaissances disponibles."
+        }
+      ],
+      "explanation": "Les trois bonnes mesures se complètent : la **source** apporte l'information, la **citation** rend la réponse contrôlable, et la **porte de sortie** évite de forcer une réponse. Aucune n'est parfaite : un extrait peut aussi être inventé ou mal interprété. Une vérification automatique (l'extrait figure-t-il vraiment dans le document ?) est facile à ajouter.",
+      "trap": "Une citation n'a de valeur que si quelqu'un, ou un programme, contrôle qu'elle existe."
+    },
+    {
+      "id": "m01-n07-e06",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "calibration"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Quand un LLM écrit « j'en suis certain à 95 % », on peut considérer qu'il a raison environ 95 fois sur 100.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Ce chiffre est du texte généré : rien ne garantit qu'il corresponde à une fréquence réelle.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Le modèle affiche toujours un chiffre plus bas que sa vraie certitude.",
+          "correct": false,
+          "feedback": "L'écart peut aller dans les deux sens, et l'excès de confiance est fréquent."
+        },
+        {
+          "id": "c",
+          "text": "Un LLM ne manipule que des mots : il est incapable de produire un pourcentage, même approximatif.",
+          "correct": false,
+          "feedback": "Il en produit sans difficulté ; la question est de savoir s'il est fiable."
+        }
+      ],
+      "explanation": "Un système est **calibré** quand ses niveaux de confiance correspondent à ses taux de réussite réels. Une confiance déclarée peut contenir un signal utile, mais il faut le mesurer sur tes propres cas : prends cent réponses annoncées à 95 % et compte les bonnes. Sans cette mesure, le chiffre est décoratif.",
+      "trap": "Un pourcentage donne une impression de rigueur : demande toujours d'où il vient."
+    },
+    {
+      "id": "m01-n07-e07",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "calcul",
+        "outils"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un assistant doit donner le total exact de 340 lignes de dépenses. Quelle solution choisir ?",
+      "a": {
+        "label": "Solution A",
+        "text": "Coller les 340 lignes et demander : « Additionne très soigneusement, étape par étape. »"
+      },
+      "b": {
+        "label": "Solution B",
+        "text": "Laisser le modèle lancer un petit programme qui fait la somme, puis commenter le résultat."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "A, car le raisonnement étape par étape rend le calcul exact",
+          "correct": false,
+          "feedback": "Il améliore souvent le résultat, mais 340 additions laissent beaucoup d'occasions de se tromper."
+        },
+        {
+          "id": "b",
+          "text": "A, car le modèle voit toutes les lignes, contrairement au programme",
+          "correct": false,
+          "feedback": "Le programme lit lui aussi toutes les lignes, sans en sauter."
+        },
+        {
+          "id": "c",
+          "text": "B, car le calcul est confié à un outil exact, et le modèle garde l'interprétation",
+          "correct": true,
+          "feedback": "Oui : chacun fait ce qu'il fait le mieux."
+        },
+        {
+          "id": "d",
+          "text": "Aucune, car un LLM ne doit jamais intervenir dans un travail comptable",
+          "correct": false,
+          "feedback": "Il peut aider à classer, expliquer ou repérer des anomalies, avec un contrôle adapté."
+        }
+      ],
+      "explanation": "Un LLM prédit des tokens : il peut imiter une addition, mais pas la garantir. Un programme, lui, donne un total exact et reproductible, à condition que les données et la formule soient bonnes. On vérifie donc que le nombre de lignes lues est bien 340 et que la bonne colonne est additionnée.",
+      "trap": "Outil exact ne veut pas dire résultat exact : une mauvaise colonne donne une somme parfaitement calculée et fausse."
+    },
+    {
+      "id": "m01-n07-e08",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "fiabilite"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un assistant se trompe dans 2 % des réponses. Il traite 5 000 questions par mois, sans relecture. Combien de réponses fausses partent chaque mois, environ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 10",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 100",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "≈ 250",
+          "correct": false
+        },
+        {
+          "id": "d",
+          "text": "≈ 1 000",
+          "correct": false
+        }
+      ],
+      "explanation": "5 000 × 0,02 = **100 réponses fausses** par mois, soit plusieurs par jour ouvré. « 98 % de réussite » semble excellent, mais la bonne question est : que coûte une erreur ? Pour une suggestion de titre, c'est acceptable. Pour un dosage ou un montant dû, il faut un contrôle ou une limite au périmètre.",
+      "trap": "Traduis toujours un pourcentage d'erreur en nombre de cas réels, puis en conséquences."
+    },
+    {
+      "id": "m01-n07-e09",
+      "type": "erreur",
+      "difficulty": 4,
+      "tags": [
+        "prompt",
+        "hallucinations"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Ce prompt alimente un assistant qui répond sur les contrats d'assurance. Quelle ligne pousse le plus à inventer ?",
+      "artifactKind": "prompt",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Tu réponds aux questions sur le contrat fourni ci-dessous.",
+          "error": false
+        },
+        {
+          "id": "b",
+          "text": "Cite le numéro de l'article qui justifie ta réponse.",
+          "error": false,
+          "feedback": "Bonne pratique : la réponse devient contrôlable."
+        },
+        {
+          "id": "c",
+          "text": "Emploie un français simple.",
+          "error": false,
+          "feedback": "Consigne de style, sans effet sur l'exactitude."
+        },
+        {
+          "id": "d",
+          "text": "Donne toujours une réponse précise, même si le contrat ne traite pas le sujet.",
+          "error": true,
+          "feedback": "Elle interdit de dire que l'information manque : le modèle doit donc combler."
+        },
+        {
+          "id": "e",
+          "text": "Contrat : [texte du contrat]",
+          "error": false,
+          "feedback": "Fournir la source est indispensable."
+        }
+      ],
+      "explanation": "La ligne fautive supprime la **porte de sortie**. Face à une question que le contrat ne traite pas, le modèle doit quand même être « précis » : il produira un article ou un montant vraisemblable. Il vaut mieux écrire : « Si le contrat ne traite pas le sujet, dis-le et propose de contacter un conseiller. »",
+      "trap": "Exiger une réponse à tout prix, c'est commander des inventions. Relis tes prompts en cherchant ce type de phrase."
+    },
+    {
+      "id": "m01-n07-e10",
+      "type": "relier",
+      "difficulty": 3,
+      "tags": [
+        "limites",
+        "parades"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque faiblesse à la parade la plus adaptée.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Actualité récente",
+          "right": "Outil de recherche"
+        },
+        {
+          "id": "b",
+          "left": "Procédure interne à l'entreprise",
+          "right": "Document fourni dans le contexte"
+        },
+        {
+          "id": "c",
+          "left": "Total de 200 montants",
+          "right": "Exécution de code"
+        },
+        {
+          "id": "d",
+          "left": "Décision aux lourdes conséquences",
+          "right": "Validation par une personne compétente"
+        }
+      ],
+      "explanation": "Une même consigne ne règle pas toutes les limites. L'**actualité** et le **savoir privé** manquent d'information : on l'apporte. Le **calcul** demande un mécanisme exact : on l'outille. Et quand l'enjeu est élevé, le jugement reste **humain**, avec le temps et les éléments nécessaires pour contester la proposition.",
+      "trap": "Valider en un clic sans rien relire n'est pas un contrôle humain : il faut du temps et des preuves à examiner."
+    },
+    {
+      "id": "m01-n07-e11",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "hallucinations",
+        "conception"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Ton assistant interne répond bien, mais 1 réponse sur 20 contient une règle inexistante. Les documents sont fournis et la consigne « dis si tu ne sais pas » est en place. La direction demande une amélioration cette semaine.",
+      "question": "Quelle action a le plus de chances d'aider durablement ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Ajouter « C'est très important, ne te trompe pas » à la fin du prompt",
+          "correct": false,
+          "feedback": "L'effet est incertain, et tu ne saurais toujours pas d'où viennent les erreurs."
+        },
+        {
+          "id": "b",
+          "text": "Remplacer tout de suite le modèle par le plus grand disponible",
+          "correct": false,
+          "feedback": "Cela peut aider, mais au hasard : si le bon document n'est pas fourni, l'erreur restera."
+        },
+        {
+          "id": "c",
+          "text": "Afficher un message « L'IA peut se tromper »",
+          "correct": false,
+          "feedback": "Il informe l'utilisateur, ce qui est utile, mais ne réduit pas le nombre d'erreurs."
+        },
+        {
+          "id": "d",
+          "text": "Examiner les réponses fausses et vérifier si le bon passage était fourni et cité",
+          "correct": true,
+          "feedback": "Oui : on distingue passage absent, passage mal lu et invention, et chaque cause a son remède."
+        }
+      ],
+      "explanation": "Avant de corriger, il faut **classer les erreurs**. Si le bon passage n'était pas fourni, le problème est dans la recherche. S'il l'était, il est dans l'instruction ou le modèle. S'il n'existe pas, c'est la consigne « dis si tu ne sais pas » qui n'est pas suivie. Ce tri sur vingt ou trente cas prend quelques heures et évite des semaines de réglages à l'aveugle.",
+      "trap": "« Le modèle hallucine » est un constat, pas un diagnostic : cherche à quelle étape l'erreur est née."
+    }
+  ]
+}

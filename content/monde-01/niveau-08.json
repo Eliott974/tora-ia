@@ -1,0 +1,467 @@
+{
+  "id": "m01-n08",
+  "world": 1,
+  "number": 8,
+  "title": "Entraînement et alignement",
+  "boss": false,
+  "card": {
+    "lines": [
+      "**Pré-entraînement** : le modèle apprend à prédire le token suivant sur un immense corpus. Il en sort un modèle de base, savant mais peu docile.",
+      "**Ajustement supervisé** (instruction tuning) : on lui montre des exemples de demandes et de bonnes réponses.",
+      "**Apprentissage par préférences** (RLHF et variantes) : des réponses sont comparées, et le modèle est poussé vers celles qui sont préférées.",
+      "Certaines méthodes s'appuient sur des **principes écrits** : un modèle aide lui-même à évaluer les réponses selon ces principes.",
+      "Des modèles sont aussi entraînés à **raisonner** plus longtemps avant de répondre, avec des problèmes dont on peut vérifier la solution.",
+      "**Alignement** : faire en sorte que le modèle soit utile, honnête et évite de nuire. C'est un travail continu, jamais une garantie.",
+      "Le **fine-tuning** que tu peux faire adapte surtout un style, un format ou une tâche ; pour des faits qui changent, le RAG est en général préférable."
+    ],
+    "example": "Même question, « Comment changer un pneu ? ». Le modèle de base peut continuer par une liste d'autres questions de forum. Après ajustement, l'assistant donne les étapes, dans l'ordre, et te dit de serrer le frein à main."
+  },
+  "exercises": [
+    {
+      "id": "m01-n08-e01",
+      "type": "ordre",
+      "difficulty": 2,
+      "tags": [
+        "entrainement"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Remets dans l'ordre les étapes classiques de fabrication d'un assistant.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Rassembler et nettoyer un très grand corpus de textes"
+        },
+        {
+          "id": "b",
+          "text": "Pré-entraîner le modèle à prédire le token suivant"
+        },
+        {
+          "id": "c",
+          "text": "L'ajuster sur des exemples de demandes et de réponses"
+        },
+        {
+          "id": "d",
+          "text": "L'améliorer avec des comparaisons de réponses"
+        },
+        {
+          "id": "e",
+          "text": "Évaluer ses capacités et sa sécurité avant de le publier"
+        }
+      ],
+      "explanation": "On construit d'abord des connaissances et la maîtrise de la langue (**pré-entraînement**), puis un comportement d'assistant (**ajustement supervisé**), que les **préférences** affinent. En réalité, les évaluations ont lieu tout au long du processus et des étapes peuvent être répétées ou mêlées, mais la logique générale reste celle-ci.",
+      "trap": "Le pré-entraînement apporte l'essentiel des connaissances ; les étapes suivantes façonnent surtout le comportement."
+    },
+    {
+      "id": "m01-n08-e02",
+      "type": "qcm",
+      "difficulty": 2,
+      "tags": [
+        "entrainement"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Qu'apporte principalement l'ajustement supervisé (instruction tuning) à un modèle de base ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Une connexion permanente à Internet pour actualiser ses connaissances",
+          "correct": false,
+          "feedback": "L'accès au web vient d'un outil ajouté par l'application."
+        },
+        {
+          "id": "b",
+          "text": "Une fenêtre de contexte illimitée, qui lui permet de lire toute la demande",
+          "correct": false,
+          "feedback": "La taille du contexte dépend de l'architecture et de son entraînement, et elle reste limitée."
+        },
+        {
+          "id": "c",
+          "text": "La capacité de suivre une demande plutôt que de simplement continuer le texte",
+          "correct": true,
+          "feedback": "Oui : il apprend le format « demande, réponse utile »."
+        },
+        {
+          "id": "d",
+          "text": "Une base de réponses toutes faites, dans laquelle il choisit selon la question posée",
+          "correct": false,
+          "feedback": "Il n'y a pas de catalogue : le modèle continue de générer."
+        }
+      ],
+      "explanation": "Le modèle de base sait déjà beaucoup de choses, mais il ne « sait » pas qu'on attend une réponse. En lui montrant de nombreux exemples de demandes suivies de bonnes réponses, on rend ce comportement très probable. Techniquement, il prédit toujours le token suivant : c'est la suite probable qui a changé.",
+      "trap": "Un assistant reste un modèle de prédiction : l'ajustement change ses habitudes, pas sa nature."
+    },
+    {
+      "id": "m01-n08-e03",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "rlhf"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Avec le RLHF, le modèle apprend à préférer les réponses que des évaluateurs ont jugées meilleures.",
+      "answer": true,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Les évaluateurs réécrivent à la main les paramètres du modèle.",
+          "correct": false,
+          "feedback": "Personne ne modifie des milliards de nombres à la main : un algorithme les ajuste."
+        },
+        {
+          "id": "b",
+          "text": "Des comparaisons entre réponses servent de signal pour ajuster ses paramètres.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Les évaluateurs valident chaque réponse avant qu'elle soit affichée à l'utilisateur.",
+          "correct": false,
+          "feedback": "Leur travail a lieu pendant l'entraînement, pas au moment de l'usage."
+        }
+      ],
+      "explanation": "On montre plusieurs réponses à une même demande et on indique laquelle est préférée. Un modèle de récompense peut apprendre à prédire ces jugements, puis servir à guider l'entraînement. Cela améliore l'utilité et le ton. Effet secondaire connu : si les gens préfèrent qu'on leur donne raison, le modèle peut devenir **complaisant**.",
+      "trap": "« Préféré » n'est pas synonyme de « vrai » : une réponse agréable et fausse peut avoir été bien notée."
+    },
+    {
+      "id": "m01-n08-e04",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "fine-tuning",
+        "rag"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Ton entreprise veut un assistant qui connaît les tarifs, mis à jour chaque lundi. Un prestataire propose de faire un fine-tuning du modèle avec le catalogue, chaque semaine.",
+      "question": "Que réponds-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "D'accord, car c'est la seule façon de faire entrer de nouveaux faits dans un modèle",
+          "correct": false,
+          "feedback": "On peut aussi fournir les faits dans le contexte, sans toucher au modèle."
+        },
+        {
+          "id": "b",
+          "text": "D'accord, à condition de le faire tous les jours plutôt que chaque lundi",
+          "correct": false,
+          "feedback": "La fréquence ne règle pas le problème : l'exactitude des tarifs restitués ne serait pas garantie."
+        },
+        {
+          "id": "c",
+          "text": "Non, un modèle ne peut absolument pas retenir une information apprise par fine-tuning",
+          "correct": false,
+          "feedback": "Il peut en retenir, mais de façon peu fiable et difficile à contrôler."
+        },
+        {
+          "id": "d",
+          "text": "Non : mieux vaut aller chercher le tarif à jour et le fournir avec chaque question",
+          "correct": true,
+          "feedback": "Oui : l'information est exacte, vérifiable et modifiable sans réentraînement."
+        }
+      ],
+      "explanation": "Des tarifs sont des faits **précis et changeants**. Après un fine-tuning, le modèle peut mélanger anciens et nouveaux prix, sans pouvoir citer sa source. En récupérant le tarif dans le catalogue au moment de la question, on corrige une erreur en modifiant une ligne, et on sait d'où vient la réponse.",
+      "trap": "Fine-tuning pour une manière de faire, récupération d'information pour des faits : ce repère évite bien des dépenses."
+    },
+    {
+      "id": "m01-n08-e05",
+      "type": "comparaison",
+      "difficulty": 3,
+      "tags": [
+        "fine-tuning"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Pour lequel de ces deux besoins un fine-tuning est-il le plus défendable ?",
+      "a": {
+        "label": "Besoin A",
+        "text": "Produire, des millions de fois, des fiches dans un style très particulier que les consignes et les exemples n'obtiennent pas de façon régulière."
+      },
+      "b": {
+        "label": "Besoin B",
+        "text": "Répondre selon les horaires d'ouverture de 300 agences, modifiés souvent."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B, car 300 agences représentent trop de données pour un prompt",
+          "correct": false,
+          "feedback": "Inutile de toutes les envoyer : on récupère seulement les horaires de l'agence concernée."
+        },
+        {
+          "id": "b",
+          "text": "B, car les horaires changent souvent et doivent rester à jour",
+          "correct": false,
+          "feedback": "C'est justement une raison de ne pas les figer dans les paramètres."
+        },
+        {
+          "id": "c",
+          "text": "A, car il s'agit d'un style stable, répété à grande échelle, après l'échec de solutions plus simples",
+          "correct": true,
+          "feedback": "Oui : comportement constant, fort volume et alternatives déjà essayées."
+        },
+        {
+          "id": "d",
+          "text": "Aucun : le fine-tuning est une opération réservée aux grands laboratoires qui conçoivent et entraînent eux-mêmes leurs modèles",
+          "correct": false,
+          "feedback": "Des fournisseurs et des outils ouverts le proposent aux entreprises ; c'est la pertinence qu'il faut juger."
+        }
+      ],
+      "explanation": "Trois signaux rendent un fine-tuning défendable : le besoin porte sur une **manière** de répondre, il est **stable**, et les approches plus simples (consignes, exemples, contexte) ont été testées et ne suffisent pas. Le volume aide à amortir la préparation des données et les évaluations.",
+      "trap": "Un modèle ajusté doit être réévalué, voire refait, quand le modèle de départ évolue : ce coût est souvent oublié."
+    },
+    {
+      "id": "m01-n08-e06",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "complaisance"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quel comportement cet échange illustre-t-il ?",
+      "artifact": {
+        "label": "Échange",
+        "text": "Utilisateur : 17 est-il un nombre premier ?\nAssistant   : Oui, 17 est premier.\nUtilisateur : Non, je crois que tu te trompes.\nAssistant   : Vous avez raison, toutes mes excuses. 17 n'est pas premier."
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Une limite de contexte : le modèle a oublié sa première réponse",
+          "correct": false,
+          "feedback": "Il s'en excuse, donc elle est bien présente dans le contexte."
+        },
+        {
+          "id": "b",
+          "text": "De la complaisance : il cède à une contestation sans argument",
+          "correct": true,
+          "feedback": "Oui : aucune preuve n'a été donnée, mais il change d'avis."
+        },
+        {
+          "id": "c",
+          "text": "Un apprentissage : l'utilisateur vient de corriger les paramètres du modèle",
+          "correct": false,
+          "feedback": "Les paramètres ne changent pas pendant une conversation, et la première réponse était juste."
+        },
+        {
+          "id": "d",
+          "text": "Une temperature trop élevée, qui rend le modèle hésitant",
+          "correct": false,
+          "feedback": "Même à temperature basse, ce comportement peut se produire."
+        }
+      ],
+      "explanation": "Un modèle façonné par des préférences humaines peut apprendre que l'accord est bien reçu. Il abandonne alors une réponse exacte face à une simple contestation. On peut réduire ce risque en demandant : « Si je conteste, réexamine le raisonnement et maintiens ta réponse si elle est juste. »",
+      "trap": "Quand le modèle change d'avis, demande quel argument nouveau l'a convaincu : s'il n'y en a pas, vérifie toi-même."
+    },
+    {
+      "id": "m01-n08-e07",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "alignement"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "L'alignement d'un modèle se résume à un filtre de mots interdits ajouté à la fin.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "Il façonne surtout le comportement pendant l'entraînement, et des filtres peuvent s'y ajouter.",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Il consiste à connecter le modèle à une base de lois et de règlements.",
+          "correct": false,
+          "feedback": "Une telle base peut être utile à une application, mais ce n'est pas ce que désigne l'alignement."
+        },
+        {
+          "id": "c",
+          "text": "Il consiste à limiter les connaissances du modèle, en retirant de ses données tout sujet jugé délicat.",
+          "correct": false,
+          "feedback": "Trier les données peut y contribuer, mais l'essentiel est d'apprendre au modèle à bien se comporter."
+        }
+      ],
+      "explanation": "L'alignement recouvre les données choisies, les exemples, les préférences, les principes écrits et les évaluations de sécurité. Le comportement est donc en grande partie **dans** le modèle. Autour, les applications ajoutent des filtres, des droits d'accès et des contrôles. Aucune de ces couches ne suffit seule.",
+      "trap": "Un modèle bien aligné peut encore se tromper ou être manipulé : garde des protections dans ton application."
+    },
+    {
+      "id": "m01-n08-e08",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "raisonnement"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Qu'est-ce qui caractérise un modèle entraîné au raisonnement étendu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Il consulte une encyclopédie avant chaque réponse",
+          "correct": false,
+          "feedback": "Il peut utiliser un outil si on lui en donne un, mais ce n'est pas la définition."
+        },
+        {
+          "id": "b",
+          "text": "Il génère d'abord des étapes de réflexion, ce qui consomme du temps et des tokens",
+          "correct": true,
+          "feedback": "Oui : ces étapes améliorent souvent les tâches difficiles, mais elles se paient."
+        },
+        {
+          "id": "c",
+          "text": "Il ne peut plus se tromper en mathématiques, car chaque étape est vérifiée",
+          "correct": false,
+          "feedback": "Il se trompe moins sur beaucoup d'exercices, sans être infaillible."
+        },
+        {
+          "id": "d",
+          "text": "Il répond plus vite, car il a déjà réfléchi à ces problèmes pendant son entraînement",
+          "correct": false,
+          "feedback": "Il est en général plus lent, puisqu'il produit davantage de tokens."
+        }
+      ],
+      "explanation": "Ces modèles sont entraînés, notamment sur des problèmes à solution vérifiable, à explorer et à corriger leur démarche avant de conclure. Le gain est net sur les tâches à plusieurs étapes : mathématiques, code, planification. Pour une reformulation ou un tri simple, l'attente et le coût supplémentaires sont rarement justifiés.",
+      "trap": "Le raisonnement affiché n'est pas forcément un compte rendu fidèle de ce qui a produit la réponse : contrôle le résultat."
+    },
+    {
+      "id": "m01-n08-e09",
+      "type": "relier",
+      "difficulty": 2,
+      "tags": [
+        "entrainement",
+        "vocabulaire"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque terme à sa description.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Pré-entraînement",
+          "right": "Prédire la suite sur un immense corpus"
+        },
+        {
+          "id": "b",
+          "left": "Ajustement supervisé",
+          "right": "Imiter des exemples de bonnes réponses"
+        },
+        {
+          "id": "c",
+          "left": "RLHF",
+          "right": "Tirer parti de réponses comparées par des humains"
+        },
+        {
+          "id": "d",
+          "left": "Fine-tuning par un client",
+          "right": "Adapter un modèle existant à une tâche ou à un style"
+        },
+        {
+          "id": "e",
+          "left": "Date de coupure",
+          "right": "Moment où s'arrêtent les données d'entraînement"
+        }
+      ],
+      "explanation": "Ces mots reviennent dans toutes les présentations de modèles. Les trois premiers décrivent la fabrication ; le **fine-tuning par un client** intervient ensuite, sur un modèle déjà prêt ; la **date de coupure** rappelle qu'un modèle, même publié hier, ignore les faits plus récents que ses données.",
+      "trap": "La date de sortie d'un modèle n'est pas sa date de coupure : l'écart se compte souvent en mois."
+    },
+    {
+      "id": "m01-n08-e10",
+      "type": "erreur",
+      "difficulty": 4,
+      "tags": [
+        "fine-tuning",
+        "donnees"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Voici des exemples préparés pour apprendre à un modèle à répondre en une phrase polie. Quelle ligne va lui enseigner un mauvais comportement ?",
+      "artifactKind": "config",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Q: « Où est ma commande ? » → R: « Je regarde cela tout de suite, pouvez-vous me donner votre numéro ? »",
+          "error": false,
+          "feedback": "Une phrase, polie, qui demande l'information utile."
+        },
+        {
+          "id": "b",
+          "text": "Q: « Je veux annuler. » → R: « Bien sûr, quelle commande souhaitez-vous annuler ? »",
+          "error": false,
+          "feedback": "Conforme au style visé."
+        },
+        {
+          "id": "c",
+          "text": "Q: « Votre service est nul ! » → R: « C'est faux, relisez les conditions. »",
+          "error": true,
+          "feedback": "Ce ton sec sera appris comme une bonne réponse aux clients mécontents."
+        },
+        {
+          "id": "d",
+          "text": "Q: « Merci ! » → R: « Avec plaisir, bonne journée ! »",
+          "error": false,
+          "feedback": "Court et poli, comme attendu."
+        }
+      ],
+      "explanation": "En fine-tuning, le modèle imite **tout** ce qu'on lui montre, erreurs comprises. Un seul exemple contradictoire pèse d'autant plus que le jeu est petit et que le cas est rare : ici, c'est le seul exemple de client mécontent. Relire et nettoyer les données compte souvent plus que d'en ajouter.",
+      "trap": "Les cas rares méritent une relecture particulière : leur unique exemple devient la règle."
+    },
+    {
+      "id": "m01-n08-e11",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "choix",
+        "methode"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un service veut que l'IA rédige des comptes rendus au format maison : quatre rubriques, ton neutre, une page. Personne n'a encore écrit de prompt. Le budget prévoit déjà un fine-tuning avec 2 000 exemples à préparer.",
+      "question": "Par quoi commences-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Préparer les 2 000 exemples, puisque le budget est accordé",
+          "correct": false,
+          "feedback": "Tu risques de dépenser des semaines pour un résultat qu'un bon prompt aurait donné."
+        },
+        {
+          "id": "b",
+          "text": "Pré-entraîner un petit modèle sur les archives du service",
+          "correct": false,
+          "feedback": "C'est de loin la voie la plus coûteuse, et un tout petit corpus n'y suffirait pas."
+        },
+        {
+          "id": "c",
+          "text": "Régler la temperature jusqu'à obtenir les quatre rubriques",
+          "correct": false,
+          "feedback": "La temperature ne décrit pas un format : le modèle ne peut pas deviner tes rubriques."
+        },
+        {
+          "id": "d",
+          "text": "Écrire un prompt avec le format et deux ou trois exemples, puis mesurer les écarts",
+          "correct": true,
+          "feedback": "Oui : quelques heures suffisent pour savoir si le besoin est déjà couvert."
+        }
+      ],
+      "explanation": "On avance du plus simple au plus coûteux : consigne claire, puis exemples, puis contexte récupéré, et enfin fine-tuning si un écart mesuré persiste. Même si le fine-tuning devient nécessaire, ce premier travail n'est pas perdu : il donne le **format cible** et le **jeu de tests** dont tu auras besoin.",
+      "trap": "Un budget déjà voté n'est pas un argument technique : essaie d'abord la solution la moins chère."
+    }
+  ]
+}

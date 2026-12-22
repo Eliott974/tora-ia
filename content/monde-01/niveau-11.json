@@ -1,0 +1,651 @@
+{
+  "id": "m01-n11",
+  "world": 1,
+  "number": 11,
+  "title": "Boss : Fondations",
+  "boss": true,
+  "card": {
+    "lines": [
+      "Ce boss mélange tout le monde 1 : tokens, contexte, attention, réglages, hallucinations, coûts et choix d'un modèle.",
+      "Il faut **80 % de bonnes réponses** pour ouvrir le monde suivant. Tu peux le retenter autant de fois que tu veux.",
+      "Réflexe 1 : devant une lenteur, sépare le temps avant le premier token et le temps de génération.",
+      "Réflexe 2 : devant une facture, calcule la part de l'entrée et celle de la sortie.",
+      "Réflexe 3 : devant une réponse fausse, demande-toi si l'information était dans le contexte.",
+      "Réflexe 4 : devant un choix, reviens à la tâche, aux contraintes et à tes propres mesures."
+    ],
+    "example": "« Le total est faux » : avant de changer de modèle, demande-toi si ce calcul n'aurait pas dû être confié à un outil."
+  },
+  "exercises": [
+    {
+      "id": "m01-n11-e01",
+      "type": "cas",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "couts"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Dans un chatbot de support, chaque message coûte en moyenne trois fois plus que prévu. Les conversations durent en moyenne 25 messages, alors que l'estimation avait été faite sur des conversations de 3 messages.",
+      "question": "Quelle est l'explication la plus probable ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le modèle s'use et produit plus de tokens pour la même réponse",
+          "correct": false,
+          "feedback": "Un modèle ne s'use pas : ses paramètres sont figés."
+        },
+        {
+          "id": "b",
+          "text": "Le fournisseur facture un supplément au-delà de dix messages",
+          "correct": false,
+          "feedback": "La facturation porte sur les tokens, pas sur le rang du message."
+        },
+        {
+          "id": "c",
+          "text": "L'historique renvoyé à chaque tour gonfle l'entrée",
+          "correct": true,
+          "feedback": "Oui : plus l'échange est long, plus chaque nouveau message coûte cher."
+        },
+        {
+          "id": "d",
+          "text": "Le streaming, actif dans le chat, double les tokens de sortie",
+          "correct": false,
+          "feedback": "Il change l'affichage, pas le nombre de tokens."
+        }
+      ],
+      "explanation": "Chaque appel contient le prompt système et tous les échanges précédents. Au 25e message, l'entrée est bien plus lourde qu'au 3e, et le total grimpe plus vite que le nombre de messages. On mesure sur des conversations réelles, puis on résume l'historique ou on profite du cache de prompt.",
+      "trap": "Une estimation doit utiliser la longueur réelle des conversations, pas celle d'une démonstration."
+    },
+    {
+      "id": "m01-n11-e02",
+      "type": "diagnostic",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "sortie"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Le programme qui lit cette réponse échoue. Quelle est la cause la plus probable ?",
+      "artifact": {
+        "label": "Appel et réponse (illustration, milieu abrégé)",
+        "text": "max_tokens : 300\ntokens de sortie utilisés : 300\n\nRéponse :\n{ \"clients\": [ {\"nom\": \"Alba\", \"ville\": \"Metz\"}, […] {\"nom\": \"Bor"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "La limite de sortie a été atteinte avant la fin du JSON",
+          "correct": true,
+          "feedback": "Oui : 300 tokens autorisés, 300 utilisés, et le texte s'arrête en plein mot."
+        },
+        {
+          "id": "b",
+          "text": "La temperature est trop haute et a déformé le JSON",
+          "correct": false,
+          "feedback": "Le début est parfaitement formé : il est coupé, pas déformé."
+        },
+        {
+          "id": "c",
+          "text": "Le modèle ne connaît pas le format JSON",
+          "correct": false,
+          "feedback": "Il l'écrit correctement jusqu'à la coupure."
+        },
+        {
+          "id": "d",
+          "text": "La fenêtre de contexte est pleine à cause du prompt",
+          "correct": false,
+          "feedback": "Rien ne l'indique, alors que l'égalité 300 / 300 désigne clairement la limite de sortie."
+        }
+      ],
+      "explanation": "Quand le nombre de tokens de sortie est exactement égal à la limite, la coupure est presque certaine. On augmente la limite, on demande moins d'éléments par appel, et surtout le programme doit vérifier le **motif d'arrêt** avant de lire le résultat.",
+      "trap": "Un JSON invalide n'est pas toujours une erreur du modèle : vérifie d'abord s'il est complet."
+    },
+    {
+      "id": "m01-n11-e03",
+      "type": "estimation",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "couts"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Tarif fictif : 1 € par million de tokens d'entrée, 5 € par million en sortie. Chaque appel utilise 4 000 tokens d'entrée et 400 de sortie. Coût de 50 000 appels, environ ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "≈ 30 €",
+          "correct": false
+        },
+        {
+          "id": "b",
+          "text": "≈ 100 €",
+          "correct": false
+        },
+        {
+          "id": "c",
+          "text": "≈ 300 €",
+          "correct": true
+        },
+        {
+          "id": "d",
+          "text": "≈ 1 200 €",
+          "correct": false
+        }
+      ],
+      "explanation": "Entrée : 4 000 × 50 000 = 200 millions de tokens, soit 200 €. Sortie : 400 × 50 000 = 20 millions, soit 20 × 5 = 100 €. Total : **300 €**. Passer par les volumes totaux en millions évite de manipuler de minuscules fractions d'euro par appel.",
+      "trap": "Oublier la sortie donnerait 200 € : elle est dix fois moins volumineuse, mais cinq fois plus chère."
+    },
+    {
+      "id": "m01-n11-e04",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "attention"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Pourquoi demander au modèle « la conclusion d'abord, puis l'analyse » peut-il dégrader un raisonnement ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Le modèle ne peut plus relire sa conclusion une fois qu'il rédige l'analyse",
+          "correct": false,
+          "feedback": "Au contraire : la conclusion est dans le contexte, et c'est elle qui risque d'orienter l'analyse."
+        },
+        {
+          "id": "b",
+          "text": "Le modèle lit la fin de sa réponse avant d'écrire le début",
+          "correct": false,
+          "feedback": "C'est l'inverse : la fin n'existe pas encore quand il écrit le début."
+        },
+        {
+          "id": "c",
+          "text": "La conclusion occupe alors trop de place dans la fenêtre de contexte",
+          "correct": false,
+          "feedback": "Elle prend la même place, au début ou à la fin."
+        },
+        {
+          "id": "d",
+          "text": "La conclusion est générée sans pouvoir s'appuyer sur une analyse qui n'existe pas encore",
+          "correct": true,
+          "feedback": "Oui : la génération avance dans un seul sens."
+        }
+      ],
+      "explanation": "Chaque token ne dépend que des précédents. Une analyse écrite **avant** la conclusion peut l'influencer ; écrite après, elle risque surtout de la justifier. Avec un modèle qui raisonne avant de répondre, le problème est moindre, puisque la réflexion a déjà eu lieu.",
+      "trap": "Une justification bien rédigée après coup ne prouve pas que la conclusion vient de là."
+    },
+    {
+      "id": "m01-n11-e05",
+      "type": "vrai-faux",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "temperature"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "statement": "Baisser la temperature à 0 permet de corriger une réponse fausse due à un document manquant.",
+      "answer": false,
+      "justifications": [
+        {
+          "id": "a",
+          "text": "La temperature 0 empêche le modèle de lire les documents.",
+          "correct": false,
+          "feedback": "Elle n'agit que sur le choix des tokens de sortie, pas sur la lecture."
+        },
+        {
+          "id": "b",
+          "text": "Ce réglage réduit la variation, mais n'apporte pas l'information absente.",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Il faut plutôt la monter pour que le modèle retrouve le document.",
+          "correct": false,
+          "feedback": "Aucune valeur de temperature ne donne accès à un document non fourni."
+        }
+      ],
+      "explanation": "À temperature 0, le modèle donne simplement sa réponse la plus probable, donc souvent la même erreur, de façon stable. Le remède est de **fournir l'information** et d'autoriser la réponse « je ne sais pas ». Les réglages d'échantillonnage viennent ensuite, pour la régularité.",
+      "trap": "Stable et faux reste faux : la régularité peut même donner une confiance trompeuse."
+    },
+    {
+      "id": "m01-n11-e06",
+      "type": "comparaison",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "cache-prompt"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Chaque jour, 5 000 appels utilisent les mêmes consignes (6 000 tokens). Quel prompt permet de réutiliser un préfixe en cache ?",
+      "a": {
+        "label": "Prompt A",
+        "text": "[Consignes fixes]\n« Nous sommes le {date} à {heure}. Client n° {id}. »\n[Message du client]"
+      },
+      "b": {
+        "label": "Prompt B",
+        "text": "« Nous sommes le {date} à {heure}. Client n° {id}. »\n[Consignes fixes]\n[Message du client]"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "B, car le modèle doit connaître la date avant de lire les consignes",
+          "correct": false,
+          "feedback": "Il lira la date dans les deux cas ; ici, la question porte sur le cache."
+        },
+        {
+          "id": "b",
+          "text": "A, car tout ce qui varie est placé après les consignes",
+          "correct": true,
+          "feedback": "Oui : les 6 000 premiers tokens sont identiques à chaque appel."
+        },
+        {
+          "id": "c",
+          "text": "Les deux, car les consignes sont identiques d'un appel à l'autre",
+          "correct": false,
+          "feedback": "Dans B, le début change à chaque appel : la suite n'est donc plus réutilisable."
+        },
+        {
+          "id": "d",
+          "text": "Aucun, car le message du client change à chaque fois",
+          "correct": false,
+          "feedback": "Il est à la fin : il n'empêche pas de réutiliser ce qui précède."
+        }
+      ],
+      "explanation": "Un cache de préfixe s'arrête au premier token différent. Dans B, l'heure change dès la première ligne. Dans A, seule la petite partie finale est recalculée. À 5 000 appels par jour, cette simple inversion peut économiser l'essentiel du coût des consignes et réduire l'attente.",
+      "trap": "Même contenu, ordre différent, facture différente : relis tes prompts du plus stable au plus variable."
+    },
+    {
+      "id": "m01-n11-e07",
+      "type": "diagnostic",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "latence"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Deux fonctions sont jugées lentes. Quel diagnostic est juste ?",
+      "artifact": {
+        "label": "Mesures",
+        "text": "Fonction 1 : entrée 90 000 | sortie 60    | 1er token 11 s | total 12 s\nFonction 2 : entrée 400    | sortie 2 500 | 1er token 0,5 s | total 42 s"
+      },
+      "options": [
+        {
+          "id": "a",
+          "text": "Les deux souffrent d'une sortie trop longue",
+          "correct": false,
+          "feedback": "La fonction 1 ne produit que 60 tokens."
+        },
+        {
+          "id": "b",
+          "text": "Les deux souffrent d'une entrée trop longue",
+          "correct": false,
+          "feedback": "La fonction 2 ne lit que 400 tokens et démarre en une demi-seconde."
+        },
+        {
+          "id": "c",
+          "text": "La fonction 1 est freinée par le prefill, la fonction 2 par la génération",
+          "correct": true,
+          "feedback": "Oui : on allège l'entrée de l'une et la sortie de l'autre."
+        },
+        {
+          "id": "d",
+          "text": "La fonction 1 est freinée par la génération, la fonction 2 par le prefill",
+          "correct": false,
+          "feedback": "C'est l'inverse : regarde où passe le temps dans chaque ligne."
+        }
+      ],
+      "explanation": "Pour la fonction 1, 11 secondes sur 12 précèdent le premier token : l'**entrée** domine. Pour la fonction 2, presque tout le temps suit le premier token : la **sortie** domine. Un même remède appliqué aux deux échouerait sur l'une d'elles. Le streaming aiderait seulement le confort de la seconde.",
+      "trap": "« C'est lent » ne suffit pas : il faut deux nombres, le temps avant le premier token et le temps total."
+    },
+    {
+      "id": "m01-n11-e08",
+      "type": "erreur",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "prompt"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Cet assistant doit répondre à partir d'une notice technique. Quelle ligne crée le plus grand risque de réponse inventée ?",
+      "artifactKind": "systeme",
+      "lines": [
+        {
+          "id": "a",
+          "text": "Tu aides des techniciens à utiliser la notice fournie.",
+          "error": false,
+          "feedback": "Le rôle et le public sont clairs."
+        },
+        {
+          "id": "b",
+          "text": "Donne la page de la notice pour chaque information.",
+          "error": false,
+          "feedback": "La réponse devient vérifiable."
+        },
+        {
+          "id": "c",
+          "text": "Si la notice ne dit rien, complète avec la valeur la plus courante.",
+          "error": true,
+          "feedback": "Le technicien recevra un réglage plausible, sans savoir qu'il ne vient pas de la notice."
+        },
+        {
+          "id": "d",
+          "text": "Réponds en cinq phrases maximum.",
+          "error": false,
+          "feedback": "Contrainte de forme, sans effet sur l'exactitude."
+        }
+      ],
+      "explanation": "La ligne fautive **organise** l'invention : elle remplace une absence d'information par une valeur vraisemblable. Dans un contexte technique, un couple de serrage ou une tension « courante » peut provoquer une panne ou un accident. Il faut écrire : « Si la notice ne dit rien, indique-le et ne propose pas de valeur. »",
+      "trap": "Le danger vient surtout du mélange invisible entre ce qui est sourcé et ce qui est supposé."
+    },
+    {
+      "id": "m01-n11-e09",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "fine-tuning"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Un service veut un assistant capable de répondre sur 500 procédures, modifiées chaque semaine. Il doit indiquer la procédure utilisée. Trois idées circulent : fine-tuning, contexte géant, recherche de passages.",
+      "question": "Que recommandes-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Un fine-tuning hebdomadaire, pour que les procédures soient dans le modèle",
+          "correct": false,
+          "feedback": "Restitution peu fiable, source impossible à citer sûrement, et travail à refaire chaque semaine."
+        },
+        {
+          "id": "b",
+          "text": "Les 500 procédures dans chaque prompt, pour ne rien manquer",
+          "correct": false,
+          "feedback": "Coût et latence élevés, limite de contexte possible, et information noyée."
+        },
+        {
+          "id": "c",
+          "text": "Rechercher les passages utiles à chaque question et citer leur procédure",
+          "correct": true,
+          "feedback": "Oui : à jour, vérifiable et proportionné."
+        },
+        {
+          "id": "d",
+          "text": "Un modèle plus récent, qui connaîtra déjà ces procédures",
+          "correct": false,
+          "feedback": "Des procédures internes ne figurent pas dans ses données d'entraînement."
+        }
+      ],
+      "explanation": "Trois mots de l'énoncé guident la réponse : **modifiées** (il faut une source actualisable), **500** (trop pour tout envoyer à chaque fois) et **indiquer** (il faut une citation). Récupérer les passages au moment de la question répond aux trois. C'est le principe du RAG, sujet du monde 4.",
+      "trap": "Repère les contraintes dans l'énoncé avant de choisir une technique, pas l'inverse."
+    },
+    {
+      "id": "m01-n11-e10",
+      "type": "qcm",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "contexte"
+      ],
+      "multiple": true,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Quelles affirmations sur la fenêtre de contexte sont exactes ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Les résultats d'outils y prennent de la place",
+          "correct": true
+        },
+        {
+          "id": "b",
+          "text": "Un détail placé au milieu d'un très long contexte peut être moins bien exploité",
+          "correct": true
+        },
+        {
+          "id": "c",
+          "text": "Son contenu est conservé par le modèle après la conversation",
+          "correct": false,
+          "feedback": "Rien ne passe dans les paramètres : l'application doit renvoyer ce qui compte."
+        },
+        {
+          "id": "d",
+          "text": "Elle se mesure en mots",
+          "correct": false,
+          "feedback": "Elle se mesure en tokens, et l'écart peut être important en français."
+        }
+      ],
+      "explanation": "Le contexte est un espace de travail **temporaire** et limité, mesuré en tokens. Tout ce que le modèle doit lire y entre, y compris ce que les outils renvoient. Même quand tout tient, ajouter des informations inutiles coûte de l'argent, du temps, et parfois de la précision.",
+      "trap": "« Ça tient dans la fenêtre » ne veut pas dire « ce sera bien utilisé »."
+    },
+    {
+      "id": "m01-n11-e11",
+      "type": "relier",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "symptomes"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Relie chaque symptôme à sa cause la plus probable.",
+      "pairs": [
+        {
+          "id": "a",
+          "left": "Réponse coupée net",
+          "right": "Limite de sortie atteinte"
+        },
+        {
+          "id": "b",
+          "left": "Mots absurdes au milieu des phrases",
+          "right": "Temperature trop élevée"
+        },
+        {
+          "id": "c",
+          "left": "Référence précise mais introuvable",
+          "right": "Information absente, comblée par le modèle"
+        },
+        {
+          "id": "d",
+          "left": "Long silence avant le premier mot",
+          "right": "Très gros prompt à traiter"
+        }
+      ],
+      "explanation": "Savoir passer du **symptôme** à la **cause** évite les corrections au hasard. Chaque cause se vérifie avec un indice : motif d'arrêt, valeur du réglage, présence de l'information dans la source, nombre de tokens d'entrée. Un diagnostic sans indice reste une hypothèse.",
+      "trap": "Un même symptôme peut avoir plusieurs causes : cherche l'indice qui les départage avant d'agir."
+    },
+    {
+      "id": "m01-n11-e12",
+      "type": "cas",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "choix-modele"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "scenario": "Une association veut trier 300 messages par jour, sans données sensibles. Elle hésite entre une API et l'achat d'un serveur à 8 000 € pour un modèle local. Personne n'a de compétences techniques. D'après tes tests, l'API coûterait 4 € par mois.",
+      "question": "Que conseilles-tu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Acheter le serveur, car un modèle local ne coûte rien ensuite",
+          "correct": false,
+          "feedback": "Il faut compter l'énergie, les pannes et les mises à jour, sans personne pour s'en charger."
+        },
+        {
+          "id": "b",
+          "text": "Utiliser l'API, et réexaminer le choix si le volume ou les contraintes changent",
+          "correct": true,
+          "feedback": "Oui : faible volume, pas de contrainte de lieu, pas d'équipe technique."
+        },
+        {
+          "id": "c",
+          "text": "Acheter le serveur, car il protégera mieux les données",
+          "correct": false,
+          "feedback": "L'énoncé précise qu'elles ne sont pas sensibles, et un serveur mal entretenu serait une faiblesse."
+        },
+        {
+          "id": "d",
+          "text": "Attendre la sortie d'un modèle local plus performant",
+          "correct": false,
+          "feedback": "Le besoin existe déjà, et l'API y répond pour un coût très faible."
+        }
+      ],
+      "explanation": "À 4 € par mois, les 8 000 € représentent plus de **160 ans** d'API, sans compter la maintenance. Le local se défendrait avec des données interdites de sortie, un volume énorme ou un besoin hors connexion. Aucun de ces motifs n'est présent. Il reste à lire les conditions du fournisseur sur l'usage des données.",
+      "trap": "Une solution techniquement séduisante peut être disproportionnée : pose toujours les ordres de grandeur."
+    },
+    {
+      "id": "m01-n11-e13",
+      "type": "ordre",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "diagnostic"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un assistant donne des réponses fausses. Remets dans l'ordre une démarche de diagnostic efficace.",
+      "items": [
+        {
+          "id": "a",
+          "text": "Rassembler des exemples précis de réponses fausses"
+        },
+        {
+          "id": "b",
+          "text": "Vérifier si l'information correcte était dans le contexte"
+        },
+        {
+          "id": "c",
+          "text": "Formuler une cause probable et changer un seul élément"
+        },
+        {
+          "id": "d",
+          "text": "Rejouer les mêmes questions pour mesurer l'effet"
+        },
+        {
+          "id": "e",
+          "text": "Une fois la correction validée, garder ces questions comme tests pour la suite"
+        }
+      ],
+      "explanation": "On part de **faits**, pas d'impressions. La présence ou l'absence de l'information oriente la recherche. On modifie ensuite **une seule chose**, sinon on ne sait pas ce qui a agi. Enfin, garder les questions transforme un dépannage ponctuel en protection durable contre les retours en arrière.",
+      "trap": "Changer le prompt, le modèle et la temperature le même jour rend tout diagnostic impossible."
+    },
+    {
+      "id": "m01-n11-e14",
+      "type": "trous",
+      "difficulty": 3,
+      "tags": [
+        "boss",
+        "synthese"
+      ],
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Complète la synthèse du monde 1.",
+      "text": "Un LLM prédit le {{a}} suivant. Tout ce qu'il doit savoir sur ton cas doit se trouver dans son {{b}}. Pour adapter durablement son style, on peut envisager un {{c}}. Pour réduire la mémoire qu'il occupe, on utilise la {{d}}.",
+      "blanks": [
+        {
+          "id": "a",
+          "options": [
+            "token",
+            "paragraphe",
+            "document"
+          ],
+          "answer": "token"
+        },
+        {
+          "id": "b",
+          "options": [
+            "contexte",
+            "tokenizer",
+            "KV cache"
+          ],
+          "answer": "contexte"
+        },
+        {
+          "id": "c",
+          "options": [
+            "fine-tuning",
+            "streaming",
+            "top-k"
+          ],
+          "answer": "fine-tuning"
+        },
+        {
+          "id": "d",
+          "options": [
+            "quantification",
+            "pénalité de présence",
+            "tokenisation"
+          ],
+          "answer": "quantification"
+        }
+      ],
+      "explanation": "Quatre idées à garder : la **prédiction** explique les inventions plausibles, le **contexte** est ton principal levier d'exactitude, le **fine-tuning** modifie plutôt la manière de répondre, et la **quantification** rend les modèles plus faciles à héberger. Le reste du parcours s'appuie dessus.",
+      "trap": "Avant de modifier le modèle, demande-toi toujours ce que tu peux améliorer dans ce que tu lui donnes."
+    },
+    {
+      "id": "m01-n11-e15",
+      "type": "qcm",
+      "difficulty": 4,
+      "tags": [
+        "boss",
+        "evaluation"
+      ],
+      "multiple": false,
+      "volatile": false,
+      "source": null,
+      "verifiedAt": null,
+      "question": "Un fournisseur annonce un nouveau modèle « 20 % meilleur ». Quelle est la meilleure réaction ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Migrer tout de suite, avant que l'ancien modèle ne soit retiré",
+          "correct": false,
+          "feedback": "Sans test, tu risques de casser un format ou un comportement dont dépend ton application."
+        },
+        {
+          "id": "b",
+          "text": "Ignorer l'annonce, car les chiffres des fournisseurs sont toujours inventés",
+          "correct": false,
+          "feedback": "Ils peuvent être exacts, mais mesurés sur d'autres tâches que la tienne."
+        },
+        {
+          "id": "c",
+          "text": "Demander aux deux modèles lequel est le meilleur",
+          "correct": false,
+          "feedback": "Aucun modèle ne connaît ses résultats sur tes cas."
+        },
+        {
+          "id": "d",
+          "text": "Le comparer à l'actuel sur ton jeu de tests, critère par critère",
+          "correct": true,
+          "feedback": "Oui : qualité, format, coût et latence, sur tes propres cas."
+        }
+      ],
+      "explanation": "« 20 % meilleur » dépend de la tâche mesurée. Ton jeu de tests répond à la seule question utile : est-ce meilleur **pour toi** ? On compare chaque critère, on lit les régressions, puis on bascule progressivement avec un retour en arrière possible. Avec un tel jeu, une nouveauté devient une opportunité, pas un risque.",
+      "trap": "Une moyenne qui progresse peut cacher un critère essentiel qui recule."
+    }
+  ]
+}

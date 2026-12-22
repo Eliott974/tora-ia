@@ -28,6 +28,9 @@ const PRACTICAL_TYPES = new Set(['cas', 'diagnostic', 'comparaison']);
 export const PLAYABLE_TYPES = new Set(['qcm', 'vrai-faux', 'ordre', 'relier', 'trous', 'erreur', 'cas', 'diagnostic', 'comparaison', 'estimation']);
 // Biais de longueur : la bonne réponse ne doit pas être presque toujours la plus longue.
 const LENGTH_BIAS_MAX = 0.5;
+// Mêmes biais, mesurés par monde (trop peu de cas par niveau) : justifications des vrai-faux, et réponse « A » ou « B ».
+const WORLD_BIAS_MAX = 0.7;
+const WORLD_BIAS_MIN_CASES = 6;
 const SINGLE_CHOICE = new Set(['cas', 'diagnostic', 'comparaison']);
 
 export function normalize(s: string): string {
@@ -68,6 +71,9 @@ export function checkContent(root: string): CheckResult {
   const seenExerciseIds = new Set<string>();
   const seenTexts = new Map<string, string>();
   const practicalByWorld: Record<number, { practical: number; total: number }> = {};
+
+  const justif: Record<number, { longest: number; total: number }> = {};
+  const abAnswers: Record<number, { A: number; B: number }> = {};
 
   for (const w of worlds) {
     const dir = join(root, `monde-${String(w.number).padStart(2, '0')}`);
@@ -118,6 +124,16 @@ export function checkContent(root: string): CheckResult {
           const good = ex.options.find((o: any) => o.correct)?.text.length ?? 0;
           singles++;
           if (lens.filter((l: number) => l >= good).length === 1) longestIsCorrect++;
+        }
+        if (ex.type === 'vrai-faux') {
+          const j = (justif[w.number] ??= { longest: 0, total: 0 });
+          const good = ex.justifications.find((o: any) => o.correct)?.text.length ?? 0;
+          j.total++;
+          if (ex.justifications.filter((o: any) => o.text.length >= good).length === 1) j.longest++;
+        }
+        if (ex.type === 'comparaison') {
+          const letter = /^([AB])\b/.exec(ex.options.find((o: any) => o.correct)?.text ?? '')?.[1] as 'A' | 'B' | undefined;
+          if (letter) (abAnswers[w.number] ??= { A: 0, B: 0 })[letter]++;
         }
         const pw = (practicalByWorld[w.number] ??= { practical: 0, total: 0 });
         pw.total++;
@@ -202,6 +218,12 @@ export function checkContent(root: string): CheckResult {
     const ratio = practical / total;
     if (Number(world) >= 3 && ratio < 0.3) errors.push(`Monde ${world} : ${(ratio * 100).toFixed(0)} % de cas pratiques (minimum 30 %)`);
   }
+  for (const [world, { longest, total }] of Object.entries(justif))
+    if (total >= WORLD_BIAS_MIN_CASES && longest / total > WORLD_BIAS_MAX)
+      errors.push(`Monde ${world} : la bonne justification est la plus longue dans ${longest}/${total} vrai-faux (max ${WORLD_BIAS_MAX * 100} %)`);
+  for (const [world, { A, B }] of Object.entries(abAnswers))
+    if (A + B >= WORLD_BIAS_MIN_CASES && Math.max(A, B) / (A + B) > WORLD_BIAS_MAX)
+      errors.push(`Monde ${world} : comparaisons déséquilibrées, réponse A ${A} fois et B ${B} fois (max ${WORLD_BIAS_MAX * 100} %)`);
   return { errors, warnings, stats };
 }
 
